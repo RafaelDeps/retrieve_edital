@@ -268,6 +268,13 @@ class FapesSource(ISource[RawEdital]):
                             logger.info(f"Foud {len(unique_docs)} unique document links in group {group_id}")
                             temp_docs = [{"title": t, "url": h} for h, t in unique_docs.items()]
 
+                            # Conta o grupo ANTES de descartar o que já é conhecido:
+                            # o contador diz o que a origem mostrou, não o que é
+                            # novo. Contado depois, um dia sem novidade dava 0, e
+                            # o runner acusava a FAPES de "origem sem itens" (alarme
+                            # falso em 29/11/2026, com 8 editais na página).
+                            self.last_listing_count += 1
+
                             # A eleição do principal não depende de LLM, então
                             # dá para descobrir se o grupo já é conhecido antes de
                             # gastar uma chamada ao Mistral com ele. Antes a
@@ -337,13 +344,6 @@ class FapesSource(ISource[RawEdital]):
 
                             if not group_raw_editais:
                                 continue
-
-                            # Conta grupos com documento, não blocos do HTML: os
-                            # seletores de bloco variam com a seção e chegavam a
-                            # zerar em páginas que ainda produziam editais. Um
-                            # contador que reporta zero com itens presentes faria
-                            # o canário do runner acusar a origem de quebrada.
-                            self.last_listing_count += 1
 
                             # O principal é o que foi eleito acima. Se ele caiu
                             # na deduplicação, o grupo inteiro já é conhecido.
