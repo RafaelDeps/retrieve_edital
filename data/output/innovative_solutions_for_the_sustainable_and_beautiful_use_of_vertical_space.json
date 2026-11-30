@@ -56,5 +56,16 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2026-12-01"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Atender aos critérios de elegibilidade do programa Horizon Europe para consórcios e entidades participantes."
     }
 }

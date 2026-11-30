@@ -43,5 +43,15 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-02-09"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências Agrárias"
+        ],
+        "requisitos_resumo": "Consulte as regras de participação do programa Horizon Europe."
     }
 }

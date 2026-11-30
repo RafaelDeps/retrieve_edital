@@ -1,6 +1,6 @@
 {
     "nome": "ENHANCING DECISION SUPPORT SYSTEM FOR DISASTER CRISES: LEVERAGING EMERGING TECHNOLOGIES FOR IMPROVED CIVIL PREPAREDNESS AND CRISIS MANAGEMENT",
-    "descrição": "Chamada: Civil Security for Society 2027. Área: Global Challenges and European Industrial Competitiveness; Civil Security for Society; Disaster-Resilient Societies; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-CL3-2027-01-DRS-03.",
+    "descrição": "Chamada: Civil Security for Society 2027. Área: Horizon Europe (HORIZON); Global Challenges and European Industrial Competitiveness; Civil Security for Society; Disaster-Resilient Societies. Identificador da chamada no Funding & Tenders Portal: HORIZON-CL3-2027-01-DRS-03.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,10 +20,10 @@
     "tags": [
         "horizon europe",
         "internacional",
+        "Horizon Europe (HORIZON)",
         "Global Challenges and European Industrial Competitiveness",
         "Civil Security for Society",
         "Disaster-Resilient Societies",
-        "Horizon Europe (HORIZON)",
         "Disaster resilience and crisis management",
         "First responders",
         "Policy and Support",
@@ -43,5 +43,14 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-05-05"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Consortium of legal entities established in EU Member States or associated countries, meeting Horizon Europe participation conditions."
     }
 }

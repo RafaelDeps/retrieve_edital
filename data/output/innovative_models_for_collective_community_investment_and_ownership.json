@@ -59,5 +59,20 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-05-05"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Atender aos critérios gerais do programa Horizon Europe para submissão de propostas."
     }
 }

@@ -44,5 +44,20 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2027-01-12"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "doutorado",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Pesquisadores de qualquer nacionalidade com 7 a 12 anos de experiência desde a obtenção do doutorado."
     }
 }

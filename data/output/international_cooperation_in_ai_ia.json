@@ -26,7 +26,13 @@
         "Key Digital Technologies",
         "Artificial intelligence, intelligent systems, multi agent systems"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/47656?topic=HORIZON-CL4-2027-04-DIGITAL-EMERGING-06",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -39,5 +45,13 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2027-03-18"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias"
+        ],
+        "requisitos_resumo": "Atender aos critérios de elegibilidade do programa Horizon Europe para cooperação internacional em inteligência artificial."
     }
 }

@@ -39,5 +39,14 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-05-13"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Consortium of legal entities established in EU Member States or Horizon Europe associated countries."
     }
 }

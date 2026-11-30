@@ -37,5 +37,14 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-03-09"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Participação aberta a entidades legais elegíveis estabelecidas em Estados Membros da UE ou países associados ao Horizon Europe."
     }
 }

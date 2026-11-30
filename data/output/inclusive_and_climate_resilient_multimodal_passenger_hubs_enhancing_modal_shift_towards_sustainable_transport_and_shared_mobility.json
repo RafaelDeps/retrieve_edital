@@ -43,5 +43,14 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-02-09"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Ciências Sociais Aplicadas"
+        ],
+        "requisitos_resumo": "Consulte os requisitos específicos de elegibilidade no portal Horizon Europe para consórcios internacionais."
     }
 }

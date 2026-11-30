@@ -4,17 +4,17 @@
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
-    "data_abertura": "2027-02-10",
-    "data_encerramento": "2027-04-13",
+    "data_abertura": "2026-10-29",
+    "data_encerramento": "2027-02-17",
     "link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-HLTH-2027-01-DISEASE-08",
     "cronograma": [
         {
             "evento": "Abertura das inscrições",
-            "data": "2027-02-10"
+            "data": "2026-10-29"
         },
         {
             "evento": "Prazo para envio de propostas",
-            "data": "2027-04-13"
+            "data": "2027-02-17"
         }
     ],
     "tags": [
@@ -36,7 +36,13 @@
         "MRSA",
         "Patient safety"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON  Research and Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/47201?topic=HORIZON-HLTH-2027-01-DISEASE-08",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -47,7 +53,15 @@
     "fonte_key": "horizon",
     "chamadas": [],
     "proxima_etapa": {
-        "evento": "Abertura das inscrições",
-        "data": "2027-02-10"
+        "evento": "Prazo para envio de propostas",
+        "data": "2027-02-17"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "doutorado",
+        "areas_conhecimento": [
+            "Ciências Biológicas",
+            "Ciências da Saúde"
+        ],
+        "requisitos_resumo": "Participação em consórcio internacional de acordo com as regras do programa Horizon Europe."
     }
 }

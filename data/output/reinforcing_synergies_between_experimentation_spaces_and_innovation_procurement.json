@@ -1,6 +1,6 @@
 {
     "nome": "REINFORCING SYNERGIES BETWEEN EXPERIMENTATION SPACES AND INNOVATION PROCUREMENT",
-    "descrição": "Chamada: Interconnected Innovation Ecosystems (2027.1). Área: European innovation ecosystems; Innovative Europe; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-EIE-2027-01-CONNECT-02.",
+    "descrição": "Chamada: Interconnected Innovation Ecosystems (2027.1). Área: Horizon Europe (HORIZON); Innovative Europe; European innovation ecosystems. Identificador da chamada no Funding & Tenders Portal: HORIZON-EIE-2027-01-CONNECT-02.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,9 +20,9 @@
     "tags": [
         "horizon europe",
         "internacional",
-        "European innovation ecosystems",
-        "Innovative Europe",
         "Horizon Europe (HORIZON)",
+        "Innovative Europe",
+        "European innovation ecosystems",
         "Entrepreneurship",
         "Innovative procurement",
         "Market-creating innovation",
@@ -42,5 +42,20 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-06-01"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Consulte o programa de fomento Horizon Europe para os requisitos específicos de elegibilidade."
     }
 }

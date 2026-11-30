@@ -38,5 +38,20 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-04-07"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "doutorado",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Pesquisadores doutores com até 8 anos de experiência em pesquisa após a obtenção do doutorado."
     }
 }

@@ -51,5 +51,13 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-04-20"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Biológicas",
+            "Ciências Agrárias"
+        ],
+        "requisitos_resumo": "Consulte as regras específicas do programa Horizon Europe para elegibilidade de consórcios e entidades."
     }
 }

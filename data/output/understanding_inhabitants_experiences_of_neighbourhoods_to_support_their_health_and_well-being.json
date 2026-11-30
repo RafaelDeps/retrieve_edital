@@ -65,5 +65,15 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2026-12-01"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas"
+        ],
+        "requisitos_resumo": ""
     }
 }

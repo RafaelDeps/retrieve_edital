@@ -1,6 +1,6 @@
 {
     "nome": "ENHANCING PREPAREDNESS FOR LARGE-SCALE CROSS-BORDER DISASTERS",
-    "descrição": "Chamada: Civil Security for Society 2027. Área: Global Challenges and European Industrial Competitiveness; Civil Security for Society; Disaster-Resilient Societies; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-CL3-2027-01-DRS-04.",
+    "descrição": "Chamada: Civil Security for Society 2027. Área: Horizon Europe (HORIZON); Global Challenges and European Industrial Competitiveness; Civil Security for Society; Disaster-Resilient Societies. Identificador da chamada no Funding & Tenders Portal: HORIZON-CL3-2027-01-DRS-04.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,10 +20,10 @@
     "tags": [
         "horizon europe",
         "internacional",
+        "Horizon Europe (HORIZON)",
         "Global Challenges and European Industrial Competitiveness",
         "Civil Security for Society",
         "Disaster-Resilient Societies",
-        "Horizon Europe (HORIZON)",
         "Disaster resilience and crisis management",
         "First responders",
         "Incident Response",
@@ -44,5 +44,20 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-05-05"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Consorcios formados por entidades juridicas elegiveis estabelecidas nos Estados-Membros da UE e paises associados ao Horizon Europe."
     }
 }

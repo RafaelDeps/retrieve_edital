@@ -25,7 +25,13 @@
         "Climate, Energy and Mobility",
         "Climate Science and Solutions"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON  Research and Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/47857?topic=HORIZON-CL5-2027-01-D1-10",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -38,5 +44,17 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2027-03-04"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas"
+        ],
+        "requisitos_resumo": "Atender aos critérios gerais do programa Horizon Europe para submissão de propostas de pesquisa em ciência e soluções climáticas."
     }
 }

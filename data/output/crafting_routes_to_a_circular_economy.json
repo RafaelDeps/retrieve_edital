@@ -50,5 +50,14 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-05-13"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes"
+        ],
+        "requisitos_resumo": "Consulte as regras de participação do programa Horizon Europe para consórcios internacionais."
     }
 }

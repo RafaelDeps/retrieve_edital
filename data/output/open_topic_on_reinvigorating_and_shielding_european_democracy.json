@@ -51,5 +51,13 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-03-02"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas"
+        ],
+        "requisitos_resumo": ""
     }
 }

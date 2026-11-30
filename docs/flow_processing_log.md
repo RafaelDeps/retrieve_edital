@@ -12,6 +12,7 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-11-30 12:32:05 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 525 -> 525 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 334 itens brutos. 0 novas, 325 alteradas, 0 sem mudança, 4 encerradas. |
 | 2026-11-30 10:15:59 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-11-30 10:15:58 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 9 -> 9 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. www.gov.br recusou o acesso direto; 1 páginas buscadas pelo Jina. |
 | 2026-11-30 10:15:46 -03:00 | `CAPES` | Sucesso | Registry `capes`: 8 -> 8 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 30 itens brutos. www.gov.br recusou o acesso direto; 2 páginas buscadas pelo Jina. |

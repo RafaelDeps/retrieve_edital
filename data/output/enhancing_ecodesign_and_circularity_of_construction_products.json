@@ -48,5 +48,14 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-04-20"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Ciências Agrárias"
+        ],
+        "requisitos_resumo": "Consórcio internacional de pesquisa e inovação elegível para o programa Horizon Europe."
     }
 }

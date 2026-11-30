@@ -28,7 +28,13 @@
         "Human computer interaction and interface, visualization and natural language processing",
         "Wearable technologies"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON  Research and Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/47660?topic=HORIZON-CL4-2027-04-HUMAN-01",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -41,5 +47,14 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2027-03-18"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Consulte as regras específicas do programa Horizon Europe para elegibilidade de consórcios e entidades."
     }
 }

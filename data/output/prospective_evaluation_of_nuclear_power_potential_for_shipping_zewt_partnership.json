@@ -1,6 +1,6 @@
 {
     "nome": "PROSPECTIVE EVALUATION OF NUCLEAR POWER POTENTIAL FOR SHIPPING (ZEWT PARTNERSHIP)",
-    "descrição": "Chamada: MOBILITY. Área: Industrial Competitiveness in Transport; Clean, Safe and Accessible Transport and Mobility; Smart Mobility; Climate, Energy and Mobility; Global Challenges and European Industrial Competitiveness. Identificador da chamada no Funding & Tenders Portal: HORIZON-CL5-2027-03-D5-15.",
+    "descrição": "Chamada: MOBILITY. Área: Global Challenges and European Industrial Competitiveness; Climate, Energy and Mobility; Industrial Competitiveness in Transport; Clean, Safe and Accessible Transport and Mobility; Smart Mobility; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-CL5-2027-03-D5-15.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,11 +20,12 @@
     "tags": [
         "horizon europe",
         "internacional",
+        "Global Challenges and European Industrial Competitiveness",
+        "Climate, Energy and Mobility",
         "Industrial Competitiveness in Transport",
         "Clean, Safe and Accessible Transport and Mobility",
         "Smart Mobility",
-        "Climate, Energy and Mobility",
-        "Global Challenges and European Industrial Competitiveness"
+        "Horizon Europe (HORIZON)"
     ],
     "anexos": [],
     "modalidade": "",
@@ -39,5 +40,13 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2026-12-15"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias"
+        ],
+        "requisitos_resumo": "Atender aos critérios gerais do programa Horizon Europe para propostas de transporte limpo, seguro e acessível."
     }
 }

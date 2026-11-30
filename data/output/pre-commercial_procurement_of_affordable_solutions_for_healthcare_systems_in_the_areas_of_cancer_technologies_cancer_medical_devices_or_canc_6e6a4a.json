@@ -5,7 +5,7 @@
     "categoria": "pesquisa",
     "status": "aberto",
     "data_abertura": "2027-02-10",
-    "data_encerramento": "2027-09-21",
+    "data_encerramento": "2027-09-16",
     "link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-MISS-2027-02-CANCER-05",
     "cronograma": [
         {
@@ -14,7 +14,7 @@
         },
         {
             "evento": "Prazo para envio de propostas",
-            "data": "2027-09-21"
+            "data": "2027-09-16"
         }
     ],
     "tags": [
@@ -37,5 +37,12 @@
     "proxima_etapa": {
         "evento": "Abertura das inscrições",
         "data": "2027-02-10"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências da Saúde"
+        ],
+        "requisitos_resumo": "Propostas voltadas para tecnologias, dispositivos médicos ou medicamentos para o câncer no âmbito do Horizon Europe."
     }
 }

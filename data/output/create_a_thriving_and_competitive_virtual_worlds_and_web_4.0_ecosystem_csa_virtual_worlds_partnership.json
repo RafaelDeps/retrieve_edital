@@ -26,7 +26,13 @@
         "Key Digital Technologies",
         "Computer graphics, computer vision, multi media, computer games"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Coordination and Support Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/47651?topic=HORIZON-CL4-2027-04-HUMAN-02",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -39,5 +45,13 @@
     "proxima_etapa": {
         "evento": "Prazo para envio de propostas",
         "data": "2027-03-18"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias"
+        ],
+        "requisitos_resumo": "Atender aos critérios de participação do programa Horizon Europe para consórcios e entidades elegíveis."
     }
 }
