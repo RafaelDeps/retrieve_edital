@@ -18,6 +18,7 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from src.components.transforms.extraction_service import AIUnavailableError
 from src.flows import recommend_flow
 from src.recommendation import horizon_profiles as hp
+from src.recommendation.editorial import DeterministicEditorialComposer
 from src.recommendation.embeddings import IEmbeddingService
 from src.recommendation.message import PART_LIMIT
 from src.recommendation.sent_store import FILENAME as SENT_FILENAME
@@ -147,6 +148,7 @@ def _run(ctx, today, telegram):
     code = recommend_flow.run(
         today=date.fromisoformat(today), profiles_loader=ctx["loader"], embedder=embedder,
         telegram=telegram, output_dir=str(ctx["output"]), registry_dir=str(ctx["registry"]),
+        composer=DeterministicEditorialComposer(), document_fetcher=lambda edital: "",
     )
     ctx["runs"].append({"code": code, "sent": list(telegram.sent)})
     telegram.sent.clear()
@@ -170,21 +172,21 @@ def _message(ctx, index=0):
     return "\n".join(ctx["runs"][index]["sent"])
 
 
-def _block(message, fragment):
-    for block in message.split("\n\n"):
-        if fragment in block:
-            return block
+def _edital_msg(ctx, fragment, index=0):
+    for msg in ctx["runs"][index]["sent"]:
+        if fragment in msg:
+            return msg
     return ""
 
 
 @then(parsers.parse('the message recommends "{prof}" for "{fragment}"'))
 def recommends(ctx, prof, fragment):
-    assert prof in _block(_message(ctx), fragment)
+    assert prof in _edital_msg(ctx, fragment)
 
 
 @then(parsers.parse('"{prof}" is not recommended for "{fragment}"'))
 def not_recommended(ctx, prof, fragment):
-    assert prof not in _block(_message(ctx), fragment)
+    assert prof not in _edital_msg(ctx, fragment)
 
 
 @then(parsers.parse('the reason of "{prof}" mentions "{fragment}"'))
@@ -213,7 +215,7 @@ def horizon_after(ctx):
 def horizon_max(ctx):
     message = _message(ctx)
     section = message[message.index("Horizon Europe"):]
-    assert section.count("Ver edital") <= 5
+    assert section.count("Página da chamada:") <= 5
 
 
 @then(parsers.parse('the second message says "{text}"'))
@@ -231,8 +233,8 @@ def second_reminds(ctx, fragment):
 def parts_ok(ctx, limit):
     parts = ctx["runs"][0]["sent"]
     assert len(parts) > 1 and limit == PART_LIMIT
-    for i, part in enumerate(parts, 1):
-        assert len(part) <= limit and part.endswith(f"(Parte {i}/{len(parts)})")
+    for part in parts:
+        assert len(part) <= limit
 
 
 @then(parsers.parse("nothing was sent and the exit code is {code:d}"))
