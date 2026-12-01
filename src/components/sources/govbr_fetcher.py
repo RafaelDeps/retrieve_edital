@@ -53,6 +53,9 @@ REASON_EMPTY = "jina_vazio"
 # Cabeçalho que o Jina põe antes do conteúdo em Markdown ("Title:", "URL Source:",
 # "Number of Pages:"... até "Markdown Content:").
 _JINA_HEADER = re.compile(r"\A.*?^Markdown Content:\s*\n?", re.DOTALL | re.MULTILINE)
+_JINA_PAGES = re.compile(r"^Number of Pages:\s*(\d+)\s*$", re.MULTILINE)
+# Começa a execução já pelo Jina, como no CI (para validar o caminho sem o arquivo).
+FORCE_JINA_ENV = "GOVBR_FORCE_JINA"
 
 
 class GovBrUnavailable(requests.RequestException):
@@ -69,6 +72,9 @@ class FetchedDocument:
     content: Optional[bytes] = None  # acesso direto
     text: Optional[str] = None  # pelo Jina, sem o cabeçalho do Jina
     content_type: str = ""  # do acesso direto
+    # Páginas do PDF segundo o cabeçalho do Jina ("Number of Pages: N"); None sem
+    # o dado. Serve à leitura visual (spec 013) para medir o texto por página.
+    pages: Optional[int] = None
 
 
 def _env_number(name: str, default: float) -> float:
@@ -85,6 +91,13 @@ def _env_number(name: str, default: float) -> float:
 
 def strip_jina_header(text: str) -> str:
     return _JINA_HEADER.sub("", text, count=1).strip()
+
+
+def jina_page_count(text: str) -> Optional[int]:
+    """O "Number of Pages: N" do cabeçalho do Jina, quando existe."""
+    header = _JINA_HEADER.match(text or "")
+    match = _JINA_PAGES.search(header.group(0)) if header else None
+    return int(match.group(1)) if match else None
 
 
 def _is_connection_failure(exc: Exception) -> bool:
@@ -116,7 +129,8 @@ class GovBrFetcher:
         self.max_retries = int(_env_number("JINA_MAX_RETRIES", DEFAULT_JINA_MAX_RETRIES))
         self.max_total_wait = _env_number("JINA_MAX_TOTAL_WAIT_SEC", DEFAULT_JINA_MAX_TOTAL_WAIT_SEC)
         self.jina_timeout = _env_number("JINA_TIMEOUT_SEC", DEFAULT_JINA_TIMEOUT_SEC)
-        self.mode = MODE_DIRECT
+        forced = (os.getenv(FORCE_JINA_ENV) or "").strip().lower() in ("1", "true", "sim")
+        self.mode = MODE_JINA if forced else MODE_DIRECT
         self.jina_pages = 0
         self.failure_reason: Optional[str] = None
 
@@ -137,7 +151,14 @@ class GovBrFetcher:
                 content=response.content,
                 content_type=(headers.get("content-type") or "").lower(),
             )
-        return FetchedDocument(text=self._via_jina(url, as_html=False, listing=False))
+        raw = self._via_jina(url, as_html=False, listing=False)
+        body = strip_jina_header(raw)
+        if not body:
+            # Documento sem texto (PDF escaneado): o Jina respondeu, então não é
+            # falha de rede. Segue vazio, como o pdfplumber faria no acesso
+            # direto; a leitura visual (spec 013) busca o link pela IA.
+            logger.info("Documento sem texto pelo Jina (provavelmente escaneado): %s", url)
+        return FetchedDocument(text=body, pages=jina_page_count(raw))
 
     # ---- acesso direto --------------------------------------------------------
 
@@ -239,14 +260,7 @@ class GovBrFetcher:
         if as_html:
             if "<html" not in text.lower():
                 raise GovBrUnavailable(REASON_EMPTY, url)
-            return text
-        body = strip_jina_header(text)
-        if not body:
-            # Documento sem texto (PDF escaneado): o Jina respondeu, então não é
-            # falha de rede. Segue vazio, como o pdfplumber faria no acesso
-            # direto, e a extração registra "PDF sem texto".
-            logger.info("Documento sem texto pelo Jina (provavelmente escaneado): %s", url)
-        return body
+        return text  # documento: o cabeçalho sai em get_document, que lê as páginas
 
 
 def _retry_after(response, default: float) -> float:

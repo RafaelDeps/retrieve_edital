@@ -250,9 +250,14 @@ class MistralExtractionService(IExtractionService):
         )
 
     def extract_from_text(
-        self, text: str, filename: str, check_theme: bool = False
+        self, text: str, filename: str, check_theme: bool = False, visual_documents=None
     ) -> Optional[EditalDomain]:
-        """Só a etapa de LLM, para um documento que já chegou como texto (spec 006)."""
+        """
+        Só a etapa de LLM, para um documento que já chegou como texto (spec 006).
+
+        A Mistral não tem leitura visual (spec 013): `visual_documents` é ignorado e
+        o documento sem texto segue como hoje (erro de leitura).
+        """
         return self._extract(lambda attempt: text or "", filename, check_theme)
 
     def _extract(self, text_for_attempt, filename: str, check_theme: bool = False) -> Optional[EditalDomain]:

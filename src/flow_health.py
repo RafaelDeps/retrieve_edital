@@ -32,6 +32,7 @@ _FLOW_STATS_REGEX = re.compile(
     r"(?:\s+network=(?P<network>\w+))?(?:\s+jina_pages=(?P<jina_pages>\d+))?"
     r"(?:\s+network_reason=(?P<network_reason>\S+))?"
     r"(?:\s+eligibility_pending=(?P<eligibility_pending>\d+))?"
+    r"(?:\s+leitura_visual=(?P<visual_reads>\d+))?"
 )
 
 
@@ -64,6 +65,8 @@ class FlowStats:
     eligibility_pending: int = 0
     jina_pages: int = 0
     network_reason: Optional[str] = None
+    # Documentos sem texto lidos como imagem pela IA (spec 013). Só informativo.
+    visual_reads: int = 0
 
     @property
     def source_returned_nothing(self) -> bool:
@@ -86,6 +89,7 @@ def emit_flow_stats(
     jina_pages: int = 0,
     network_reason: Optional[str] = None,
     eligibility_pending: int = 0,
+    visual_reads: int = 0,
 ) -> None:
     """
     Publica as contagens do fluxo no stdout para o runner unificado ler.
@@ -113,6 +117,8 @@ def emit_flow_stats(
             line += f" network_reason={network_reason}"
     if eligibility_pending > 0:
         line += f" eligibility_pending={eligibility_pending}"
+    if visual_reads > 0:
+        line += f" leitura_visual={visual_reads}"
     print(line, flush=True)
 
 
@@ -164,6 +170,7 @@ def parse_flow_stats(output: str) -> Optional[FlowStats]:
         jina_pages=number("jina_pages", 0),
         network_reason=fields["network_reason"],
         eligibility_pending=number("eligibility_pending", 0),
+        visual_reads=number("visual_reads", 0),
         **changes,
     )
 

@@ -148,6 +148,12 @@ def record_transform_errors(fonte_key: str, errors: List[TransformError]) -> int
     return rejection_store.record(fonte_key, entries, ttl_days=transform_error_ttl_days())
 
 
+def visual_reads_of(transform: ITransform) -> int:
+    """Documentos lidos como imagem pela IA do normalizador (spec 013); 0 sem o dado."""
+    count = getattr(getattr(transform, "extraction_service", None), "visual_reads", 0)
+    return count if isinstance(count, int) else 0
+
+
 def error_stats(errors: List[TransformError]) -> dict:
     """Campos `errors`/`error_types` para `emit_flow_stats`; vazio sem erros."""
     if not errors:
@@ -247,6 +253,7 @@ def run_standard_pipeline(
         new_count=len(outcome.valid),
         deferred_count=len(getattr(transform, "deferred", [])),
         eligibility_pending=len(getattr(transform, "eligibility_pending", None) or []),
+        visual_reads=visual_reads_of(transform),
         **error_stats(outcome.errors),
         **network_stats(source),
     )

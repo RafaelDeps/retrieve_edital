@@ -50,6 +50,12 @@ class RawEdital:
     # Elegibilidade já gravada (spec 011): o Horizon reescreve tudo toda semana e
     # passa aqui o que já foi lido, para não ler de novo.
     known_elegibilidade: Optional[Dict] = None
+    # Documentos sem texto (escaneados) que a IA lê como imagem, na mesma chamada
+    # (spec 013): lista de `visual_reading.VisualDocument`, com o PDF ou só o link.
+    visual_documents: Optional[List] = None
+    # Aviso de encerramento na página da fonte (ex.: "ficam encerrados os ciclos",
+    # CAPES): o trecho do aviso. Presente, o edital é encerrado sem depender da IA.
+    page_closing_notice: str = ""
 
 @dataclass
 class EditalDomain:

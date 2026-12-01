@@ -27,8 +27,20 @@ fluxo `src/flows/ingest_capes_flow.py`).
     página. Sem edital, vai só a página.
   - **Teto**: o texto tem limite de 120 mil caracteres. Acima dele saem primeiro as alterações
     mais antigas, depois a página.
-- **Leitura que falha** (download, PDF sem texto): `read_failure` no item. Sem prazo, o normalizador
-  registra erro e tenta de novo em 3 dias, em vez de publicar "aberto sem prazo".
+- **Aviso de encerramento na página** (spec 013): frases fortes como "ficam encerrados os
+  ciclos/inscrições/submissões…", "inscrições (estão) encerradas" ou "esgotamento orçamentário / dos
+  recursos" encerram o edital sem baixar documentos nem chamar a IA. O item é recusado com
+  "encerrado pelo aviso da página" (a recusa vence em 7 dias e a página é relida). "Projetos
+  encerrados" (tabela de histórico) e "inscrições prorrogadas" não contam. Motivo: com o calendário
+  completo das alterações, a IA ignorava o aviso do Aurora ("esgotamento orçamentário… ficam
+  encerrados os ciclos mensais") e publicava o edital como aberto até 2027.
+- **Documento escaneado** (spec 013): o original ou a alteração sem texto (ou com texto de menos)
+  não é mais descartado. Entra no texto com a marca "(lido como imagem: …)" e vai para a IA na
+  mesma chamada: o PDF inteiro no acesso direto, ou o link pelo Jina, que o Gemini busca ele mesmo.
+  Ver [ia_extracao.md](ia_extracao.md#leitura-visual-spec-013).
+- **Leitura que falha** (download, PDF sem texto acima dos tetos da leitura visual): `read_failure`
+  no item. Sem prazo, o normalizador registra erro e tenta de novo em 3 dias, em vez de publicar
+  "aberto sem prazo".
 - **Filtro por ano**: um item cujo ano inferido seja anterior ao ano corrente é descartado.
 
 A página é HTML estático: **não precisa de navegador**. Até a spec 006 a fonte usava o Playwright

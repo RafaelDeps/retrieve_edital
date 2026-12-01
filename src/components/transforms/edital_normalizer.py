@@ -1,3 +1,4 @@
+import inspect
 import os
 import re
 import io
@@ -23,6 +24,7 @@ from src.components.transforms.extraction_prompts import (
     normalize_finep_category,
 )
 
+PAGE_CLOSING_REASON = "encerrado pelo aviso da página"
 SUGGESTED_DEADLINE_EVENT = "Encerramento (prazo informado na indicação)"
 from src.components.transforms.date_utils import normalize_schedule_dates
 from src.components.transforms import schedule_rules
@@ -221,10 +223,20 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
         data_abertura = schedule_fields["data_abertura"]
         data_encerramento = schedule_fields["data_encerramento"]
 
+        # Aviso de encerramento na página (spec 013): vale sobre o edital e as
+        # alterações, sem depender da IA. Recusado como um prazo encerrado.
+        notice = (getattr(raw_data, "page_closing_notice", "") or "").strip()
+        if notice:
+            logger.info("Edital encerrado pelo aviso da página: %s (%s)", clean_title[:70], notice[:120])
+            if raw_data.url:
+                self.rejections[raw_data.url] = PAGE_CLOSING_REASON
+            return None
+
         # Mistral extraction from PDF if available
         # Only extract full content for 'edital' or 'alteração' types, and if pdf_content is present
         pdf_text = getattr(raw_data, "pdf_text", None)
-        has_document = bool(raw_data.pdf_content or pdf_text)
+        visual_documents = getattr(raw_data, "visual_documents", None) or []
+        has_document = bool(raw_data.pdf_content or pdf_text or visual_documents)
         if has_document and getattr(raw_data, "document_role", "") == DOCUMENT_ROLE_DEADLINE:
             return self._complete_deadline_from_document(
                 raw_data, clean_title, normalized_cronograma, data_encerramento, tags, anexos, status
@@ -235,14 +247,7 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
                 # do gov.br pelo Jina, spec 006): a IA recebe o mesmo texto.
                 # Indicações perguntam também se o documento é fomento (spec 009).
                 theme = {"check_theme": True} if community else {}
-                if raw_data.pdf_content:
-                    mistral_domain = self.extraction_service.extract_from_pdf(
-                        raw_data.pdf_content, f"{clean_title}.pdf", **theme
-                    )
-                else:
-                    mistral_domain = self.extraction_service.extract_from_text(
-                        pdf_text, f"{clean_title}.pdf", **theme
-                    )
+                mistral_domain = self._read_document(raw_data, f"{clean_title}.pdf", **theme)
                 
                 if mistral_domain:
                     # Enrich/Merge Mistral result with metadata
@@ -428,6 +433,30 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
             return None, [], ""
         return answer.get("elegibilidade"), answer.get("publico_alvo") or [], answer.get("categoria") or ""
 
+    def _read_document(self, raw_data: RawEdital, filename: str, **theme):
+        """
+        Leitura do documento pela IA: o arquivo, o texto, ou (spec 013) o texto com os
+        documentos sem texto que a IA lê como imagem, na mesma chamada. Serviço sem o
+        parâmetro `visual_documents` segue o caminho de antes.
+        """
+        visual = getattr(raw_data, "visual_documents", None) or []
+        if visual and self._accepts_visual():
+            return self.extraction_service.extract_from_text(
+                raw_data.pdf_text or "", filename, visual_documents=visual, **theme
+            )
+        if raw_data.pdf_content:
+            return self.extraction_service.extract_from_pdf(raw_data.pdf_content, filename, **theme)
+        return self.extraction_service.extract_from_text(raw_data.pdf_text or "", filename, **theme)
+
+    def _accepts_visual(self) -> bool:
+        try:
+            params = inspect.signature(self.extraction_service.extract_from_text).parameters
+        except (TypeError, ValueError):
+            return False
+        return "visual_documents" in params or any(
+            p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+        )
+
     def _complete_deadline_from_document(
         self,
         raw_data: RawEdital,
@@ -449,10 +478,7 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
         """
         domain = None
         try:
-            if raw_data.pdf_content:
-                domain = self.extraction_service.extract_from_pdf(raw_data.pdf_content, f"{clean_title}.pdf")
-            else:
-                domain = self.extraction_service.extract_from_text(raw_data.pdf_text, f"{clean_title}.pdf")
+            domain = self._read_document(raw_data, f"{clean_title}.pdf")
         except SupportingDocumentError:
             logger.info("Anexo lido é de apoio; sem prazo nele: %s", clean_title[:70])
             domain = EditalDomain(

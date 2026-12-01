@@ -272,6 +272,8 @@ def build_observations(
                 f" {stats.eligibility_pending} item(ns) sem elegibilidade (cota da IA);"
                 " completados depois."
             )
+        if stats.visual_reads > 0:
+            observations += f" {stats.visual_reads} documento(s) lido(s) como imagem."
     if result == RESULT_WARNING and stats is None and added == 0:
         observations += (
             f" Sem editais novos há {zero_delta_streak} execuções seguidas —"

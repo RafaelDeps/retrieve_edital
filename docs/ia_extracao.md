@@ -18,8 +18,8 @@ devolve **uma instância por processo**, compartilhada pela fonte e pelo normali
 (prompts) e o mapeamento da resposta ficam em `extraction_prompts.py` e são os mesmos para os dois
 provedores.
 
-Com o Gemini, o texto do PDF é extraído **localmente** (pdfplumber) e só o texto é enviado. PDF sem
-texto (escaneado) não chama a IA.
+Com o Gemini, o texto do PDF é extraído **localmente** (pdfplumber) e só o texto é enviado. A
+exceção é o PDF sem texto (escaneado): ver [Leitura visual](#leitura-visual-spec-013).
 
 ### Campos a mais na extração (spec 010)
 
@@ -52,6 +52,35 @@ legível) e a fonte não deu prazo, o normalizador levanta `DocumentReadError`. 
 registra o erro, e o item é tentado de novo em `TRANSFORM_ERROR_TTL_DAYS` (3). Sem leitura, não dá
 para dizer se é fluxo contínuo. Com prazo da fonte, o caminho sem IA continua valendo.
 
+### Leitura visual (spec 013)
+
+PDF escaneado não tem camada de texto, e o prazo se perdia num erro de leitura que voltava a cada 3
+dias. Exemplo: as duas alterações do edital Aurora da CAPES, com o calendário dos ciclos.
+
+- **Quando entra**: o documento não tem texto, ou tem **texto de menos** (média abaixo de
+  `LEITURA_VISUAL_MIN_CARACTERES_POR_PAGINA`, 200, por página). O "texto de menos" só vale quando o
+  número de páginas é conhecido (pdfplumber, ou o "Number of Pages" do Jina).
+- **Dois caminhos, numa chamada só**, no lugar da extração normal e com o mesmo pedido de campos:
+  - **com o arquivo em mãos**: o PDF vai inteiro como parte da chamada;
+  - **sem o arquivo** (www.gov.br no CI, só o texto vazio do Jina): vai o link, e o Gemini busca o
+    documento ele mesmo (ferramenta `url_context`). A busca precisa voltar com sucesso para todos os
+    links; senão a leitura falha.
+- **No texto enviado**, o lugar do documento leva o cabeçalho de sempre e a marca
+  "(lido como imagem: anexo N)" ou "(lido como imagem: link N)". CAPES e FINEP não descartam mais
+  as alterações sem texto.
+- **Tetos**: até `LEITURA_VISUAL_MAX_PAGINAS` (60) páginas e `LEITURA_VISUAL_MAX_MB` (20) por
+  documento; acima disso, o erro de leitura de hoje. Até `LEITURA_VISUAL_MAX_POR_EXECUCAO` (10)
+  documentos por fluxo; o excedente fica para a próxima execução. Cota esgotada adia o item.
+- **Números**: o `[flow-stats]` ganha `leitura_visual=N`, e o log diz
+  `Leitura visual: <título> (<sem texto|texto de menos>, <anexo|link>)`. O runner anota
+  "N documento(s) lido(s) como imagem", sem Atenção.
+- **Aviso da página acima dos documentos**: a regra visual repete que o aviso da "PÁGINA DO
+  EDITAL" vale sobre os documentos lidos como imagem. Na CAPES, o aviso de encerramento nem chega à
+  IA: uma regra fixa encerra o edital antes (ver [capes_source.md](capes_source.md)).
+- **Mistral**: sem leitura visual; o documento sem texto segue como erro de leitura.
+- **Validar o caminho pelo link localmente**: `GOVBR_FORCE_JINA=1` faz o `GovBrFetcher` começar
+  pelo Jina, como no CI.
+
 ## Configuração
 
 | Variável | Padrão | Para quê |
@@ -63,6 +92,10 @@ para dizer se é fluxo contínuo. Com prazo da fonte, o caminho sem IA continua 
 | `GEMINI_MAX_RETRIES` | `5` | novas tentativas em 429 por minuto ou erro temporário (500/503, rede) |
 | `GEMINI_MAX_TOTAL_WAIT_SEC` | `300` | espera máxima acumulada por chamada |
 | `GEMINI_TIMEOUT_SEC` | `120` | timeout de cada chamada |
+| `LEITURA_VISUAL_MIN_CARACTERES_POR_PAGINA` | `200` | abaixo disso, por página, o documento é lido como imagem |
+| `LEITURA_VISUAL_MAX_PAGINAS` | `60` | teto de páginas por documento lido como imagem |
+| `LEITURA_VISUAL_MAX_MB` | `20` | teto de tamanho por documento lido como imagem |
+| `LEITURA_VISUAL_MAX_POR_EXECUCAO` | `10` | documentos lidos como imagem por fluxo |
 | `MISTRAL_API_KEY`, `MISTRAL_LLM_MODEL`, `MISTRAL_OCR_MODEL` | — | só com `LLM_PROVIDER=mistral` (ver [mistral_usage.md](mistral_usage.md)) |
 
 A chave nunca aparece em log, mensagem de erro, URL ou arquivo versionado.

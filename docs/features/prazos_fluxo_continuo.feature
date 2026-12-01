@@ -19,12 +19,13 @@ Feature: Prazos lidos do edital ou da página; sem prazo, fluxo contínuo
     And the AI received only the page text
     And the edital is published as "fluxo-contínuo" with origin "sem-prazo"
 
-  Scenario: A notice that is only on the page goes with the edital
+  # Spec 013: o aviso de encerramento da página vale sem depender da IA.
+  Scenario: A closing notice on the page closes the edital without the AI
     Given the real CAPES page "programa_aurora" with the edital text "Ciclos mensais de inscrição." and the amendment text "Altera o item 4."
     And the AI answers without a closing date
     When the CAPES item is read and normalized on 2026-11-26
-    Then the AI received the original edital before the amendment and then the page
-    And the AI text contains "ficam encerrados os ciclos mensais"
+    Then the AI was not called
+    And the refusal reason is "encerrado pelo aviso da página"
 
   Scenario: An unreadable edital is an error, not a continuous flow
     Given the real CAPES page "catedra_jorge_amado" whose edital download fails

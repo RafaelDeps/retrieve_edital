@@ -14,7 +14,7 @@ numa chamada só, com cabeçalhos que dizem o que é cada parte.
 import os
 import re
 import unicodedata
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROLE_EDITAL = "edital"
 ROLE_ALTERACAO = "alteração"
@@ -171,3 +171,27 @@ def combine_texts(
         with_page = False
         text = build(kept, with_page)
     return text, len(kept)
+
+
+def combine_with_visual(parts: Sequence[Tuple[str, str, Any]], page_text: str = ""):
+    """
+    `combine_texts` com documentos lidos como imagem (spec 013).
+
+    `parts`: (título, texto, VisualDocument ou None), o original primeiro. O texto
+    do documento visual ganha a marca "(lido como imagem: anexo N | link N)", e só
+    seguem os documentos visuais cujo bloco coube no texto. Devolve (texto,
+    alterações usadas, documentos visuais).
+    """
+    from src.components.transforms import visual_reading
+
+    visual = [doc for _title, _text, doc in parts if doc]
+    marks = iter(visual_reading.markers(visual))
+    texts = []
+    for title, text, doc in parts:
+        body = (text or "").strip()
+        if doc:
+            body = (body + "\n" + next(marks)).strip()
+        texts.append((title, body))
+    text, used = combine_texts(texts[0], texts[1:], page_text)
+    kept = [doc for doc, mark in zip(visual, visual_reading.markers(visual)) if mark in text]
+    return text, used, kept
