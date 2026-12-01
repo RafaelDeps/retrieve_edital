@@ -119,6 +119,11 @@
       "motivo": "prazo encerrado em 2025-02-17",
       "recusado_em": "2026-11-24",
       "valida_ate": "2026-12-01"
+    },
+    "https://www.gov.br/capes/pt-br/assuntos/premios/estudos-de-ingressantes-das-licenciaturas": {
+      "motivo": "prazo encerrado em 2026-10-04",
+      "recusado_em": "2026-12-01",
+      "valida_ate": "2026-12-08"
     }
   },
   "comunidade": {
@@ -398,6 +403,16 @@
       "motivo": "prazo encerrado em 2026-03-02",
       "recusado_em": "2026-11-24",
       "valida_ate": "2026-12-01"
+    },
+    "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=285": {
+      "motivo": "prazo encerrado em 2026-11-30",
+      "recusado_em": "2026-12-01",
+      "valida_ate": "2026-12-08"
+    },
+    "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=287": {
+      "motivo": "prazo encerrado em 2026-11-30",
+      "recusado_em": "2026-12-01",
+      "valida_ate": "2026-12-08"
     },
     "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=288": {
       "motivo": "prazo encerrado em 2026-05-04",

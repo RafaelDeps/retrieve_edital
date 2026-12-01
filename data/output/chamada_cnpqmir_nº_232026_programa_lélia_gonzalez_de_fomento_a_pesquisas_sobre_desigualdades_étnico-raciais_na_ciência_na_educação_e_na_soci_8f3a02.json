@@ -82,8 +82,8 @@
     "fonte_key": "cnpq",
     "chamadas": [],
     "proxima_etapa": {
-        "evento": "Prazo para impugnação da Chamada",
-        "data": "2026-11-30"
+        "evento": "Prazo para envio de propostas",
+        "data": "2027-03-01"
     },
     "elegibilidade": {
         "titulacao_minima": "doutorado",

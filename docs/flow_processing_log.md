@@ -12,6 +12,14 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-01 17:44:45 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
+| 2026-12-01 17:44:44 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 9 -> 9 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. |
+| 2026-12-01 17:44:43 -03:00 | `CAPES` | Sucesso | Registry `capes`: 8 -> 8 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 31 itens brutos. |
+| 2026-12-01 17:44:28 -03:00 | `PROEX_IFES` | Sucesso | Registry `proex_ifes`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. |
+| 2026-12-01 17:44:26 -03:00 | `PRPPG_IFES` | Sucesso | Registry `prppg_ifes`: 3 -> 3 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 110 itens brutos. |
+| 2026-12-01 17:44:05 -03:00 | `CONIF` | Sucesso | Registry `conif`: 1 -> 1 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 6 itens brutos. |
+| 2026-12-01 17:43:59 -03:00 | `FINEP` | Sucesso | Registry `finep`: 18 -> 18 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 32 itens brutos. |
+| 2026-12-01 17:43:57 -03:00 | `FAPES` | Sucesso | Registry `fapes`: 22 -> 22 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 7 itens brutos. |
 | 2026-11-30 12:32:05 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 525 -> 525 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 334 itens brutos. 0 novas, 325 alteradas, 0 sem mudança, 4 encerradas. |
 | 2026-11-30 10:15:59 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-11-30 10:15:58 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 9 -> 9 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. www.gov.br recusou o acesso direto; 1 páginas buscadas pelo Jina. |
