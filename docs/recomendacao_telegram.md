@@ -38,14 +38,17 @@ campus e o motivo de cada indicação.
 8. **Motivo**: a formação ("Doutorado em …") e as tags em comum (ou o item mais próximo). Não usa IA e
    não inventa nada.
 
-## A mensagem
+## A mensagem (formato editorial — feature 001)
 
-- **Seção principal**: editais brasileiros, do prazo mais próximo para o mais distante.
-- **Horizon Europe**: uma seção à parte, com as 5 melhores combinações da semana.
-- **Lembrete**: os já recomendados que fecham nos próximos 7 dias.
-- **Partes**: até 3 900 caracteres cada, numeradas quando há mais de uma.
-- **Sem repetição**: `registry/recomendacoes_enviadas.json` evita repetir. Ele só é gravado quando
-  todas as partes foram enviadas.
+Cada novo edital recomendado (brasileiro ou Horizon Europe) é enviado como uma **unidade editorial independente**, pronta para revisão e encaminhamento pela diretoria de pesquisa aos docentes:
+
+- **Assunto (`Subject:`)**: destaca órgão, tema e valores principais (quando informados no edital).
+- **Resumo executivo e linhas temáticas**: sintetiza órgãos/parceiros, valores, elegibilidade, duração e linhas/grupos do edital. Quando a descrição coletada não trouxer esses detalhes e houver PDF principal nos anexos, o sistema consulta o documento sob demanda (`edital_enricher.py`).
+- **Aderência ao campus e levantamento no Horizon**: cita até `8` docentes (`RECOMENDACAO_MAX_PROFESSORES`) com projetos reais (papel e período) ou áreas do Horizon, além de até `3` grupos/laboratórios de pesquisa do campus (`RECOMENDACAO_MAX_GRUPOS`), seguidos da nota de lista aberta.
+- **Direcionamento prático, prazos e chamada para articulação**: conecta as competências ao edital sem inventar requisitos, lista os marcos do cronograma (ou fluxo contínuo), inclui marcadores editáveis `[data]` e `[data/local/link]`, links úteis (página da chamada, Horizon e e-mail de dúvidas validado na fonte) e assinatura institucional configurável.
+- **Contingência automática**: se a síntese por IA falhar ou não houver chave configurada, o sistema gera automaticamente uma versão estruturada determinística com os fatos coletados do edital e do Horizon.
+- **Partes e marcação atômica**: unidades acima de 3 900 caracteres são divididas apenas em quebras de parágrafo/lista com numeração `(Parte i/N)`. Cada edital é gravado em `registry/recomendacoes_enviadas.json` imediatamente após todas as suas partes serem entregues com sucesso.
+- **Lembrete**: os editais já recomendados que fecham nos próximos 7 dias continuam em bloco compacto ao final.
 
 ## Configurar o bot e o grupo
 
@@ -80,10 +83,15 @@ partes).
 | `RECOMENDACAO_CAMPUS` | `Serra` | campus dos professores |
 | `RECOMENDACAO_LIMITE_MINIMO` | `0.6` | piso da semelhança bruta |
 | `RECOMENDACAO_DESVIOS` | `1.5` | desvios-padrão acima de zero, na semelhança centrada |
-| `RECOMENDACAO_MAX_PROFESSORES` | `5` | por edital |
+| `RECOMENDACAO_MAX_PROFESSORES` | `8` | docentes por edital |
+| `RECOMENDACAO_MAX_GRUPOS` | `3` | grupos/laboratórios do campus por edital |
 | `RECOMENDACAO_MAX_HORIZON` | `5` | editais na seção do Horizon |
 | `RECOMENDACAO_PRAZO_MINIMO_DIAS` | `3` | prazo mínimo |
 | `RECOMENDACAO_LEMBRETE_DIAS` | `7` | janela do lembrete |
+| `RECOMENDACAO_HORIZON_URL` | `https://ifesserra-lab.github.io/horizon/` | link público do observatório |
+| `RECOMENDACAO_ASSINATURA_NOME` | `Paulo Sérgio dos Santos Júnior` | nome na assinatura (vazio omite) |
+| `RECOMENDACAO_ASSINATURA_SETOR` | `Diretoria de Pesquisa, Pós-Graduação e Extensão – Campus Serra` | setor/campus na assinatura (vazio omite) |
+| `RECOMENDACAO_ASSINATURA_EMAIL` | `dppge.serra@ifes.edu.br` | e-mail institucional na assinatura (vazio omite) |
 | `HORIZON_EXPORT_URL` | zip no GitHub | origem dos professores |
 
 ## Privacidade

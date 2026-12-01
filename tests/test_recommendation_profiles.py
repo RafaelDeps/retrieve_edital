@@ -118,5 +118,70 @@ def test_text_repairs_from_the_real_preview():
     assert hp.fix_text("InovaÃ§Ã£o e saÃºde") == "Inovação e saúde"
     assert hp.clean_course("Curso de Doutorado em Educação") == "Educação"
     assert hp.clean_course("Doctorado en Educacion") == "Educacion"
+
+
+def test_project_refs_and_research_groups_from_horizon(tmp_path):
+    editorial = json.loads((FIXTURES / "editorial_fixtures.json").read_text(encoding="utf-8"))
+    record = {
+        "name": "Gabriel Tozatto Zago",
+        "campus": {"name": "Serra"},
+        "resume": "Pesquisador em IA explicável aplicada à saúde.",
+        "initiatives": [{"id": 101, "name": editorial["initiatives"][0]["name"]}],
+        "research_groups": [{"id": 201, "name": editorial["groups"][0]["name"]}],
+    }
+    profs = hp.professors_from_records([record], "Serra", editorial["initiatives"], editorial["groups"])
+    assert len(profs) == 1
+    assert len(profs[0].projetos) == 1
+    proj = profs[0].projetos[0]
+    assert proj.papel == "coordena"
+    assert proj.ano_inicio == 2025 and proj.ano_fim == 2028
+    assert profs[0].resumo.startswith("Pesquisador em IA")
+
+    groups = hp.groups_from_records(editorial["groups"], "Serra", [record])
+    assert [g.sigla for g in groups] == ["LEDS", "GIAS"]
+
+    # Salva e recarrega reserva com projetos e grupos
+    payload = {"researchers": [record], "initiatives": editorial["initiatives"], "groups": editorial["groups"]}
+    profs2, groups2, origin = hp.load_profiles(str(tmp_path), date(2026, 11, 30), lambda: payload, "Serra")
+    assert origin == hp.ORIGIN_HORIZON and len(profs2) == 1 and len(groups2) == 2
+
+    def fails():
+        raise requests.ConnectionError("offline")
+
+    profs_res, groups_res, origin_res = hp.load_profiles(str(tmp_path), date(2026, 12, 7), fails, "Serra")
+    assert origin_res == hp.ORIGIN_RESERVE
+    assert profs_res[0].projetos[0].ano_inicio == 2025
+    assert [g.sigla for g in groups_res] == ["LEDS", "GIAS"]
+
+
+def test_old_reserve_without_projetos_or_grupos_loads_cleanly(tmp_path):
+    reserve = tmp_path / hp.RESERVE_FILENAME
+    old_payload = {
+        "baixado_em": "2026-11-23",
+        "campus": "Serra",
+        "professores": [
+            {
+                "nome": "Ana Souza",
+                "campus": "Serra",
+                "titulacao": "doutorado",
+                "curso_titulacao": "Sociologia",
+                "tem_lattes": True,
+                "itens": ["Observatório"],
+                "texto": "Temas: Sociologia",
+                "hash": "abc",
+                "temas": ["Sociologia"],
+                "tipos_itens": ["projeto"],
+            }
+        ],
+    }
+    reserve.write_text(json.dumps(old_payload, ensure_ascii=False), encoding="utf-8")
+
+    def fails():
+        raise requests.ConnectionError("offline")
+
+    profs, groups, origin = hp.load_profiles(str(tmp_path), date(2026, 11, 30), fails, "Serra")
+    assert origin == hp.ORIGIN_RESERVE
+    assert len(profs) == 1 and profs[0].projetos == [] and profs[0].resumo == ""
+    assert groups == []
     assert hp.clean_course("Mestrado em Informática") == "Informática"
     assert hp.clean_course("PhD in Computer Science") == "Computer Science"

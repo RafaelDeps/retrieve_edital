@@ -1,0 +1,120 @@
+{
+  "initiatives": [
+    {
+      "id": 101,
+      "name": "Inteligência artificial explicável para diagnóstico cardiovascular: transformando a interpretação de ECGs na atenção à saúde",
+      "description": "Desenvolvimento de modelos de IA explicável para análise de eletrocardiogramas no SUS.",
+      "start_year": 2025,
+      "end_year": 2028,
+      "coordinator": "Gabriel Tozatto Zago",
+      "knowledge_areas": [
+        {"name": "Inteligência Artificial"},
+        {"name": "Saúde"}
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Inteligência Artificial Aplicada à Medicina de Precisão",
+      "description": "Algoritmos de IA explicável e aprendizado de máquina para dados clínicos.",
+      "start_year": 2022,
+      "end_year": 2024,
+      "coordinator": "Sérgio Nery Simões",
+      "knowledge_areas": [
+        {"name": "Inteligência Artificial"},
+        {"name": "Medicina de Precisão"}
+      ]
+    },
+    {
+      "id": 103,
+      "name": "Desenvolvimento de um Sistema Baseado em Inteligência Artificial para Análise de Raio-X de Tórax (Priori-X)",
+      "description": "Triagem automatizada de radiografias torácicas por visão computacional.",
+      "start_year": 2025,
+      "end_year": null,
+      "coordinator": "Gustavo Maia de Almeida",
+      "knowledge_areas": [
+        {"name": "Inteligência Artificial"},
+        {"name": "Visão Computacional"}
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": 201,
+      "name": "Laboratório de Extensão em Desenvolvimento de Soluções",
+      "short_name": "LEDS",
+      "campus": {"id": 10, "name": "Serra"},
+      "description": "Ontologias, integração de dados e engenharia de plataformas digitais em saúde e governo.",
+      "knowledge_areas": [
+        {"name": "Ontologias"},
+        {"name": "Integração de Dados"},
+        {"name": "Engenharia de Software"}
+      ]
+    },
+    {
+      "id": 202,
+      "name": "Grupo de Pesquisa em Inteligência Artificial na Saúde",
+      "short_name": "GIAS",
+      "campus": {"id": 10, "name": "Serra"},
+      "description": "Modelos preditivos, aprendizado de máquina e dados clínicos.",
+      "knowledge_areas": [
+        {"name": "Inteligência Artificial"},
+        {"name": "Saúde"}
+      ]
+    },
+    {
+      "id": 203,
+      "name": "Grupo de Outro Campus",
+      "short_name": "GOC",
+      "campus": {"id": 2, "name": "Vitória"},
+      "description": "Inteligência artificial aplicada à saúde.",
+      "knowledge_areas": [
+        {"name": "Inteligência Artificial"},
+        {"name": "Saúde"}
+      ]
+    }
+  ],
+  "edital_completo": {
+    "nome": "Seleção Pública MCTI/Finep/FNDCT/MS – Pesquisa Não Clínica e Clínica Estratégica para o SUS",
+    "descrição": "A Finep, em parceria com o MCTI e o Ministério da Saúde, abriu a Seleção Pública com R$ 120 milhões não reembolsáveis, exclusivos para ICTs, para projetos de até 36 meses. Grupo 1: Plataformas não clínicas (R$ 40 mi; R$ 5 a 15 mi). Grupo 2: Ensaios clínicos fases 1 e 2 (R$ 60 mi; R$ 5 a 20 mi). Grupo 3: Inteligência artificial, ferramentas digitais e uso qualificado de dados para estudos clínicos (R$ 20 mi; R$ 5 a 10 mi por proposta). Dúvidas: cp_pesquisa_clinica_ict@finep.gov.br.",
+    "orgão_fomento": "FINEP",
+    "fonte_key": "finep",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2026-11-20",
+    "data_encerramento": "2027-03-04",
+    "link": "https://www.finep.gov.br/l/1171625",
+    "cronograma": [
+      {"evento": "Cadastro institucional na Plataforma Finep (SISGON)", "data": "2027-01-15"},
+      {"evento": "Submissão das propostas", "data": "2027-03-04"}
+    ],
+    "tags": ["Inteligência Artificial", "Saúde", "Não reembolsável", "ICTs"],
+    "elegibilidade": {
+      "titulacao_minima": "doutorado",
+      "areas_conhecimento": ["Inteligência Artificial", "Saúde", "Ciência de Dados"],
+      "requisitos_resumo": "Exclusivo para ICTs em parceria com centros de pesquisa clínica."
+    },
+    "anexos": [
+      {"titulo": "Edital de Seleção Pública", "link": "https://www.finep.gov.br/edital_sus.pdf", "tipo": "pdf"}
+    ]
+  },
+  "edital_parcial_continuo": {
+    "nome": "Chamada de Fluxo Contínuo em Inteligência Artificial",
+    "descrição": "Apoio a projetos cooperativos de pesquisa em inteligência artificial e dados.",
+    "orgão_fomento": "FAPES",
+    "fonte_key": "fapes",
+    "categoria": "inovação",
+    "status": "aberto",
+    "modalidade": "fluxo-contínuo",
+    "data_abertura": "2026-01-10",
+    "data_encerramento": "",
+    "link": "https://fapes.es.gov.br/chamada-ia-continuo",
+    "cronograma": [],
+    "tags": ["Inteligência Artificial"],
+    "elegibilidade": {
+      "titulacao_minima": "",
+      "areas_conhecimento": ["Inteligência Artificial"],
+      "requisitos_resumo": ""
+    },
+    "anexos": []
+  }
+}

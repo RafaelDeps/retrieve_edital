@@ -11,7 +11,7 @@ Feature: Recomendação semanal de editais a professores no Telegram
     When the weekly recommendation runs on 2026-11-30 with the Telegram group
     Then the message recommends "Ana Souza" for "VIOLÊNCIA DE GÊNERO"
     And "Carla Mendes" is not recommended for "VIOLÊNCIA DE GÊNERO"
-    And the reason of "Ana Souza" mentions "Doutorado em Sociologia"
+    And the reason of "Ana Souza" mentions "Observatório da violência de gênero no ES"
 
   Scenario: A master is not recommended for an edital that requires a doctorate
     Given the edital "finep_energia" requires "doutorado"

@@ -205,3 +205,64 @@ def test_no_evidence_no_recommendation(monkeypatch):
     vectors = {k(a.texto): [1.0, 0.0], k(c.texto): [0.0, 1.0],
                k(matcher.edital_text(e1)): [1.0, 0.0], k(matcher.edital_text(e2)): [0.0, 1.0]}
     assert matcher.recommend([e1], [a, c], vectors, TODAY, reference=[e1, e2]) == []
+
+
+def test_default_max_professors_is_8_and_groups_are_matched(monkeypatch):
+    from src.recommendation.horizon_profiles import ProjectRef, ResearchGroup
+
+    assert matcher.DEFAULT_MAX_PROFESSORS == 8
+    assert matcher.DEFAULT_MAX_GRUPOS == 3
+    monkeypatch.delenv("RECOMENDACAO_MAX_PROFESSORES", raising=False)
+    monkeypatch.delenv("RECOMENDACAO_MAX_GRUPOS", raising=False)
+    monkeypatch.setenv("RECOMENDACAO_LIMITE_MINIMO", "0.1")
+    monkeypatch.setenv("RECOMENDACAO_DESVIOS", "0.1")
+
+    profs = []
+    for idx in range(10):
+        p = prof(f"Prof {idx:02d}", itens=["Saúde digital e IA"])
+        p.projetos = [
+            ProjectRef(titulo=f"IA para saúde clínica {idx}", papel="coordena", ano_inicio=2025, ano_fim=2027),
+            ProjectRef(titulo="Outro projeto sem relação", papel="coordena", ano_inicio=2020, ano_fim=2021),
+        ]
+        profs.append(p)
+    other = prof("Químico", itens=["Química orgânica"])
+    groups = [
+        ResearchGroup(nome=f"Grupo Saúde {i}", sigla=f"GS{i}", campus="Serra",
+                      descricao="Ontologias e dados clínicos para saúde", temas=["Saúde", "Dados"],
+                      texto=f"Grupo GS{i} saúde dados", hash=f"g{i}")
+        for i in range(4)
+    ]
+    e1 = {"nome": "IA e dados para saúde", "status": "aberto", "data_encerramento": "2026-12-30", "link": "1"}
+    e2 = {"nome": "Química pura", "status": "aberto", "data_encerramento": "2026-12-30", "link": "2"}
+    k = matcher.text_key
+    vectors = {k(other.texto): [0.0, 1.0], k(matcher.edital_text(e1)): [1.0, 0.0], k(matcher.edital_text(e2)): [0.0, 1.0]}
+    for p in profs:
+        vectors[k(p.texto)] = [1.0, 0.0]
+    for g in groups:
+        vectors[k(g.texto)] = [1.0, 0.0]
+
+    recs = matcher.recommend([e1], profs + [other], vectors, TODAY, reference=[e1, e2], groups=groups)
+    assert len(recs) == 1
+    assert len(recs[0].indicacoes) == 8
+    assert len(recs[0].grupos) == 3
+    assert recs[0].indicacoes[0].projetos_relevantes[0].titulo.startswith("IA para saúde clínica")
+
+
+def test_group_only_match_emits_recommendation(monkeypatch):
+    from src.recommendation.horizon_profiles import ResearchGroup
+
+    monkeypatch.setenv("RECOMENDACAO_LIMITE_MINIMO", "0.5")
+    leds = ResearchGroup(
+        nome="Laboratório de Extensão",
+        sigla="LEDS",
+        campus="Serra",
+        descricao="Ontologias e plataformas digitais em saúde",
+        temas=["Ontologias", "Saúde"],
+        texto="Grupo LEDS saúde ontologias",
+        hash="leds",
+    )
+    e1 = {"nome": "Plataformas digitais em saúde", "status": "aberto", "data_encerramento": "2026-12-30", "link": "1"}
+    k = matcher.text_key
+    vectors = {k(leds.texto): [1.0, 0.0], k(matcher.edital_text(e1)): [1.0, 0.0]}
+    recs = matcher.recommend([e1], [], vectors, TODAY, groups=[leds])
+    assert len(recs) == 1 and recs[0].indicacoes == [] and [g.grupo.sigla for g in recs[0].grupos] == ["LEDS"]
