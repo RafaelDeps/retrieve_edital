@@ -8,7 +8,7 @@ jeito, para que trocar de provedor (`LLM_PROVIDER`) não mude o JSON de saída.
 import io
 import json
 import unicodedata
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import pdfplumber
 
@@ -113,6 +113,30 @@ Os documentos vêm em ordem cronológica, separados por cabeçalhos "=== ... ===
 """
 
 
+VISUAL_RULE = """
+IMPORTANTE sobre DOCUMENTOS PUBLICADOS COMO IMAGEM:
+Alguns documentos do edital foram publicados como imagem: estão anexados ou citados por link, na ordem dos cabeçalhos do texto. Leia-os por inteiro; quando uma alteração muda uma data, vale a da alteração mais recente. Um aviso da "PÁGINA DO EDITAL" (encerramento antecipado, esgotamento, prorrogação) continua valendo sobre todos os documentos, inclusive os lidos como imagem: com ciclos encerrados pela página, o prazo é o último ciclo antes do aviso, não o calendário futuro.
+"""
+VISUAL_EMPTY_TEXT = "(sem texto extraído: leia os documentos anexados ou citados por link)"
+VISUAL_LINKS_LABEL = "Documentos para ler pelo link: "
+# Com muito texto, o modelo respondia sem buscar os links (validação real, 01/12/2026).
+VISUAL_LINKS_ORDER = (
+    "OBRIGATÓRIO: antes de responder, busque e leia cada link abaixo com a ferramenta de leitura de "
+    "URL. Eles são documentos do edital sem texto extraído (o lugar de cada um está marcado com "
+    "\"lido como imagem: link N\") e podem mudar datas do cronograma. Depois de lê-los, o aviso da "
+    "\"PÁGINA DO EDITAL\" continua valendo sobre eles: ciclos ou etapas encerrados pela página não "
+    "entram no cronograma."
+)
+
+
+def build_visual_note(urls: List[str]) -> str:
+    """A linha com os links que a IA deve buscar ela mesma (vazia sem links)."""
+    links = [u for u in urls if u]
+    if not links:
+        return ""
+    return "\n" + VISUAL_LINKS_ORDER + "\n" + VISUAL_LINKS_LABEL + "; ".join(links) + "\n"
+
+
 def _plain(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text or "")
     plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
@@ -146,7 +170,14 @@ Inclua no JSON o campo "tema": {{"e_fomento": true ou false, "motivo": "uma fras
 """
 
 
-def build_extraction_prompt(text: str, check_theme: bool = False) -> str:
+def build_extraction_prompt(
+    text: str, check_theme: bool = False, visual_urls: Optional[List[str]] = None
+) -> str:
+    """
+    `visual_urls` (spec 013): None sem leitura visual. Com ela, a regra visual (que
+    mantém o aviso da página acima dos documentos) entra com as outras regras, antes
+    do texto; a ordem de buscar os links, quando há links, vai no fim.
+    """
     prompt = _base_extraction_prompt(text)
     marker = "\nTexto do Edital:\n"
     head, _, tail = prompt.rpartition(marker)
@@ -155,7 +186,10 @@ def build_extraction_prompt(text: str, check_theme: bool = False) -> str:
         rules += COMBINED_RULE
     if check_theme:
         rules += THEME_RULE.replace("{{", "{").replace("}}", "}")
-    return head + rules + marker + tail
+    if visual_urls is None:
+        return head + rules + marker + tail
+    # A ordem de buscar os links vai no fim: antes do texto, o modelo deixava de buscar.
+    return head + rules + VISUAL_RULE + marker + tail + "\n" + build_visual_note(visual_urls)
 
 
 def theme_verdict(data: Any) -> Tuple[bool, str]:

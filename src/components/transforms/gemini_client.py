@@ -1,7 +1,9 @@
 """
 Provedor Gemini (padrão) para a extração por IA, no nível gratuito.
 
-- O texto do PDF é extraído localmente e só o texto é enviado (o PDF não sai da máquina).
+- O texto do PDF é extraído localmente e só o texto é enviado. Exceção (spec 013): o
+  documento sem texto (escaneado) vai inteiro na chamada, ou só o link, que a IA
+  busca ela mesma; até `LEITURA_VISUAL_MAX_POR_EXECUCAO` documentos por processo.
 - As chamadas respeitam um intervalo mínimo, compartilhado pelas threads.
 - 429 por minuto: espera o tempo indicado pelo Google e tenta de novo, com teto.
 - Cota diária esgotada, limite por minuto persistente ou chave inválida: a IA fica
@@ -23,7 +25,8 @@ from google import genai
 from google.genai import errors, types
 
 from src.core.interfaces import IExtractionService
-from src.components.transforms import extraction_prompts
+from src.components.transforms import extraction_prompts, visual_reading
+from src.components.transforms.visual_reading import VisualDocument
 from src.components.transforms.extraction_prompts import (
     SYSTEM_CLASSIFY,
     SYSTEM_EXTRACTION,
@@ -70,6 +73,8 @@ TRANSIENT_STATUS_CODES = (500, 502, 503, 504)
 # Exceções de rede do transporte HTTP do SDK (httpx e afins), reconhecidas pelo
 # nome para não depender de qual biblioteca o SDK usa por baixo.
 NETWORK_ERROR_SUFFIXES = ("TimeoutException", "TransportError", "NetworkError", "ConnectError")
+PDF_MIME_TYPE = "application/pdf"
+URL_RETRIEVAL_SUCCESS = "URL_RETRIEVAL_STATUS_SUCCESS"
 _DURATION_PATTERN = re.compile(r"^\s*([\d.]+)\s*s\s*$")
 
 
@@ -207,6 +212,8 @@ class GeminiExtractionService(IExtractionService):
         )
         self._state_lock = threading.Lock()
         self._unavailable_reason: Optional[str] = None
+        # Documentos lidos como imagem neste processo (spec 013), para o teto e o [flow-stats].
+        self.visual_reads = 0
 
     # ---- estado ----------------------------------------------------------
 
@@ -230,6 +237,10 @@ class GeminiExtractionService(IExtractionService):
     # ---- chamada com limites ----------------------------------------------
 
     def _generate(self, system: str, prompt: str, context: str) -> str:
+        return self._generate_response(system, prompt, context).text or ""
+
+    def _generate_response(self, system: str, contents: Any, context: str, tools: Optional[list] = None):
+        """A chamada com ritmo, retentativas e cota. `contents`: texto ou lista de partes."""
         waited = 0.0
         attempt = 0
         while True:
@@ -237,16 +248,15 @@ class GeminiExtractionService(IExtractionService):
                 raise AIUnavailableError(self._unavailable_reason)
             self._limiter.wait()
             try:
-                response = self.client.models.generate_content(
-                    model=self.model,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system,
-                        response_mime_type="application/json",
-                        temperature=0,
-                    ),
+                config = types.GenerateContentConfig(
+                    system_instruction=system,
+                    response_mime_type="application/json",
+                    temperature=0,
+                    tools=tools,
                 )
-                return response.text or ""
+                return self.client.models.generate_content(
+                    model=self.model, contents=contents, config=config
+                )
             except Exception as exc:
                 kind = classify_api_error(exc)
                 if kind == ERROR_DAILY:
@@ -277,16 +287,95 @@ class GeminiExtractionService(IExtractionService):
 
     def extract_from_pdf(self, pdf_bytes: bytes, filename: str, check_theme: bool = False):
         text = extraction_prompts.extract_text_with_pdfplumber(pdf_bytes)
-        return self.extract_from_text(text, filename, check_theme=check_theme)
+        doc = visual_reading.candidate(filename, "", text, pdf_bytes, visual_reading.pdf_pages(pdf_bytes))
+        visual = [doc] if doc else None
+        return self.extract_from_text(text, filename, check_theme=check_theme, visual_documents=visual)
 
-    def extract_from_text(self, text: str, filename: str, check_theme: bool = False):
-        if not (text or "").strip():
+    # ---- leitura visual (spec 013) ----------------------------------------
+
+    def _accepted_visual(self, docs: Optional[List[VisualDocument]], filename: str) -> List[VisualDocument]:
+        """Os documentos dentro dos tetos de páginas, de tamanho e do processo, já contados."""
+        if not docs:
+            return []
+        accepted = []
+        for doc in docs or []:
+            ok, why = visual_reading.within_limits(doc.content, doc.paginas)
+            if not ok:
+                logger.warning("Leitura visual recusada (%s): %s", why, doc.titulo or filename)
+                continue
+            accepted.append(doc)
+        with self._state_lock:
+            room = max(visual_reading.max_per_run() - self.visual_reads, 0)
+            if len(accepted) > room:
+                for doc in accepted[room:]:
+                    logger.warning(
+                        "Teto de leitura visual por execução atingido; fica para a próxima: %s",
+                        doc.titulo or filename,
+                    )
+                accepted = accepted[:room]
+            self.visual_reads += len(accepted)
+        for doc in accepted:
+            logger.info(
+                "Leitura visual: %s (%s, %s)", doc.titulo or filename, doc.motivo, visual_reading.via(doc)
+            )
+        return accepted
+
+    @staticmethod
+    def _visual_contents(text: str, check_theme: bool, docs: List[VisualDocument]):
+        """Texto + PDFs anexados; os sem arquivo vão como link, com a ferramenta de busca."""
+        urls = [doc.url for doc in docs if not doc.content]
+        parts: List[Any] = [build_extraction_prompt(text, check_theme, visual_urls=urls)]
+        parts += [types.Part.from_bytes(data=doc.content, mime_type=PDF_MIME_TYPE) for doc in docs if doc.content]
+        tools = [types.Tool(url_context=types.UrlContext())] if urls else None
+        return parts, tools
+
+    @staticmethod
+    def _failed_urls(response: Any) -> List[str]:
+        """URLs que a IA não conseguiu buscar (sem `URL_RETRIEVAL_STATUS_SUCCESS`)."""
+        failed = []
+        for candidate in getattr(response, "candidates", None) or []:
+            metadata = getattr(candidate, "url_context_metadata", None)
+            for item in getattr(metadata, "url_metadata", None) or []:
+                status = str(getattr(item, "url_retrieval_status", "") or "")
+                if not status.endswith(URL_RETRIEVAL_SUCCESS):
+                    failed.append(str(getattr(item, "retrieved_url", "") or ""))
+        return failed
+
+    def extract_from_text(
+        self,
+        text: str,
+        filename: str,
+        check_theme: bool = False,
+        visual_documents: Optional[List[VisualDocument]] = None,
+    ):
+        visual = self._accepted_visual(visual_documents, filename)
+        if not (text or "").strip() and not visual:
             logger.warning("Falha de extração: PDF sem texto (%s); IA não chamada.", filename)
             return None
         try:
-            raw = self._generate(
-                SYSTEM_EXTRACTION, build_extraction_prompt(text, check_theme), f"extract {filename}"
-            )
+            text_for_ai = text or extraction_prompts.VISUAL_EMPTY_TEXT
+            if visual:
+                contents, tools = self._visual_contents(text_for_ai, check_theme, visual)
+                try:
+                    response = self._generate_response(
+                        SYSTEM_EXTRACTION, contents, f"extract {filename}", tools=tools
+                    )
+                except Exception:
+                    with self._state_lock:  # não lidos: a vaga volta para o teto
+                        self.visual_reads -= len(visual)
+                    raise
+                failed = self._failed_urls(response) if tools else []
+                if tools and (failed or not self._failed_urls_known(response)):
+                    logger.error(
+                        "Leitura visual: a IA não buscou o documento pelo link (%s): %s",
+                        ", ".join(u for u in failed if u) or "sem confirmação da busca", filename,
+                    )
+                    return None
+                raw = response.text or ""
+            else:
+                raw = self._generate(
+                    SYSTEM_EXTRACTION, build_extraction_prompt(text_for_ai, check_theme), f"extract {filename}"
+                )
             data = json.loads(raw)
             if check_theme:
                 is_funding, motivo = theme_verdict(data)
@@ -303,6 +392,14 @@ class GeminiExtractionService(IExtractionService):
         except Exception as exc:
             logger.error("Falha de extração com o Gemini (%s): %s", filename, _describe(exc))
             return None
+
+    @staticmethod
+    def _failed_urls_known(response: Any) -> bool:
+        """A resposta trouxe o relatório da busca por link."""
+        return any(
+            getattr(getattr(c, "url_context_metadata", None), "url_metadata", None)
+            for c in getattr(response, "candidates", None) or []
+        )
 
     def classify_document_titles(self, titles: List[str]) -> Dict[str, str]:
         if not titles:

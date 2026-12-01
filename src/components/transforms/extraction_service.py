@@ -45,7 +45,7 @@ class UnavailableExtractionService(IExtractionService):
     def extract_from_pdf(self, pdf_bytes: bytes, filename: str, check_theme: bool = False):
         raise AIUnavailableError(self.reason)
 
-    def extract_from_text(self, text: str, filename: str, check_theme: bool = False):
+    def extract_from_text(self, text: str, filename: str, check_theme: bool = False, visual_documents=None):
         raise AIUnavailableError(self.reason)
 
     def classify_document_titles(self, titles: List[str]) -> Dict[str, str]:

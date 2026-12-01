@@ -29,7 +29,8 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple
 
 import requests
 
-from src.components.sources.document_selection import combine_texts, select_documents
+from src.components.sources.document_selection import combine_with_visual, select_documents
+from src.components.transforms import visual_reading
 
 from src.config import get_reference_year
 from src.core.interfaces import ISource
@@ -458,9 +459,10 @@ class FinepSource(ISource[RawEdital]):
         # Spec 010: sem prazo na API, o prazo vem do edital entre os anexos. Só
         # sem anexos vale a dedução de fluxo contínuo pela falta de dados.
         document_text, read_failure, modalidade = "", "", self._modalidade_of(item, deadline)
+        visual = []
         reads_edital = not deadline and select_documents(anexos or [], newest_first=False)[0] is not None
         if reads_edital:
-            document_text, read_failure = self._read_edital(anexos)
+            document_text, read_failure, visual = self._read_edital(anexos)
             modalidade = None
 
         return RawEdital(
@@ -480,36 +482,43 @@ class FinepSource(ISource[RawEdital]):
             raw_cronograma=self._build_cronograma(item, deadline) or None,
             raw_tags=self._build_tags(item) or None,
             raw_anexos=anexos or None,
+            visual_documents=visual or None,
         )
 
-    def _document_text(self, url: str) -> Optional[str]:
+    def _document_text(self, titulo: str, url: str):
+        """(texto, leitura visual); texto None quando o download falhou (spec 013: sempre com bytes)."""
         try:
             content = self.api_client.download(url)
         except requests.RequestException as exc:
             logger.warning("FINEP: download do documento falhou (%s): %s", type(exc).__name__, url)
-            return None
+            return None, None
         try:
-            return self.pdf_to_text(content)
+            text = self.pdf_to_text(content)
         except Exception as exc:  # PDF corrompido ou que não é PDF
             logger.warning("FINEP: texto ilegível em %s (%s).", url, type(exc).__name__)
-            return ""
+            text = ""
+        pages = visual_reading.pdf_pages(content)
+        return text, visual_reading.candidate(titulo, url, text, content, pages)
 
-    def _read_edital(self, anexos: List[Dict[str, str]]) -> Tuple[str, str]:
-        """(texto do edital com as alterações, motivo de falha)."""
+    def _read_edital(self, anexos: List[Dict[str, str]]):
+        """(texto do edital com as alterações, motivo de falha, documentos lidos como imagem)."""
         original, alteracoes = select_documents(anexos, newest_first=False)
-        original_text = self._document_text(original["link"])
+        original_text, original_visual = self._document_text(original["titulo"], original["link"])
         if original_text is None:
-            return "", "download falhou"
-        if not original_text.strip():
-            return "", "documento sem texto"
-        amendments = []
+            return "", "download falhou", []
+        if not original_text.strip() and not original_visual:
+            return "", "documento sem texto", []
+        parts = [(original["titulo"], original_text, original_visual)]
         for alteracao in alteracoes:
-            amendment_text = self._document_text(alteracao["link"])
-            if amendment_text and amendment_text.strip():
-                amendments.append((alteracao["titulo"], amendment_text))
-        text, used = combine_texts((original["titulo"], original_text), amendments)
-        logger.info("FINEP: edital lido para achar o prazo (+%s alteração(ões)).", used)
-        return text, ""
+            amendment_text, amendment_visual = self._document_text(alteracao["titulo"], alteracao["link"])
+            if (amendment_text and amendment_text.strip()) or amendment_visual:
+                parts.append((alteracao["titulo"], amendment_text or "", amendment_visual))
+        text, used, visual = combine_with_visual(parts)
+        logger.info(
+            "FINEP: edital lido para achar o prazo (+%s alteração(ões); %s lido(s) como imagem).",
+            used, len(visual),
+        )
+        return text, "", visual
 
     @staticmethod
     def _publico_alvo_of(item: Dict[str, Any]) -> List[str]:

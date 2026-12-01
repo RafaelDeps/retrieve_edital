@@ -196,6 +196,13 @@ def given_pdf_without_text(pdf_text):
     pdf_text("   ")
 
 
+@given(parsers.parse("the PDF has {pages:d} pages"))
+def given_pdf_pages(monkeypatch, pages):
+    from src.components.transforms import visual_reading
+
+    monkeypatch.setattr(visual_reading, "pdf_pages", lambda _content: pages)
+
+
 @given("a Gemini client that answers with the FAPES 10/2026 schedule")
 def given_fapes_client(ctx):
     ctx["service"], ctx["client"], ctx["clock"] = make_service(lambda n: edital_json())

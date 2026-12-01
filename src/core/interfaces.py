@@ -75,7 +75,9 @@ class IExtractionService(ABC):
         """
 
     @abstractmethod
-    def extract_from_text(self, text: str, filename: str, check_theme: bool = False) -> Any:
+    def extract_from_text(
+        self, text: str, filename: str, check_theme: bool = False, visual_documents: Any = None
+    ) -> Any:
         """
         Same as `extract_from_pdf`, for a document that already arrived as text
         (the gov.br detour through the Jina Reader). Empty text returns `None`
@@ -83,6 +85,9 @@ class IExtractionService(ABC):
 
         With `check_theme`, the AI also says whether the document is a funding
         opportunity; when it is not, `OffTopicError(motivo)` is raised (spec 009).
+
+        `visual_documents` (spec 013): documentos sem texto que a IA lê como imagem
+        na mesma chamada; provedores sem leitura visual o ignoram.
         """
 
     def read_eligibility(self, text: str, filename: str, finep: bool = False) -> Dict[str, Any]:

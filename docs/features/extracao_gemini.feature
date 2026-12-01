@@ -11,8 +11,11 @@ Feature: Extração por IA com o Gemini
     And the request used the model gemini-3.5-flash-lite as JSON with temperature 0
     And the request carried the PDF text and the shared extraction instructions
 
-  Scenario: PDF without text does not call the AI
+  # Spec 013: o PDF sem texto vai inteiro para a IA (leitura_visual.feature);
+  # acima do teto de páginas, segue sem chamar a IA.
+  Scenario: PDF without text above the page limit does not call the AI
     Given a PDF without extractable text
+    And the PDF has 61 pages
     And a Gemini client that answers with the FAPES 10/2026 schedule
     When the Gemini service extracts the edital
     Then no edital is returned

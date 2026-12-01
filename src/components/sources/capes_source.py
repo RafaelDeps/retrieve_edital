@@ -1,7 +1,8 @@
 import logging
 import re
+import unicodedata
 from datetime import datetime
-from typing import Callable, Dict, List, Optional, Set
+from typing import Callable, Dict, List, Optional, Set, Tuple
 from urllib.parse import urljoin
 
 import requests
@@ -9,8 +10,10 @@ from bs4 import BeautifulSoup
 
 from src.core.interfaces import ISource
 from src.domain.models import RawEdital
-from src.components.sources.document_selection import combine_texts, select_documents
+from src.components.sources.document_selection import combine_with_visual, select_documents
 from src.components.sources.govbr_fetcher import FetchedDocument, GovBrFetcher
+from src.components.transforms import visual_reading
+from src.components.transforms.visual_reading import VisualDocument
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +35,39 @@ def _pdfplumber_text(pdf_bytes: bytes) -> str:
     from src.components.transforms.extraction_prompts import extract_text_with_pdfplumber
 
     return extract_text_with_pdfplumber(pdf_bytes)
+
+
+# Avisos de encerramento na página (spec 013, decisão do responsável em 01/12/2026).
+# Só frases fortes: "projetos encerrados" (tabela de histórico do Cofecub) e
+# "inscrições prorrogadas" não contam. Casadas no texto sem acento e minúsculo.
+CLOSING_NOTICE_PATTERNS = (
+    re.compile(r"\bficam encerrad[oa]s?\b(?:\s+\S+){0,3}?\s+(?:inscric|ciclo|submiss|chamada|edital)"),
+    re.compile(r"\binscricoes (?:estao )?encerradas\b"),
+    re.compile(r"\besgotamento (?:orcamentario|dos recursos)\b"),
+)
+
+
+def _plain_same_length(text: str) -> str:
+    """Minúsculo e sem acento, caractere a caractere (as posições batem com o original)."""
+    out = []
+    for ch in text:
+        base = unicodedata.normalize("NFKD", ch)
+        base = "".join(c for c in base if not unicodedata.combining(c)) or ch
+        out.append(base[0].lower() if len(base[0].lower()) == 1 else ch)
+    return "".join(out)
+
+
+def closing_notice(page_text: str) -> str:
+    """A frase do aviso de encerramento da página, ou "" sem aviso."""
+    text = " ".join((page_text or "").split())
+    plain = _plain_same_length(text)
+    for pattern in CLOSING_NOTICE_PATTERNS:
+        match = pattern.search(plain)
+        if match:
+            start = max(text.rfind(".", 0, match.start()), text.rfind("!", 0, match.start())) + 1
+            end = text.find(".", match.end())
+            return text[start: end + 1 if end >= 0 else len(text)].strip()
+    return ""
 
 
 def page_content_text(html: str) -> str:
@@ -193,18 +229,26 @@ class CapesSource(ISource[RawEdital]):
             logger.error("Error downloading CAPES file %s: %s", url, exc)
             return FetchedDocument()
 
-    def _document_text(self, url: str) -> Optional[str]:
-        """Texto de um documento: pdfplumber nos bytes, ou o texto pronto do Jina."""
+    def _read_document(self, titulo: str, url: str) -> Tuple[Optional[str], Optional[VisualDocument]]:
+        """
+        (texto, leitura visual) de um documento: pdfplumber nos bytes, ou o texto
+        pronto do Jina. Sem texto (ou com texto de menos), o documento vira leitura
+        visual (spec 013): com os bytes no acesso direto, só com o link pelo Jina.
+        Texto None: o download falhou.
+        """
         document = self._download_main_document(url)
         if document.text is not None:
-            return document.text
-        if not document.content:
-            return None
-        try:
-            return self.pdf_to_text(document.content)
-        except Exception as exc:  # PDF corrompido ou que não é PDF
-            logger.warning("CAPES: texto ilegível em %s (%s).", url, type(exc).__name__)
-            return ""
+            text, pages = document.text, document.pages
+        elif document.content:
+            try:
+                text = self.pdf_to_text(document.content)
+            except Exception as exc:  # PDF corrompido ou que não é PDF
+                logger.warning("CAPES: texto ilegível em %s (%s).", url, type(exc).__name__)
+                text = ""
+            pages = visual_reading.pdf_pages(document.content)
+        else:
+            return None, None
+        return text, visual_reading.candidate(titulo, url, text, document.content, pages)
 
     def _extract_detail_page(
         self,
@@ -226,27 +270,47 @@ class CapesSource(ISource[RawEdital]):
         if inferred_year is not None and inferred_year < self.current_year:
             return None
 
+        # Aviso de encerramento na página: o edital está encerrado, e os
+        # documentos nem são baixados (sem chamadas ao Jina nem à IA).
+        notice = closing_notice(page_text)
+        if notice:
+            logger.info("CAPES %s: aviso de encerramento na página: %s", detail_url, notice[:160])
+            return RawEdital(
+                title=title or fallback_title,
+                url=detail_url,
+                raw_agency="CAPES",
+                raw_description=short_description(page_text),
+                raw_tags=["capes"],
+                raw_anexos=anexos,
+                document_origin="página",
+                page_closing_notice=notice,
+            )
+
         # Spec 010: o original, as alterações (da mais antiga para a mais nova) e
         # a página vão juntos para a IA, numa chamada só. A página entra mesmo
         # com edital: avisos como "ficam encerrados os ciclos" (Aurora) só estão nela.
         read_failure = ""
         origin = "documento"
         text = ""
+        visual: List[VisualDocument] = []
         if original:
-            original_text = self._document_text(original["link"])
+            original_text, original_visual = self._read_document(original["titulo"], original["link"])
             if original_text is None:
                 read_failure = READ_FAILURE_DOWNLOAD
-            elif not original_text.strip():
+            elif not original_text.strip() and not original_visual:
                 read_failure = READ_FAILURE_NO_TEXT
             else:
-                amendments = []
+                parts = [(original["titulo"], original_text or "", original_visual)]
                 for alteracao in alteracoes:
-                    amendment_text = self._document_text(alteracao["link"])
-                    if amendment_text and amendment_text.strip():
-                        amendments.append((alteracao["titulo"], amendment_text))
-                text, used = combine_texts((original["titulo"], original_text), amendments, page_text)
+                    amendment_text, amendment_visual = self._read_document(
+                        alteracao["titulo"], alteracao["link"]
+                    )
+                    if (amendment_text and amendment_text.strip()) or amendment_visual:
+                        parts.append((alteracao["titulo"], amendment_text or "", amendment_visual))
+                text, used, visual = combine_with_visual(parts, page_text)
                 logger.info(
-                    "CAPES %s: edital original + %s alteração(ões) + página.", detail_url, used
+                    "CAPES %s: edital original + %s alteração(ões) + página; %s lido(s) como imagem.",
+                    detail_url, used, len(visual),
                 )
         elif page_text:
             origin = "página"
@@ -264,6 +328,7 @@ class CapesSource(ISource[RawEdital]):
             raw_anexos=anexos,
             read_failure=read_failure,
             document_origin=origin,
+            visual_documents=visual or None,
         )
 
     def read(self) -> List[RawEdital]:
