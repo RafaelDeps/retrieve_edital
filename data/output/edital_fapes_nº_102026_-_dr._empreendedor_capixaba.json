@@ -1,0 +1,167 @@
+{
+    "nome": "EDITAL FAPES Nº 10/2026 - DR. EMPREENDEDOR CAPIXABA",
+    "descrição": "Fomentar projetos de pesquisa e desenvolvimento de produtos ou processos inovadores, conduzidos por doutores apoiados por Instituições de Ensino Superior ou Pesquisa ou Instituições Científicas, Tecnológicas e de Inovação sediadas no Espírito Santo, visando transformar ideias inovadoras em empreendimentos potencialmente sustentáveis e fortalecer micro e pequenas empresas de base tecnológica.",
+    "orgão_fomento": "FAPES",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2026-10-14",
+    "data_encerramento": "2026-12-15",
+    "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_102026_dr-_empreendedor_capixaba_-_corrigido.pdf?v=1791989793000",
+    "cronograma": [
+        {
+            "evento": "Data publicação do edital",
+            "data": "2026-04-30",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Início do período de submissão no Sigfapes",
+            "data": "2026-05-04",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Encerramento do período de submissão no Sigfapes",
+            "data": "2026-07-07",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Avaliação da documentação",
+            "data": "2026-07-08",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Publicação do resultado preliminar de habilitação",
+            "data": "2026-07-31",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Prazo de submissão dos recursos administrativos",
+            "data": "Prazo de 05 (cinco) dias úteis a partir do 1º dia de publicação do resultado preliminar.",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Previsão de publicação do resultado homologado",
+            "data": "2026-08-25",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Início da avaliação de mérito e apresentação oral",
+            "data": "2026-08-27",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Encerramento da avaliação de mérito e apresentação oral",
+            "data": "2026-10-01",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Publicação do resultado preliminar da avaliação de mérito e apresentação oral",
+            "data": "2026-10-02",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Data publicação do edital",
+            "data": "2026-04-30",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Início do período de submissão no Sigfapes",
+            "data": "2026-10-14",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Encerramento do período de submissão no Sigfapes",
+            "data": "2026-12-15",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Avaliação da documentação",
+            "data": "2026-12-16",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Publicação do resultado preliminar de habilitação",
+            "data": "2027-01-08",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Prazo de submissão dos recursos administrativos",
+            "data": "Prazo de 05 (cinco) dias úteis a partir do 1º dia de publicação do resultado preliminar.",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Previsão de publicação do resultado homologado",
+            "data": "2027-02-02",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Início da avaliação de mérito e apresentação oral",
+            "data": "2027-02-03",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Encerramento da avaliação de mérito e apresentação oral",
+            "data": "2027-03-18",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Publicação do resultado preliminar da avaliação de mérito e apresentação oral",
+            "data": "2027-03-19",
+            "chamada": "2ª chamada"
+        }
+    ],
+    "tags": [
+        "empreendedorismo",
+        "inovação",
+        "doutor",
+        "startups",
+        "tecnologia"
+    ],
+    "anexos": [
+        {
+            "titulo": "EDITAL FAPES Nº 10/2026 - DR. EMPREENDEDOR CAPIXABA (1ª ALTERAÇÃO)",
+            "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_10-2026_-_dr-_empreendedor_capixaba_-_1a_alteracao_.pdf?v=1791989790000",
+            "tipo": "alteração"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "pesquisador",
+        "empresa",
+        "startup"
+    ],
+    "ambito_geografico": "estadual-ES",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "fapes",
+    "chamadas": [
+        {
+            "nome": "1ª chamada",
+            "abertura": "2026-05-04",
+            "encerramento": "2026-07-07"
+        },
+        {
+            "nome": "2ª chamada",
+            "abertura": "2026-10-14",
+            "encerramento": "2026-12-15"
+        }
+    ],
+    "proxima_etapa": {
+        "evento": "Encerramento do período de submissão no Sigfapes",
+        "data": "2026-12-15"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "doutorado",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Possuir título de doutor ou atestado de previsão de conclusão até a contratação, atuar no Espírito Santo e ser residente no estado."
+    }
+}

@@ -1,0 +1,96 @@
+{
+    "nome": "EDITAL 03/2026 - PICTI",
+    "descrição": "Edital 03/2026 - Programa Institucional de Iniciação Científica, Desenvolvimento Tecnológico e Inovação - Picti.\n\nReúne o cadastro de reserva para concessão de bolsas/cadastro de voluntários para estudantes do Ifes, para os três programas do PICTI:  Pibic/ Pivic; Pibiti/Piviti (graduação)  e Pibic-Jr./Pivic-Jr. (ensino técnico). Cada proponente poderá submeter no máximo de até 14 (quatorze) planos de trabalho, divididos em: até 04 (quatro) Pibic/Pivic, 04 (quatro) Pibiti/Piviti e 06 (seis) Pibic-Jr/Pivic-Jr planos de trabalho diferentes e independentes, em cada modalidade do edital.",
+    "orgão_fomento": "PRPPG/IFES",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2026-03-23",
+    "data_encerramento": "2027-08-31",
+    "link": "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=282",
+    "cronograma": [
+        {
+            "evento": "início do período do edital",
+            "data": "2026-03-23"
+        },
+        {
+            "evento": "fim do período do edital",
+            "data": "2026-05-04"
+        },
+        {
+            "evento": "Lançamento do Edital PRPPG 03/2026",
+            "data": "2026-03-23"
+        },
+        {
+            "evento": "Período de submissão das propostas (conforme item 6.2 deste Edital)",
+            "data": "2026-03-23"
+        },
+        {
+            "evento": "Período de avaliação e aprovação dos projetos submetidos a esse edital via Sigpesq pelos Diretores de Pesquisa dos Campi do IFES.",
+            "data": "2026-03-23"
+        },
+        {
+            "evento": "Período de avaliação das propostas",
+            "data": "2026-06-05"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar. A partir de",
+            "data": "2026-06-22"
+        },
+        {
+            "evento": "Pedidos de Recurso.",
+            "data": "2026-06-23"
+        },
+        {
+            "evento": "Avaliação dos Recursos",
+            "data": "2026-06-24"
+        },
+        {
+            "evento": "Divulgação da Classificação Final. A partir de",
+            "data": "2026-06-26"
+        },
+        {
+            "evento": "Divulgação da distribuição das bolsas. A partir de",
+            "data": "2026-07-31"
+        },
+        {
+            "evento": "Período de Contratação: Cadastramento do aluno bolsista ou voluntário; alimentação do sistema com os dados bancários para implementação da bolsa, quando contemplado; e aceite dos termos de compromisso no SIGPESq – Etapas de responsabilidade do proponente",
+            "data": "2026-08-01"
+        },
+        {
+            "evento": "Início de execução das bolsas",
+            "data": "2026-09-01"
+        },
+        {
+            "evento": "Data limite para envio, via SigFapes, do relatório técnico do bolsista Fapes (ver item 15.1).",
+            "data": "2027-08-31"
+        },
+        {
+            "evento": "Data limite para anexação no SIGPESq do Relatório Final",
+            "data": "2027-08-31"
+        },
+        {
+            "evento": "Envio do resumo/outros documentos e apresentação na Jornada de Iniciação Científica, Desenvolvimento Tecnológico e Inovação do Ifes. A partir de",
+            "data": "2027-09-01"
+        }
+    ],
+    "tags": [
+        "prppg",
+        "ifes",
+        "2026",
+        "inovação",
+        "bolsa"
+    ],
+    "anexos": [],
+    "modalidade": "",
+    "publico_alvo": [],
+    "ambito_geografico": "estadual-ES",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "prppg_ifes",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Data limite para envio, via SigFapes, do relatório técnico do bolsista Fapes (ver item 15.1).",
+        "data": "2027-08-31"
+    },
+    "elegibilidade": null
+}

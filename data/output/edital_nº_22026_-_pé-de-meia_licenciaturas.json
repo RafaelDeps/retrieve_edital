@@ -1,0 +1,153 @@
+{
+    "nome": "EDITAL Nº 2/2026 - PÉ-DE-MEIA LICENCIATURAS",
+    "descrição": "Seleção de estudantes para o recebimento da Bolsa de Atratividade e Formação para a Docência – Pé-de-Meia Licenciaturas, bem como o estabelecimento das regras e dos procedimentos para a participação no Programa.",
+    "orgão_fomento": "CAPES",
+    "categoria": "outros",
+    "status": "aberto",
+    "data_abertura": "2026-02-20",
+    "data_encerramento": "2026-12-19",
+    "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/pe-de-meia-licenciaturas",
+    "cronograma": [
+        {
+            "evento": "Início da solicitação de impugnação ao edital",
+            "data": "até 03 (três) dias úteis após a publicação do extrato do Edital no DOU"
+        },
+        {
+            "evento": "Início do cadastramento de currículo e pré-inscrição dos candidatos na Plataforma Freire",
+            "data": "2026-02-20"
+        },
+        {
+            "evento": "Encerramento do cadastramento de currículo e pré-inscrição dos candidatos na Plataforma Freire",
+            "data": "2026-12-19"
+        },
+        {
+            "evento": "Análise e aprovação das pré-inscrições pela CAPES",
+            "data": "2026-03-01"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar dos aprovados",
+            "data": "até o dia 30 de cada mês, quando houver aprovados"
+        },
+        {
+            "evento": "Interposição de recursos",
+            "data": "até 2 (dois) dias úteis após a divulgação do resultado preliminar"
+        },
+        {
+            "evento": "Análise dos recursos pela CAPES",
+            "data": "até o quinto dia útil do mês subsequente à divulgação do resultado preliminar"
+        },
+        {
+            "evento": "Divulgação do resultado final",
+            "data": "até o sétimo dia útil do mês subsequente à divulgação do resultado preliminar"
+        },
+        {
+            "evento": "Indicação de ponto focal pelas IES",
+            "data": "até 30 (trinta) dias após a aprovação das primeiras pré-inscrições da respectiva IES"
+        },
+        {
+            "evento": "Cadastramento dos bolsistas pelas IES nos sistemas da CAPES",
+            "data": "2026-03-01"
+        },
+        {
+            "evento": "Pagamento das bolsas",
+            "data": "até o quinto dia útil do mês subsequente ao cadastramento do bolsista pela IES nos sistemas da CAPES"
+        }
+    ],
+    "tags": [
+        "licenciatura",
+        "bolsa",
+        "formação de professores",
+        "educação básica",
+        "capes"
+    ],
+    "anexos": [
+        {
+            "titulo": "Tutorial de inscrição no Pé de Meia Licenciaturas",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/documentos/14042026_TutorialPdeMeia_PlataformaFreire1.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Resumo Mais Professores",
+            "link": "https://www.gov.br/mec/pt-br/mais-professores/documentos/flyer.pdf",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Apresentação de slides Mais Professores",
+            "link": "https://www.gov.br/mec/pt-br/centrais-de-conteudo/publicacoes/apresentacao_14012025.pdf",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "file",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/documentos/21022025_ComoseprInscrevernoProgramaPdeMeiaLicenciaturas.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Alteração do edital nº 2/2026 - Pé-de-Meia Licenciaturas - formato, pdf, 55kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/19022026_Edital_2769828_SEI_2769557_Edital__2_2026.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Edital nº 2/2026 - Pé-de-Meia Licenciaturas - formato, pdf, 81kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/16012026_Edital_2753123_SEI_2753038_Edital_2_2026.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Resultado final dos estudantes contemplados do edital nº 1/2025 - Pé-de-Meia Licenciaturas - Primeira chamada - formato, pdf, 926kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/14042025_Planilha_2580505_Canditatos_Ranqueados_14_04_2025_Resultado_Final.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Resultado final dos estudantes contemplados do edital nº 1/2025 - Pé-de-Meia Licenciaturas - Segunda chamada - Planilha - formato, pdf, 492kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/11032025_Planilha_2774856_Resultado_2__Chamada_PDML_2025.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Resultado final dos estudantes contemplados do edital nº 1/2025 - Pé-de-Meia Licenciaturas - Segunda chamada - Documento - formato, pdf, 45kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/11032026_Edital_2782475_SEI_2781038_Edital_1_2025____Resultado_Final_2__Chamada.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Alteração do edital nº 1/2025 - Pé-de-Meia Licenciaturas - Segunda chamada - formato, pdf, 51kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/04042025_Edital_2574981_SEI_2574897_Edital_1_2025.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Tornar sem efeito a alteração do edital nº 1/2025 - Pé-de-Meia Licenciaturas - formato, pdf, 142kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/17022025_Publicacao_no_DOU_2546770_EDITAL_1_2025__TORNAR_SEM_EFEITO_ALTERACAO.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Alteração do edital nº 1/2025 - Pé-de-Meia Licenciaturas - formato, pdf, 76kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/07022025_Edital_2541491_SEI_2540577_Edital_1_2025.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Edital nº 1/2025 - Pé-de-Meia Licenciaturas - formato, pdf, 76kb",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/17012025_Edital_2529011_SEI_2528468_Edital_n__1_2025.pdf/@@display-file/file",
+            "tipo": "anexo"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "estudante_graduacao"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "capes",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Encerramento do cadastramento de currículo e pré-inscrição dos candidatos na Plataforma Freire",
+        "data": "2026-12-19"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "ensino_medio",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes"
+        ],
+        "requisitos_resumo": "Estudantes com nota igual ou superior a 650 no Enem que ingressaram em cursos de licenciatura presenciais via SiSU, Prouni ou Fies no segundo semestre de 2025 ou ao longo de 2026, com currículo na Plataforma Freire."
+    }
+}

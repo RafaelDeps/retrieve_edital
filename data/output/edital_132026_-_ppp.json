@@ -1,0 +1,83 @@
+{
+    "nome": "EDITAL 13/2026 - PPP",
+    "descrição": "EDITAL PRPPG N° 13/2026 PROGRAMA PESQUISADOR DE PRODUTIVIDADE - PPP\n\nA Pró-Reitoria de Pesquisa e Pós-Graduação do Instituto Federal de Educação, Ciência e Tecnologia do Espírito Santo, torna público o presente edital para seleção de pesquisadores para o PPP do Ifes, com os objetivos de estimular os pesquisadores à produção cientifica, tecnológica e inovadora, bem como a melhoria dos programas de pós-graduação stricto sensu de avaliação quadrienal realizada pela CAPES; *********** E-mail para contato: prociencia@ifes.edu.br ***********",
+    "orgão_fomento": "PRPPG/IFES",
+    "categoria": "pesquisa",
+    "status": "aberto",
+    "data_abertura": "2026-06-01",
+    "data_encerramento": "2027-08-01",
+    "link": "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=294",
+    "cronograma": [
+        {
+            "evento": "início do período do edital",
+            "data": "2026-06-01"
+        },
+        {
+            "evento": "fim do período do edital",
+            "data": "2026-06-21"
+        },
+        {
+            "evento": "Lançamento do edital",
+            "data": "2026-06-01"
+        },
+        {
+            "evento": "Período de submissão das propostas",
+            "data": "2026-06-01"
+        },
+        {
+            "evento": "Avaliações das propostas",
+            "data": "2026-06-22"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar",
+            "data": "2026-07-10"
+        },
+        {
+            "evento": "Pedido de recurso",
+            "data": "2026-07-13"
+        },
+        {
+            "evento": "Avaliação dos recursos",
+            "data": "2026-07-15"
+        },
+        {
+            "evento": "Divulgação do resultado final - a partir de",
+            "data": "2026-07-21"
+        },
+        {
+            "evento": "Designação dos pesquisadores do PPP - até",
+            "data": "2026-07-31"
+        },
+        {
+            "evento": "Entrega do relatório parcial #1 - até",
+            "data": "2026-08-01"
+        },
+        {
+            "evento": "Entrega do relatório parcial #2 - até",
+            "data": "2027-08-01"
+        },
+        {
+            "evento": "Entrega do relatório final - até",
+            "data": "2028-08-01"
+        }
+    ],
+    "tags": [
+        "prppg",
+        "ifes",
+        "2026",
+        "pesquisa"
+    ],
+    "anexos": [],
+    "modalidade": "",
+    "publico_alvo": [],
+    "ambito_geografico": "estadual-ES",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "prppg_ifes",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Entrega do relatório parcial #2 - até",
+        "data": "2027-08-01"
+    },
+    "elegibilidade": null
+}

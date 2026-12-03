@@ -5,7 +5,7 @@
     "categoria": "pesquisa",
     "status": "aberto",
     "data_abertura": "2027-04-01",
-    "data_encerramento": "2026-12-02",
+    "data_encerramento": "2027-06-02",
     "link": "https://fapes.es.gov.br/media/Editais/diretrizes-forest-pathways-2026.pdf?v=1790870764000",
     "cronograma": [
         {
@@ -68,8 +68,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento do prazo da submissão da 1º fase",
-        "data": "2026-12-02"
+        "evento": "Resultado da avaliação das pré-propostas",
+        "data": "2027-03-23"
     },
     "elegibilidade": {
         "titulacao_minima": "doutorado",
