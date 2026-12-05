@@ -124,6 +124,11 @@
       "motivo": "prazo encerrado em 2026-10-04",
       "recusado_em": "2026-12-01",
       "valida_ate": "2026-12-08"
+    },
+    "https://www.gov.br/capes/pt-br/assuntos/premios/premio-capes-de-tese": {
+      "motivo": "documento de apoio, não é um edital",
+      "recusado_em": "2026-12-05",
+      "valida_ate": "2026-12-12"
     }
   },
   "comunidade": {

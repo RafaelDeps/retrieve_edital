@@ -4,8 +4,8 @@
     "orgão_fomento": "CAPES",
     "categoria": "outros",
     "status": "aberto",
-    "data_abertura": "2026-11-18",
-    "data_encerramento": "2026-12-04",
+    "data_abertura": "2027-02-22",
+    "data_encerramento": "2027-03-10",
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/parfor/parfor",
     "cronograma": [
         {
@@ -245,8 +245,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento da análise técnica das propostas",
-        "data": "2026-12-04"
+        "evento": "Resultado preliminar",
+        "data": "2026-12-08"
     },
     "elegibilidade": {
         "titulacao_minima": "",

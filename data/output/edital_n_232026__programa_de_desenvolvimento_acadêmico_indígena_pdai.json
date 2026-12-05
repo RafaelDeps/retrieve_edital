@@ -5,7 +5,7 @@
     "categoria": "pesquisa",
     "status": "aberto",
     "data_abertura": "2026-11-30",
-    "data_encerramento": "2026-12-04",
+    "data_encerramento": "2026-12-21",
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/programas-estrategicos/desenvolvimento-regional/programa-de-desenvolvimento-academico-indigena-pdai",
     "cronograma": [
         {
@@ -216,8 +216,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento de Seleção pelos PPGs – 1ª rodada (1ª opção)",
-        "data": "2026-12-04"
+        "evento": "Resultado preliminar da 1ª rodada",
+        "data": "2026-12-10"
     },
     "elegibilidade": {
         "titulacao_minima": "graduacao",

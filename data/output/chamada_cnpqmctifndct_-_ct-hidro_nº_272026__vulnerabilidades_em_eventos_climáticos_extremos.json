@@ -1,0 +1,107 @@
+{
+    "nome": "CHAMADA CNPQ/MCTI/FNDCT - CT-HIDRO Nº 27/2026 – VULNERABILIDADES EM EVENTOS CLIMÁTICOS EXTREMOS",
+    "descrição": "Apoiar projetos de Pesquisa, Desenvolvimento e Inovação (PD&I) voltados à identificação, caracterização e dimensionamento de vulnerabilidades locais que ampliam os riscos associados a eventos extremos de tempo e clima, visando o desenvolvimento de soluções tecnológicas que aumentem a capacidade de redução de tais vulnerabilidades em infraestruturas críticas, sistemas produtivos, ecossistemas e comunidades face a desastres climáticos, promovendo a integração entre a ciência e as políticas públicas municipais.",
+    "orgão_fomento": "CNPQ",
+    "categoria": "pesquisa",
+    "status": "aberto",
+    "data_abertura": "2026-12-04",
+    "data_encerramento": "2027-02-01",
+    "link": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/chamada-publica-cnpq-N-27-2026",
+    "cronograma": [
+        {
+            "evento": "Abertura das inscrições",
+            "data": "2026-12-04"
+        },
+        {
+            "evento": "Prazo para envio de propostas",
+            "data": "2027-02-01"
+        },
+        {
+            "evento": "Data de publicação",
+            "data": "2026-12-04"
+        },
+        {
+            "evento": "Lançamento da Chamada no Diário Oficial da União e na página do CNPq",
+            "data": "2026-12-04"
+        },
+        {
+            "evento": "Prazo para impugnação da Chamada",
+            "data": "2026-12-14"
+        },
+        {
+            "evento": "Data limite para submissão das propostas",
+            "data": "2027-02-01"
+        },
+        {
+            "evento": "Início de Período de Julgamento",
+            "data": "2027-03-22"
+        },
+        {
+            "evento": "Encerramento de Período de Julgamento",
+            "data": "2027-03-26"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar do julgamento no Diário Oficial da União, por extrato, e na página do CNPq na internet",
+            "data": "2027-04-08"
+        },
+        {
+            "evento": "Prazo final para interposição de recurso administrativo",
+            "data": "2027-04-19"
+        },
+        {
+            "evento": "Divulgação da decisão no Diário Oficial da União, por extrato, e na página do CNPq na internet",
+            "data": "2027-05-25"
+        }
+    ],
+    "tags": [
+        "eventos extremos",
+        "mudanças climáticas",
+        "vulnerabilidades",
+        "recursos hídricos",
+        "defesa civil",
+        "cnpq",
+        "chamada pública"
+    ],
+    "anexos": [
+        {
+            "titulo": "Chamada",
+            "link": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/Chamada_27_2026___Vulnerabilidades.pdf",
+            "tipo": "pdf"
+        },
+        {
+            "titulo": "ANEXO I - Modelo Estruturado de Proposta",
+            "link": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/ANEXO_I___Modelo_Estruturado_de_Proposta.docx",
+            "tipo": "docx"
+        },
+        {
+            "titulo": "ANEXO II - Termo de Compromisso",
+            "link": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/ANEXO_II___Termo_de_Compromisso.docx",
+            "tipo": "docx"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "pesquisador",
+        "docente",
+        "ict"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "cnpq",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Prazo para impugnação da Chamada",
+        "data": "2026-12-14"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "doutorado",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas"
+        ],
+        "requisitos_resumo": "Possuir título de Doutor, vínculo celetista ou estatutário com ICT executora e coordenar proposta em rede com instituições de PD&I e prefeituras."
+    }
+}
