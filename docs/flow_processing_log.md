@@ -12,6 +12,14 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-06 08:39:41 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
+| 2026-12-06 08:39:40 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 11 -> 11 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 11 itens brutos. |
+| 2026-12-06 08:39:38 -03:00 | `CAPES` | Sucesso | Registry `capes`: 13 -> 13 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 31 itens brutos. |
+| 2026-12-06 08:39:35 -03:00 | `PROEX_IFES` | Sucesso | Registry `proex_ifes`: 0 -> 0 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. |
+| 2026-12-06 08:39:32 -03:00 | `PRPPG_IFES` | Sucesso | Registry `prppg_ifes`: 7 -> 7 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 110 itens brutos. |
+| 2026-12-06 08:39:01 -03:00 | `CONIF` | Sucesso | Registry `conif`: 2 -> 2 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 6 itens brutos. |
+| 2026-12-06 08:38:54 -03:00 | `FINEP` | Sucesso | Registry `finep`: 18 -> 18 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 32 itens brutos. |
+| 2026-12-06 08:38:51 -03:00 | `FAPES` | Sucesso | Registry `fapes`: 31 -> 31 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 7 itens brutos. |
 | 2026-12-05 08:41:59 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-05 08:41:58 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 10 -> 11 (delta 1); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 11 itens brutos. |
 | 2026-12-05 08:41:48 -03:00 | `CAPES` | Sucesso | Registry `capes`: 13 -> 13 (delta 0); `data/output/` com 415 JSONs; arquivos não-JSON: nenhum. Origem devolveu 31 itens brutos. |
