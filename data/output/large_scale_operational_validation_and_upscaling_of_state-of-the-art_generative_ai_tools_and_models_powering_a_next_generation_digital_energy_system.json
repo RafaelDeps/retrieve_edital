@@ -25,7 +25,13 @@
         "Climate, Energy and Mobility",
         "Energy Systems and Grids"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48222?topic=HORIZON-CL5-2027-02-D3-24",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"

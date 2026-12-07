@@ -25,7 +25,13 @@
         "Climate, Energy and Mobility",
         "Energy Supply"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Programme Cofund Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48214?topic=HORIZON-CL5-2027-02-D3-08",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"

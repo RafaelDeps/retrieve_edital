@@ -1,6 +1,6 @@
 {
     "nome": "SKILLS FOR INNOVATIVE SMES",
-    "descrição": "Chamada: Bridging actions 2027. Área: Marie Skłodowska-Curie Actions (MSCA); Excellent Science; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-BRIDGING-2027-05-01.",
+    "descrição": "Chamada: Bridging actions 2027. Área: Horizon Europe (HORIZON); Excellent Science; Marie Skłodowska-Curie Actions (MSCA). Identificador da chamada no Funding & Tenders Portal: HORIZON-BRIDGING-2027-05-01.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,11 +20,29 @@
     "tags": [
         "horizon europe",
         "internacional",
-        "Marie Skłodowska-Curie Actions (MSCA)",
+        "Horizon Europe (HORIZON)",
         "Excellent Science",
-        "Horizon Europe (HORIZON)"
+        "Marie Skłodowska-Curie Actions (MSCA)",
+        "Business support services",
+        "Doctoral or equivalent",
+        "Equal opportunities",
+        "Gender in innovation development",
+        "Identification of skills needs",
+        "Innovation Management Consulting",
+        "Innovation and diversity (e.g. gender)",
+        "Innovation management",
+        "Innovation support services",
+        "Promotion of employability",
+        "Related to SME and start-up support",
+        "SME support"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Coordination and Support Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/47891?topic=HORIZON-BRIDGING-2027-05-01",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"

@@ -25,7 +25,13 @@
         "Climate, Energy and Mobility",
         "Energy Supply"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48223?topic=HORIZON-CL5-2027-02-D3-30",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
