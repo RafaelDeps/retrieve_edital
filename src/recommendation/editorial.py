@@ -252,7 +252,7 @@ SYSTEM_EDITORIAL = (
 )
 
 _JSON_BLOCK_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
-DEFAULT_GEMINI_EDITORIAL_MODEL = "gemini-2.5-flash-lite"
+DEFAULT_GEMINI_EDITORIAL_MODEL = "gemini-3.5-flash-lite"
 
 
 def _build_editorial_prompt(

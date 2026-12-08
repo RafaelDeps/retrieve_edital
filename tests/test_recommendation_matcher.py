@@ -168,6 +168,37 @@ def test_telegram_without_credentials_cannot_send(monkeypatch):
     assert not TelegramClient().can_send
 
 
+def test_telegram_429_respects_retry_after_and_succeeds():
+    waits = []
+    session = FakeSession([
+        FakeResponse(429, {"description": "Too Many Requests: retry after 34", "parameters": {"retry_after": 34}}),
+        FakeResponse(200),
+    ])
+    client = TelegramClient("TOKEN", "-1", session=session, sleep=waits.append, min_interval_sec=0)
+    client.send("mensagem longa")
+    assert len(session.calls) == 2
+    assert waits == [35.0]
+
+
+def test_telegram_paces_consecutive_sends():
+    waits = []
+    now = [100.0]
+
+    def fake_clock():
+        return now[0]
+
+    def fake_sleep(seconds):
+        waits.append(seconds)
+        now[0] += seconds
+
+    session = FakeSession([FakeResponse(200), FakeResponse(200)])
+    client = TelegramClient("TOKEN", "-1", session=session, sleep=fake_sleep, clock=fake_clock, min_interval_sec=3.2)
+    client.send("parte 1")
+    client.send("parte 2")
+    assert len(session.calls) == 2
+    assert waits == [pytest.approx(3.2)]
+
+
 def test_weekly_workflow():
     with open(".github/workflows/run_recomendacao_weekly.yml", encoding="utf-8") as handle:
         text = handle.read()
