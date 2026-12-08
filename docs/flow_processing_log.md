@@ -12,6 +12,14 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-08 11:07:25 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
+| 2026-12-08 11:07:24 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 11 -> 11 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 11 itens brutos. |
+| 2026-12-08 11:07:23 -03:00 | `CAPES` | Sucesso | Registry `capes`: 13 -> 13 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 31 itens brutos. |
+| 2026-12-08 11:07:20 -03:00 | `PROEX_IFES` | Sucesso | Registry `proex_ifes`: 0 -> 0 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. |
+| 2026-12-08 11:07:17 -03:00 | `PRPPG_IFES` | Sucesso | Registry `prppg_ifes`: 7 -> 7 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 110 itens brutos. |
+| 2026-12-08 11:06:47 -03:00 | `CONIF` | Sucesso | Registry `conif`: 2 -> 2 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 6 itens brutos. |
+| 2026-12-08 11:06:41 -03:00 | `FINEP` | Sucesso | Registry `finep`: 18 -> 18 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 32 itens brutos. |
+| 2026-12-08 11:06:38 -03:00 | `FAPES` | Sucesso | Registry `fapes`: 31 -> 31 (delta 0); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 7 itens brutos. |
 | 2026-12-07 11:55:00 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 525 -> 528 (delta 3); `data/output/` com 398 JSONs; arquivos não-JSON: nenhum. Origem devolveu 320 itens brutos. 3 novas, 14 alteradas, 294 sem mudança, 0 encerradas. |
 | 2026-12-07 09:57:38 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 395 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-07 09:57:37 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 11 -> 11 (delta 0); `data/output/` com 395 JSONs; arquivos não-JSON: nenhum. Origem devolveu 11 itens brutos. |
