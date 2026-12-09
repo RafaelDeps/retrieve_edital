@@ -4,8 +4,8 @@
     "orgão_fomento": "FAPES",
     "categoria": "inovação",
     "status": "aberto",
-    "data_abertura": "2026-11-06",
-    "data_encerramento": "2026-12-08",
+    "data_abertura": "2027-02-12",
+    "data_encerramento": "2027-03-16",
     "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_29-2026_-_programa_inovajr_-_lancamento.pdf?v=1793993618000",
     "cronograma": [
         {
@@ -113,8 +113,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento da submissão dos desafios tecnológicos",
-        "data": "2026-12-08"
+        "evento": "Resultado preliminar da seleção",
+        "data": "2026-12-30"
     },
     "elegibilidade": {
         "titulacao_minima": "mestrado",
