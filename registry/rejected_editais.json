@@ -132,10 +132,20 @@
     }
   },
   "comunidade": {
+    "https://fapesp.br/18498": {
+      "motivo": "fora do tema: O documento é apenas um redirecionamento de página e não contém uma oportunidade de fomento.",
+      "recusado_em": "2026-12-10",
+      "valida_ate": "2026-12-17"
+    },
     "https://www.banestes.com.br/publicacoes_legais/concurso2026.htm": {
       "motivo": "fora do tema: concurso público",
       "recusado_em": "2026-11-26",
       "valida_ate": "2026-12-03"
+    },
+    "https://www.ufmg.br/prpq/wp-content/uploads/2026/11/Edital-09_2026-PIC-JR-FAPEMIG-suplementar.pdf": {
+      "motivo": "fora do tema: licitação",
+      "recusado_em": "2026-12-10",
+      "valida_ate": "2026-12-17"
     }
   },
   "conif": {

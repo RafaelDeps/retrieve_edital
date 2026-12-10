@@ -1,0 +1,55 @@
+{
+    "nome": "EDITAL SUPLEMENTAR FAPESC N.º 66/2025 PROGRAMA HORIZONTE EUROPA (2026–2027)",
+    "descrição": "Convidar pesquisadores(as) vinculados(as) a Instituições Científicas, Tecnológicas e de Inovação (ICT), com sede e foro no Estado de Santa Catarina, com propostas aprovadas no âmbito do Programa Horizonte Europa (2026-2027), a submeterem os projetos de pesquisas.",
+    "orgão_fomento": "FAPESC",
+    "categoria": "pesquisa",
+    "status": "aberto",
+    "data_abertura": "2028-06-30",
+    "data_encerramento": "2028-06-30",
+    "link": "https://fapesc.sc.gov.br/edital-suplementar-fapesc-n-o-66-2025-programa-horizonte-europa-2026-2027/",
+    "cronograma": [
+        {
+            "evento": "Encerramento da submissão",
+            "data": "2028-06-30"
+        }
+    ],
+    "tags": [
+        "FAPESC",
+        "Horizonte Europa",
+        "pesquisa",
+        "internacional",
+        "Santa Catarina",
+        "indicação da comunidade"
+    ],
+    "anexos": [],
+    "modalidade": "",
+    "publico_alvo": [
+        "pesquisador",
+        "docente",
+        "ict"
+    ],
+    "ambito_geografico": "",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "comunidade",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Encerramento da submissão",
+        "data": "2028-06-30"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Pesquisadores vinculados a Instituições Científicas, Tecnológicas e de Inovação (ICT) com sede e foro em Santa Catarina e propostas aprovadas no Programa Horizonte Europa (2026-2027)."
+    }
+}

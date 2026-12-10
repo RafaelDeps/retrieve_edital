@@ -1,5 +1,5 @@
 {
-    "nome": "EDITAL N° 24/2026 - QUALIFICAÇÃO DE PROFISSIONAIS DE NÍVEL SUPERIOR (PCI)",
+    "nome": "EDITAL N° 24/2026 - PROJETOS DE COOPERAÇÃO ENTRE INSTITUIÇÕES PARA QUALIFICAÇÃO DE PROFISSIONAIS DE NÍVEL SUPERIOR (PCI)",
     "descrição": "Avaliar propostas de Projetos de Cooperação entre Instituições para Qualificação de Profissionais de Nível Superior (PCI), como condição para a autorização da oferta de turmas temporárias de mestrado (Minter) e de doutorado (Dinter), nas modalidades acadêmica ou profissional.",
     "orgão_fomento": "CAPES",
     "categoria": "pesquisa",
@@ -9,20 +9,16 @@
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/avaliacao/sistema-nacional-de-pos-graduacao-snpg/pci",
     "cronograma": [
         {
-            "evento": "Período de solicitações para cadastro",
-            "data": "Ver Anexo I"
-        },
-        {
-            "evento": "Período de submissão",
-            "data": "Ver Anexo I"
+            "evento": "Divulgação do edital",
+            "data": "2026-08-14"
         }
     ],
     "tags": [
+        "capacitacao",
+        "pos-graduacao",
         "minter",
         "dinter",
-        "pós-graduação",
-        "qualificação",
-        "cooperação institucional",
+        "cooperacao",
         "capes"
     ],
     "anexos": [
@@ -165,7 +161,7 @@
     "chamadas": [],
     "proxima_etapa": null,
     "elegibilidade": {
-        "titulacao_minima": "doutorado",
+        "titulacao_minima": "",
         "areas_conhecimento": [
             "Ciências Exatas e da Terra",
             "Ciências Biológicas",
@@ -177,6 +173,6 @@
             "Linguística, Letras e Artes",
             "Multidisciplinar"
         ],
-        "requisitos_resumo": "Instituição promotora com PPG stricto sensu reconhecido com nota mínima 4 para Minter ou 5 para Dinter, e instituição receptora com infraestrutura adequada."
+        "requisitos_resumo": "Instituição promotora com programa stricto sensu nota mínima 4 para Minter ou 5 para Dinter, em parceria com instituição receptora."
     }
 }

@@ -5,7 +5,7 @@
     "categoria": "pesquisa",
     "status": "aberto",
     "data_abertura": "2026-03-31",
-    "data_encerramento": "2026-12-15",
+    "data_encerramento": "2026-12-10",
     "link": "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=286",
     "cronograma": [
         {
@@ -14,7 +14,7 @@
         },
         {
             "evento": "fim do período do edital",
-            "data": "2026-12-15"
+            "data": "2026-12-10"
         },
         {
             "evento": "Lançamento do edital",
@@ -49,7 +49,7 @@
     "chamadas": [],
     "proxima_etapa": {
         "evento": "fim do período do edital",
-        "data": "2026-12-15"
+        "data": "2026-12-10"
     },
     "elegibilidade": null
 }
