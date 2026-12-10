@@ -12,7 +12,9 @@ from src.flow_health import FlowStats
 
 scenarios("../../docs/features/run_all_flows.feature")
 
-DAILY_FLOWS = ["FAPES", "FINEP", "CONIF", "PRPPG_IFES", "PROEX_IFES", "CAPES", "CNPQ", "COMUNIDADE"]
+DAILY_FLOWS = [
+    "FAPES", "FINEP", "CONIF", "PRPPG_IFES", "PROEX_IFES", "CAPES", "CNPQ", "COMUNIDADE", "FONTES_COMUNIDADE",
+]
 
 
 @pytest.fixture(autouse=True)
@@ -172,6 +174,7 @@ def test_flow_commands_include_capes_and_cnpq_in_expected_order():
         "CAPES",
         "CNPQ",
         "COMUNIDADE",
+        "FONTES_COMUNIDADE",
     ]
 
 
@@ -185,6 +188,7 @@ def test_registry_keys_include_new_integrated_flows():
         "CAPES": "capes",
         "CNPQ": "cnpq",
         "COMUNIDADE": "comunidade",
+        "FONTES_COMUNIDADE": "fontes_comunidade",
         "HORIZON": "horizon",
     }
 
@@ -217,6 +221,7 @@ def test_main_runs_all_flows_in_sequence(monkeypatch, tmp_path):
         ("CAPES", "src.flows.ingest_capes_flow"),
         ("CNPQ", "src.flows.ingest_cnpq_flow"),
         ("COMUNIDADE", "src.flows.ingest_comunidade_flow"),
+        ("FONTES_COMUNIDADE", "src.flows.ingest_fontes_comunidade_flow"),
     ]
 
 
@@ -633,3 +638,64 @@ class TestCommunityEmptySourceIsNormal:
             stats=FlowStats(raw_count=0, new_count=0),
         )
         assert result == run_all_flows.RESULT_WARNING
+
+
+# ---- Fontes da comunidade (spec 015) ----------------------------------------
+
+
+def _community_observations(stats):
+    counts = {"fontes_comunidade": 0}
+    return run_all_flows.build_observations("FONTES_COMUNIDADE", counts, counts, 0, [], 0, stats=stats)
+
+
+def test_fontes_comunidade_roda_logo_depois_da_comunidade():
+    names = [name for name, _ in run_all_flows.FLOW_COMMANDS]
+    assert names.index("FONTES_COMUNIDADE") == names.index("COMUNIDADE") + 1
+    assert dict(run_all_flows.FLOW_COMMANDS)["FONTES_COMUNIDADE"] == [
+        sys.executable, "-m", "src.flows.ingest_fontes_comunidade_flow"
+    ]
+
+
+def test_cadastro_vazio_e_normal():
+    result, observations = _community_observations(FlowStats(raw_count=0, new_count=0))
+    assert result == run_all_flows.RESULT_SUCCESS
+    assert "Nenhuma fonte da comunidade ativa." in observations
+    assert "Nenhuma indicação aberta." not in observations
+
+
+def test_indicacoes_mantem_a_frase_de_hoje():
+    counts = {"comunidade": 0}
+    _, observations = run_all_flows.build_observations(
+        "COMUNIDADE", counts, counts, 0, [], 0, stats=FlowStats(raw_count=0, new_count=0)
+    )
+    assert "Nenhuma indicação aberta." in observations
+
+
+@pytest.mark.parametrize(
+    "stats, expected",
+    [
+        (
+            FlowStats(raw_count=7, new_count=1, sources_failed="www.ufmg.br:rede,prppg.ufes.br:vazia"),
+            "Fontes com falha: www.ufmg.br (rede), prppg.ufes.br (sem links).",
+        ),
+        (
+            FlowStats(raw_count=0, new_count=0, sources_failed="fapemig.br:vazia", sources_disabled="fapemig.br"),
+            "Fontes desativadas: fapemig.br.",
+        ),
+        (
+            FlowStats(raw_count=12, new_count=5, deferred_by_cap=7),
+            "7 links novos ficaram para a próxima execução (teto).",
+        ),
+    ],
+)
+def test_fontes_com_problema_viram_atencao(stats, expected):
+    result, observations = _community_observations(stats)
+    assert result == run_all_flows.RESULT_WARNING
+    assert expected in observations
+
+
+def test_todas_as_fontes_falhando_nao_dizem_que_o_cadastro_esta_vazio():
+    _, observations = _community_observations(
+        FlowStats(raw_count=0, new_count=0, sources_failed="www.ufmg.br:rede")
+    )
+    assert "Nenhuma fonte da comunidade ativa." not in observations

@@ -56,6 +56,10 @@ class RawEdital:
     # Aviso de encerramento na página da fonte (ex.: "ficam encerrados os ciclos",
     # CAPES): o trecho do aviso. Presente, o edital é encerrado sem depender da IA.
     page_closing_notice: str = ""
+    # Fonte da comunidade (spec 015): {"dominio", "instituicao", "pagina_editais"}
+    # quando o item veio da leitura diária de uma página cadastrada a partir de
+    # uma indicação. O normalizador copia para `EditalDomain.fonte_comunidade`.
+    community_source: Optional[Dict[str, str]] = None
 
 @dataclass
 class EditalDomain:
@@ -94,3 +98,7 @@ class EditalDomain:
     # Quem pode propor (spec 011, issue #12): {"titulacao_minima", "areas_conhecimento",
     # "requisitos_resumo"}. None = não lido; valores vazios = lido, sem requisitos.
     elegibilidade: Optional[Dict] = None
+    # Origem do edital achado pela leitura diária de uma fonte da comunidade
+    # (spec 015): {"dominio", "instituicao", "pagina_editais"}. None nas outras
+    # fontes, inclusive na indicação avulsa da spec 009 (docs/output_contract.md).
+    fonte_comunidade: Optional[Dict[str, str]] = None

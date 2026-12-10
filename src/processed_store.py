@@ -21,6 +21,9 @@ SOURCES = (
     "capes",
     "cnpq",
     "horizon",
+    # Leitura diária das fontes da comunidade (spec 015). O JSON do edital
+    # continua com fonte_key "comunidade"; só o índice tem chave própria.
+    "fontes_comunidade",
 )
 
 

@@ -30,6 +30,7 @@ from bs4 import BeautifulSoup
 from src.core.interfaces import ISource
 from src.domain.models import RawEdital
 from src.components.sources.github_issues import IndicacoesClient
+from src.components.sources.listing_links import MAX_REDIRECTS, meta_refresh_target
 from src.components.transforms.theme_filter import off_topic_term
 from src.processed_store import DEFAULT_PATH as PROCESSED_PATH
 
@@ -50,7 +51,14 @@ FIELD_HEADINGS = {
     "órgão de fomento / instituição": "orgao",
     "prazo de encerramento": "prazo",
     "observações": "observacoes",
+    # Campo opcional do formulário (spec 015, ponto de contato com o portal): a
+    # página onde a instituição publica os editais. O rótulo não pode mudar sem
+    # avisar o coletor.
+    "página de editais da instituição": "pagina_editais",
 }
+# O portal passou a marcar campos com "(opcional)" no rótulo ("Prazo de
+# encerramento (opcional)"); o sufixo é ignorado na leitura.
+OPTIONAL_SUFFIX = re.compile(r"\s*\(opcional\)\s*$", re.IGNORECASE)
 
 RESULT_ALREADY = "ja_no_portal"
 RESULT_REFUSED = "recusado"
@@ -67,7 +75,8 @@ def parse_indicacao(body: str) -> Dict[str, str]:
     for line in (body or "").splitlines():
         heading = re.match(r"^###\s+(.+?)\s*$", line)
         if heading:
-            current = FIELD_HEADINGS.get(heading.group(1).strip().lower())
+            label = OPTIONAL_SUFFIX.sub("", heading.group(1).strip().lower())
+            current = FIELD_HEADINGS.get(label)
             if current:
                 lines[current] = []
             continue
@@ -126,24 +135,91 @@ def default_fetch(url: str, govbr_fetcher=None) -> Tuple[Optional[bytes], Option
     """
     Baixa o link indicado: (bytes do PDF, texto da página, título da página).
 
-    O www.gov.br recusa o GitHub; ele passa pelo desvio da spec 006.
+    O www.gov.br recusa o GitHub; ele passa pelo desvio da spec 006. Página que
+    só redireciona por `<meta http-equiv="refresh">` é seguida (até 3 vezes).
     """
+    for _ in range(MAX_REDIRECTS):
+        pdf, html, title, target = _fetch_once(url, govbr_fetcher)
+        if target is None:
+            return pdf, html, title
+        logger.info("Redirecionamento por meta refresh: %s -> %s", url, target)
+        url = target
+    pdf, html, title, _ = _fetch_once(url, govbr_fetcher)
+    return pdf, html, title
+
+
+def _fetch_once(url: str, govbr_fetcher=None):
+    """(pdf, texto, título, destino do meta refresh ou None) de um único acesso."""
     host = urlparse(url).netloc.lower()
     if host == "www.gov.br" and govbr_fetcher is not None:
         document = govbr_fetcher.get_document(url)
         if document.text is not None:
-            return None, document.text, ""
+            return None, document.text, "", None
         content, content_type = document.content, document.content_type
     else:
         response = requests.get(url, timeout=FETCH_TIMEOUT_SEC, headers={"User-Agent": "Mozilla/5.0"})
         response.raise_for_status()
         content, content_type = response.content, (response.headers.get("content-type") or "").lower()
     if "pdf" in content_type or url.lower().split("?")[0].endswith(".pdf"):
-        return content, None, ""
+        return content, None, "", None
     soup = BeautifulSoup(content or b"", "html.parser")
+    target = meta_refresh_target(str(soup), url)
     title = soup.title.get_text(" ", strip=True) if soup.title else ""
     text = soup.get_text(" ", strip=True)
-    return None, text, title
+    return None, text, title, target
+
+
+def build_raw_from_link(
+    link: str,
+    fetch: Callable[[str], Tuple[Optional[bytes], Optional[str], str]],
+    orgao: str,
+    issue,
+    prazo: str = "",
+    community_source: Optional[Dict[str, str]] = None,
+) -> Tuple[Optional[RawEdital], Optional[str], bool]:
+    """
+    Baixa o link e monta o `RawEdital` de um edital indicado pela comunidade.
+
+    Devolve `(raw, motivo_da_recusa, recusa_curta)`: link que não abre é recusa
+    curta (pode voltar logo); termo claro de outro assunto é recusa sem IA. Usado
+    pela indicação avulsa (spec 009) e pela leitura diária das fontes da
+    comunidade (spec 015), que passa `community_source`.
+    """
+    try:
+        pdf_bytes, page_text, page_title = fetch(link)
+    except Exception as exc:
+        logger.warning("Link inacessível (%s): %s", type(exc).__name__, link)
+        return None, REASON_UNREACHABLE, True
+
+    sample = page_text or ""
+    if pdf_bytes and not sample:
+        from src.components.transforms.extraction_prompts import extract_text_with_pdfplumber
+
+        try:
+            sample = extract_text_with_pdfplumber(pdf_bytes)
+        except Exception:
+            sample = ""
+    term = off_topic_term(page_title, sample)
+    if term:
+        return None, f"fora do tema: {term}", False
+
+    return (
+        RawEdital(
+            title=page_title or orgao or link,
+            url=link,
+            raw_agency=None,
+            raw_description=None,
+            pdf_content=pdf_bytes,
+            pdf_text=None if pdf_bytes else (page_text or ""),
+            document_type="edital",
+            raw_tags=[COMMUNITY_TAG],
+            community={"orgao": orgao or "", "prazo": prazo or "", "issue": str(issue)},
+            raw_fonte_key=FONTE_KEY,
+            community_source=dict(community_source) if community_source else None,
+        ),
+        None,
+        False,
+    )
 
 
 class ComunidadeSource(ISource[RawEdital]):
@@ -181,6 +257,9 @@ class ComunidadeSource(ISource[RawEdital]):
         self.rejections_short: Dict[str, str] = {}
         self.results: Dict[str, Tuple[str, str]] = {}
         self.issues_by_link: Dict[str, int] = {}
+        # Campos do formulário de cada link lido nesta execução: a promoção a
+        # fonte da comunidade (spec 015) usa a página de editais informada.
+        self.fields_by_link: Dict[str, Dict[str, str]] = {}
         self.invalid_issues: List[int] = []
 
     def read(self) -> List[RawEdital]:
@@ -221,6 +300,7 @@ class ComunidadeSource(ISource[RawEdital]):
                 del self.issues_by_link[link]  # fica para a próxima execução
                 continue
             to_read += 1
+            self.fields_by_link[link] = fields
             raw = self._read_one(link, fields, number)
             if raw is not None:
                 raw_items.append(raw)
@@ -228,39 +308,15 @@ class ComunidadeSource(ISource[RawEdital]):
         return raw_items
 
     def _read_one(self, link: str, fields: Dict[str, str], number: int) -> Optional[RawEdital]:
-        try:
-            pdf_bytes, page_text, page_title = self.fetch(link)
-        except Exception as exc:
-            logger.warning("Indicação #%s: link inacessível (%s).", number, type(exc).__name__)
-            self.rejections_short[link] = REASON_UNREACHABLE
-            self.results[link] = (RESULT_REFUSED, REASON_UNREACHABLE)
-            return None
-
-        sample = page_text or ""
-        if pdf_bytes and not sample:
-            from src.components.transforms.extraction_prompts import extract_text_with_pdfplumber
-
-            try:
-                sample = extract_text_with_pdfplumber(pdf_bytes)
-            except Exception:
-                sample = ""
-        term = off_topic_term(page_title, sample)
-        if term:
-            reason = f"fora do tema: {term}"
-            logger.info("Indicação #%s recusada sem IA (%s).", number, reason)
-            self.rejections[link] = reason
-            self.results[link] = (RESULT_REFUSED, reason)
-            return None
-
-        return RawEdital(
-            title=page_title or fields.get("orgao") or link,
-            url=link,
-            raw_agency=None,
-            raw_description=None,
-            pdf_content=pdf_bytes,
-            pdf_text=None if pdf_bytes else (page_text or ""),
-            document_type="edital",
-            raw_tags=[COMMUNITY_TAG],
-            community={"orgao": fields.get("orgao", ""), "prazo": fields.get("prazo", ""), "issue": str(number)},
-            raw_fonte_key=FONTE_KEY,
+        raw, reason, short = build_raw_from_link(
+            link, self.fetch, fields.get("orgao", ""), number, prazo=fields.get("prazo", "")
         )
+        if raw is not None:
+            return raw
+        logger.info("Indicação #%s recusada sem IA (%s).", number, reason)
+        if short:
+            self.rejections_short[link] = reason
+        else:
+            self.rejections[link] = reason
+        self.results[link] = (RESULT_REFUSED, reason)
+        return None

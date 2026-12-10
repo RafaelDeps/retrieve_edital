@@ -98,6 +98,16 @@ class IExtractionService(ABC):
         """
         raise NotImplementedError
 
+    def confirm_listing_page(self, url: str, title: str, link_texts: List[str]) -> Dict[str, Any]:
+        """
+        Says whether a page is a list of funding editais (spec 015): returns
+        {"e_lista_de_editais": bool, "motivo": str}. An invalid answer is
+        {"e_lista_de_editais": False, "motivo": "resposta inválida"}. Raises
+        `AIUnavailableError` when the AI is unavailable, so the caller keeps the
+        page pending instead of refusing it.
+        """
+        raise NotImplementedError
+
     @abstractmethod
     def classify_document_titles(self, titles: List[str]) -> Dict[str, str]:
         """Maps each title to "edital", "anexo" or "alteração". Never raises."""

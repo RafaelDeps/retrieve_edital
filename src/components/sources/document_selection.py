@@ -76,14 +76,30 @@ def _normalize(text: str) -> str:
     return " ".join(plain.lower().replace("_", " ").replace("-", " ").split())
 
 
-def classify_attachment(titulo: str, link: str = "") -> str:
-    """Papel do anexo pelo título e pelo nome do arquivo."""
+def _haystack(titulo: str, link: str) -> str:
     filename = (link or "").split("?")[0].rstrip("/").replace("/@@display-file/file", "")
     filename = filename.rsplit("/", 1)[-1]
-    haystack = f"{_normalize(titulo)} {_normalize(filename)}"
-    if any(token in haystack for token in SUPPORT_TOKENS) or any(
+    return f"{_normalize(titulo)} {_normalize(filename)}"
+
+
+def _has_support_marker(haystack: str) -> bool:
+    return any(token in haystack for token in SUPPORT_TOKENS) or any(
         pattern.search(haystack) for pattern in SUPPORT_PATTERNS
-    ):
+    )
+
+
+def is_supporting_document(titulo: str, link: str = "") -> bool:
+    """
+    O título ou o arquivo diz que é documento de apoio (resultado, anexo, termo…).
+    Usado também na lista de editais das fontes da comunidade (spec 015).
+    """
+    return _has_support_marker(_haystack(titulo, link))
+
+
+def classify_attachment(titulo: str, link: str = "") -> str:
+    """Papel do anexo pelo título e pelo nome do arquivo."""
+    haystack = _haystack(titulo, link)
+    if _has_support_marker(haystack):
         return ROLE_APOIO
     if any(token in haystack for token in AMENDMENT_TOKENS):
         return ROLE_ALTERACAO
