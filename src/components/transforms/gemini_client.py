@@ -436,6 +436,22 @@ class GeminiExtractionService(IExtractionService):
             logger.warning("Leitura curta de elegibilidade falhou (%s): %s", filename, _describe(exc))
             return {}
 
+    def confirm_listing_page(self, url: str, title: str, link_texts: List[str]) -> Dict[str, Any]:
+        """Página é lista de editais? (spec 015). `AIUnavailableError` sobe; o resto vira "não"."""
+        try:
+            raw = self._generate(
+                extraction_prompts.SYSTEM_LISTING,
+                extraction_prompts.build_listing_prompt(url, title, link_texts),
+                f"confirm_listing_page {url}",
+            )
+            data = json.loads(raw or "{}")
+        except AIUnavailableError:
+            raise
+        except Exception as exc:
+            logger.warning("Confirmação de página de editais falhou (%s): %s", url, _describe(exc))
+            data = None
+        return extraction_prompts.parse_listing_response(data)
+
     def categorize_finep_by_description(self, description: str) -> str:
         if not (description or "").strip():
             return extraction_prompts.FINEP_DEFAULT_CATEGORY

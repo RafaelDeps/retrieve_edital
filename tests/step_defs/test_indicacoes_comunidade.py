@@ -145,7 +145,16 @@ class Env:
             sink=LocalJSONSink(str(self.output)),
             client=self.client,
             processed_index_path=self.index,
+            # Spec 015: cadastro de fontes em tmp_path e nenhuma página de listagem
+            # (a promoção a fonte tem cenários próprios em fontes_comunidade.feature).
+            store_path=str(self.tmp / "fontes_comunidade.json"),
+            fetch_html=self.no_listing,
+            today=TODAY,
         )
+
+    @staticmethod
+    def no_listing(url):
+        raise requests.ConnectionError("sem rede nos testes")
 
     def published(self):
         return [json.loads(p.read_text(encoding="utf-8")) for p in self.output.glob("*.json")] if self.output.is_dir() else []

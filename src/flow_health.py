@@ -33,6 +33,9 @@ _FLOW_STATS_REGEX = re.compile(
     r"(?:\s+network_reason=(?P<network_reason>\S+))?"
     r"(?:\s+eligibility_pending=(?P<eligibility_pending>\d+))?"
     r"(?:\s+leitura_visual=(?P<visual_reads>\d+))?"
+    r"(?:\s+fontes_falha=(?P<sources_failed>\S+))?"
+    r"(?:\s+fontes_desativadas=(?P<sources_disabled>\S+))?"
+    r"(?:\s+adiados_teto=(?P<deferred_by_cap>\d+))?"
 )
 
 
@@ -67,6 +70,12 @@ class FlowStats:
     network_reason: Optional[str] = None
     # Documentos sem texto lidos como imagem pela IA (spec 013). Só informativo.
     visual_reads: int = 0
+    # Fontes da comunidade (spec 015): páginas com falha ("dom:rede,dom:vazia"),
+    # domínios desativados nesta execução e links novos deixados para a próxima
+    # por causa dos tetos. Qualquer um deles vira Atenção no runner.
+    sources_failed: str = ""
+    sources_disabled: str = ""
+    deferred_by_cap: int = 0
 
     @property
     def source_returned_nothing(self) -> bool:
@@ -90,6 +99,9 @@ def emit_flow_stats(
     network_reason: Optional[str] = None,
     eligibility_pending: int = 0,
     visual_reads: int = 0,
+    sources_failed: str = "",
+    sources_disabled: str = "",
+    deferred_by_cap: int = 0,
 ) -> None:
     """
     Publica as contagens do fluxo no stdout para o runner unificado ler.
@@ -119,6 +131,13 @@ def emit_flow_stats(
         line += f" eligibility_pending={eligibility_pending}"
     if visual_reads > 0:
         line += f" leitura_visual={visual_reads}"
+    # Campos da spec 015 sempre no fim, para não mexer na ordem lida pelo regex.
+    if sources_failed:
+        line += f" fontes_falha={sources_failed}"
+    if sources_disabled:
+        line += f" fontes_desativadas={sources_disabled}"
+    if deferred_by_cap > 0:
+        line += f" adiados_teto={deferred_by_cap}"
     print(line, flush=True)
 
 
@@ -171,6 +190,9 @@ def parse_flow_stats(output: str) -> Optional[FlowStats]:
         network_reason=fields["network_reason"],
         eligibility_pending=number("eligibility_pending", 0),
         visual_reads=number("visual_reads", 0),
+        sources_failed=fields["sources_failed"] or "",
+        sources_disabled=fields["sources_disabled"] or "",
+        deferred_by_cap=number("deferred_by_cap", 0),
         **changes,
     )
 

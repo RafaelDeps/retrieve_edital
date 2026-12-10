@@ -31,6 +31,8 @@ FLOW_COMMANDS = (
     ("CAPES", [sys.executable, "-m", "src.flows.ingest_capes_flow"]),
     ("CNPQ", [sys.executable, "-m", "src.flows.ingest_cnpq_flow"]),
     ("COMUNIDADE", [sys.executable, "-m", "src.flows.ingest_comunidade_flow"]),
+    # Depois da COMUNIDADE: a fonte criada por uma indicação hoje já é lida hoje (spec 015).
+    ("FONTES_COMUNIDADE", [sys.executable, "-m", "src.flows.ingest_fontes_comunidade_flow"]),
 )
 # Fontes que só rodam quando citadas em --only. O Horizon Europe tem cadência
 # semanal (dataset de ~126 MB que muda pouco) e roda no workflow próprio com
@@ -48,10 +50,16 @@ REGISTRY_KEYS = {
     "CNPQ": "cnpq",
     "HORIZON": "horizon",
     "COMUNIDADE": "comunidade",
+    "FONTES_COMUNIDADE": "fontes_comunidade",
 }
 # Fontes em que zero itens na origem é o normal, não sinal de quebra: sem
-# indicações abertas no portal, a fonte da comunidade não tem o que ler (spec 009).
-EMPTY_SOURCE_IS_NORMAL = frozenset({"comunidade"})
+# indicações abertas no portal, a fonte da comunidade não tem o que ler (spec 009);
+# sem fontes da comunidade cadastradas, a leitura diária também não (spec 015).
+EMPTY_SOURCE_MESSAGES = {
+    "comunidade": "Nenhuma indicação aberta.",
+    "fontes_comunidade": "Nenhuma fonte da comunidade ativa.",
+}
+EMPTY_SOURCE_IS_NORMAL = frozenset(EMPTY_SOURCE_MESSAGES)
 LOG_PATH = Path("docs/flow_processing_log.md")
 REGISTRY_PATH = Path("registry/processed_editais.json")
 OUTPUT_PATH = Path("data/output")
@@ -188,6 +196,9 @@ def resolve_result(
             or stats.network == "failed"
             or stats.errors > 0
             or stats.eligibility_pending > 0
+            or stats.sources_failed
+            or stats.sources_disabled
+            or stats.deferred_by_cap > 0
         ):
             return RESULT_WARNING
         return RESULT_SUCCESS
@@ -196,6 +207,27 @@ def resolve_result(
     if delta == 0 and zero_delta_streak >= ZERO_DELTA_ALERT_THRESHOLD:
         return RESULT_WARNING
     return RESULT_SUCCESS
+
+
+FAILURE_KIND_LABELS = {"rede": "rede", "vazia": "sem links"}
+
+
+def community_sources_observations(stats: FlowStats) -> str:
+    """Fontes da comunidade com falha, desativadas e links adiados pelo teto (spec 015)."""
+    text = ""
+    if stats.sources_failed:
+        parts = []
+        for item in stats.sources_failed.split(","):
+            domain, _, kind = item.partition(":")
+            if domain:
+                parts.append(f"{domain} ({FAILURE_KIND_LABELS.get(kind, kind or 'rede')})")
+        text += f" Fontes com falha: {', '.join(parts)}."
+    if stats.sources_disabled:
+        domains = ", ".join(d for d in stats.sources_disabled.split(",") if d)
+        text += f" Fontes desativadas: {domains}."
+    if stats.deferred_by_cap > 0:
+        text += f" {stats.deferred_by_cap} links novos ficaram para a próxima execução (teto)."
+    return text
 
 
 def build_observations(
@@ -233,8 +265,12 @@ def build_observations(
                 " Falha de rede: www.gov.br recusou a conexão e o desvio pelo Jina"
                 f" falhou ({stats.network_reason or 'motivo desconhecido'})."
             )
-        elif stats.source_returned_nothing and registry_key in EMPTY_SOURCE_IS_NORMAL:
-            observations += " Nenhuma indicação aberta."
+        elif (
+            stats.source_returned_nothing
+            and registry_key in EMPTY_SOURCE_IS_NORMAL
+            and not stats.sources_failed
+        ):
+            observations += f" {EMPTY_SOURCE_MESSAGES[registry_key]}"
         elif stats.source_returned_nothing:
             observations += (
                 " A origem não devolveu nenhum item — verificar se o portal mudou."
@@ -274,6 +310,7 @@ def build_observations(
             )
         if stats.visual_reads > 0:
             observations += f" {stats.visual_reads} documento(s) lido(s) como imagem."
+        observations += community_sources_observations(stats)
     if result == RESULT_WARNING and stats is None and added == 0:
         observations += (
             f" Sem editais novos há {zero_delta_streak} execuções seguidas —"

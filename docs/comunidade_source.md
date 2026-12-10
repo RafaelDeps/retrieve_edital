@@ -29,8 +29,11 @@ execução diária e lê essas indicações.
   seleção de estagiários e cargo efetivo. "Processo seletivo" sozinho **não** barra, porque seleção
   de bolsistas é fomento.
 - **Filtro da IA**: com `check_theme`, a extração também responde
-  `"tema": {"e_fomento", "motivo"}` (fomento é financiamento, bolsa ou apoio a pesquisa, extensão,
-  inovação ou divulgação científica). O prompt das outras fontes não muda.
+  `"tema": {"e_fomento", "motivo"}`. Desde 10/12/2026 (spec 015) a referência é o que o portal já
+  publica pelas fontes próprias: além de fomento, valem chamadas de publicação acadêmica, eventos,
+  formação de docentes e pesquisadores e seleções de instituições de pesquisa, ensino e inovação;
+  concurso, licitação, emprego/estágio e assuntos fora do meio acadêmico são recusados (antes, só
+  fomento passava). O prompt das outras fontes não muda.
 - **Dados do documento**: o órgão e o prazo do formulário são só reserva. O prazo vira o evento
   "Encerramento (prazo informado na indicação)" quando o documento não traz prazo.
 - **Saída**: tag `indicação da comunidade` e `fonte_key: "comunidade"`.
@@ -50,7 +53,25 @@ execução diária e lê essas indicações.
   Cadastrar como secret `PORTAL_ISSUES_TOKEN` no fork do coletor (e no `.env`, para rodar
   localmente).
 
+## Fonte permanente a partir da indicação (spec 015)
+
+Uma indicação **publicada** pode transformar a página de editais da instituição numa fonte lida todo
+dia ([fontes_comunidade.md](fontes_comunidade.md)). O formulário ganha o campo opcional
+**"Página de editais da instituição (opcional)"** (`id: pagina_editais`); vazio, o coletor deduz a
+página pelo caminho do link. Com a fonte criada, a resposta "✅ Publicado no portal" ganha a linha:
+
+```text
+📡 A partir de agora o portal acompanha os editais de <instituição> em <página>.
+```
+
+Fonte pendente (teto semanal ou IA sem cota) não promete nada na resposta; quando for ativada, a
+issue recebe um comentário novo com a mesma frase. Indicação recusada, de domínio com fonte própria
+ou sem página confirmada recebe a resposta de sempre.
+
 ## Ponto de contato com o portal
+
+- O rótulo do campo novo, `Página de editais da instituição (opcional)`, é lido pelo cabeçalho da
+  seção; ele **não pode mudar sem avisar o coletor**. Sem o campo, nada quebra (a dedução cobre).
 
 O formulário marca as issues com o rótulo `indicacao-edital`, mas o rótulo não existe no
 repositório. Enquanto não for criado, o coletor acha as indicações pelo título `[Indicação]`.

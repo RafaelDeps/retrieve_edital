@@ -57,6 +57,9 @@ class UnavailableExtractionService(IExtractionService):
     def read_eligibility(self, text: str, filename: str, finep: bool = False):
         raise AIUnavailableError(self.reason)
 
+    def confirm_listing_page(self, url: str, title: str, link_texts: List[str]):
+        raise AIUnavailableError(self.reason)
+
 
 _instance: Optional[IExtractionService] = None
 _instance_lock = threading.Lock()

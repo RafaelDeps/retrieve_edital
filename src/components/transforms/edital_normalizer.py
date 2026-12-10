@@ -575,5 +575,7 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
             edital, raw_data
         )
         edital.fonte_key = publication_rules.resolve_fonte_key(edital, raw_data)
+        source_origin = getattr(raw_data, "community_source", None)
+        edital.fonte_comunidade = dict(source_origin) if source_origin else None
         edital.publico_alvo = publication_rules.resolve_publico_alvo(edital, raw_data)
         return edital

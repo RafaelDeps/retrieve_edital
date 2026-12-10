@@ -142,3 +142,41 @@ class TestHorizonChangeCounts:
     def test_lines_without_counts_keep_defaults(self):
         stats = parse_flow_stats(f"{FLOW_STATS_PREFIX} raw=10 new=2 deferred=1")
         assert stats.created is None and stats.closing_blocked is False
+
+
+class TestCommunitySourcesFields:
+    """Campos da spec 015, sempre no fim da linha."""
+
+    def test_round_trip_with_new_fields(self, capsys):
+        emit_flow_stats(
+            raw_count=12, new_count=3, deferred_count=1, visual_reads=2,
+            sources_failed="www.ufmg.br:rede,prppg.ufes.br:vazia",
+            sources_disabled="fapemig.br", deferred_by_cap=7,
+        )
+        line = capsys.readouterr().out.strip()
+        assert line == (
+            f"{FLOW_STATS_PREFIX} raw=12 new=3 deferred=1 leitura_visual=2"
+            " fontes_falha=www.ufmg.br:rede,prppg.ufes.br:vazia"
+            " fontes_desativadas=fapemig.br adiados_teto=7"
+        )
+        assert parse_flow_stats(line) == FlowStats(
+            raw_count=12, new_count=3, deferred_count=1, visual_reads=2,
+            sources_failed="www.ufmg.br:rede,prppg.ufes.br:vazia",
+            sources_disabled="fapemig.br", deferred_by_cap=7,
+        )
+
+    def test_without_new_fields_nothing_changes(self, capsys):
+        emit_flow_stats(raw_count=5, new_count=1)
+        assert capsys.readouterr().out.strip() == f"{FLOW_STATS_PREFIX} raw=5 new=1"
+
+    def test_old_line_is_read_the_same(self):
+        line = f"{FLOW_STATS_PREFIX} raw=8 new=2 errors=1 error_types=ValueError:1 network=jina jina_pages=3"
+        stats = parse_flow_stats(line)
+        assert stats == FlowStats(
+            raw_count=8, new_count=2, errors=1, error_types="ValueError:1", network="jina", jina_pages=3
+        )
+        assert (stats.sources_failed, stats.sources_disabled, stats.deferred_by_cap) == ("", "", 0)
+
+    def test_only_deferred_by_cap(self):
+        stats = parse_flow_stats(f"{FLOW_STATS_PREFIX} raw=0 new=0 adiados_teto=4")
+        assert stats.deferred_by_cap == 4 and stats.sources_failed == ""

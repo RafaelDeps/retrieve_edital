@@ -368,6 +368,31 @@ class MistralExtractionService(IExtractionService):
             logger.warning("Mistral read_eligibility failed for %s: %s", filename, e)
             return {}
 
+    def confirm_listing_page(self, url: str, title: str, link_texts: List[str]) -> Dict[str, Any]:
+        """Página é lista de editais? (spec 015). Cota zerada vira `AIUnavailableError`."""
+        from src.components.transforms import extraction_prompts
+        from src.components.transforms.extraction_service import AIUnavailableError
+
+        try:
+            response = _call_with_rate_limit_retry(
+                lambda: self.client.chat.complete(
+                    model=self.llm_model,
+                    messages=[
+                        {"role": "system", "content": extraction_prompts.SYSTEM_LISTING},
+                        {"role": "user", "content": extraction_prompts.build_listing_prompt(url, title, link_texts)},
+                    ],
+                    response_format={"type": "json_object"},
+                ),
+                context=f"confirm_listing_page {url}",
+            )
+            data = json.loads(response.choices[0].message.content or "{}")
+        except Exception as e:
+            if _is_non_retryable_quota_or_tier_error(e):
+                raise AIUnavailableError(f"cota da Mistral: {e}") from e
+            logger.warning("Mistral confirm_listing_page failed for %s: %s", url, e)
+            data = None
+        return extraction_prompts.parse_listing_response(data)
+
     def categorize_finep_by_description(self, description: str) -> str:
         """
         Classifica um edital FINEP em uma das categorias, com base na descrição.

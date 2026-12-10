@@ -33,10 +33,17 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", plain).strip().lower()
 
 
+# Palavra inteira: "solicitação" contém "licitação" e recusava edital de bolsa
+# (validação real da spec 015, PROBIC/UFMG, 10/12/2026).
+_TERM_PATTERNS = {
+    term: re.compile(rf"\b{re.escape(term)}\b") for term in OFF_TOPIC_TERMS
+}
+
+
 def off_topic_term(*texts: str, limit: int = TEXT_LIMIT) -> Optional[str]:
-    """Rótulo do primeiro termo de outro assunto encontrado, ou None."""
+    """Rótulo do primeiro termo de outro assunto encontrado (palavra inteira), ou None."""
     haystack = " ".join(_normalize((t or "")[:limit]) for t in texts)
     for term, label in OFF_TOPIC_TERMS.items():
-        if term in haystack:
+        if _TERM_PATTERNS[term].search(haystack):
             return label
     return None

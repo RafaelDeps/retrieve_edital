@@ -163,10 +163,18 @@ def declares_continuous_flow(data: Any, text: str = "") -> bool:
     return has_continuous_flow_marker(text)
 
 
+# Indicações e fontes da comunidade (spec 009/015). A referência é o que o portal
+# já publica pelas fontes próprias (decisão de 10/12/2026): não só fomento, mas
+# também publicação, eventos, formação e seleções de instituições de pesquisa,
+# ensino e inovação. O campo continua "e_fomento" para não mudar o contrato.
 THEME_RULE = """
 IMPORTANTE para o TEMA:
-Diga se o documento é uma oportunidade de fomento: financiamento, bolsa ou apoio a pesquisa, extensão, inovação ou divulgação científica. Concurso público, licitação, vaga de emprego ou estágio e leilão NÃO são fomento.
-Inclua no JSON o campo "tema": {{"e_fomento": true ou false, "motivo": "uma frase curta explicando"}}.
+Diga se o documento é uma chamada ou edital do meio acadêmico, científico ou de inovação. Conta como SIM:
+- fomento: financiamento, bolsa, auxílio ou apoio a pesquisa, pós-graduação, iniciação científica, extensão, inovação, empreendedorismo inovador ou divulgação científica (inclusive subvenção a empresas e startups);
+- chamadas para publicação acadêmica (capítulos, artigos, livros), eventos científicos, formação ou capacitação de docentes e pesquisadores, intercâmbio e mobilidade;
+- seleções, credenciamentos e convênios publicados por agências e instituições de pesquisa, ensino ou inovação.
+Conta como NÃO: concurso público, licitação, pregão, leilão, vaga de emprego ou estágio, processo seletivo para contratação, e assuntos fora do meio acadêmico (comércio, serviços, cultura sem relação com ciência). Página que só lista vários editais, notícia ou resultado também é NÃO.
+Inclua no JSON o campo "tema": {{"e_fomento": true ou false, "motivo": "uma frase curta explicando"}} (true = SIM).
 """
 
 
@@ -358,3 +366,48 @@ def map_to_domain(data: Dict[str, Any], text: str = "") -> EditalDomain:
     edital.elegibilidade = eligibility_rules.build_eligibility(data)
     edital.publico_alvo = eligibility_rules.normalize_publico(data.get("publico_alvo"))
     return edital
+
+
+# ---- Confirmação de página de editais (spec 015) ---------------------------------
+
+SYSTEM_LISTING = (
+    "Você avalia páginas de instituições de pesquisa e fomento. Responda apenas com o JSON solicitado."
+)
+LISTING_MAX_LINKS = 40
+LISTING_MAX_LINK_CHARS = 150
+LISTING_INVALID_REASON = "resposta inválida"
+LISTING_MAX_REASON_CHARS = 200
+
+
+def build_listing_prompt(url: str, title: str, link_texts: List[str]) -> str:
+    """
+    Pergunta curta (spec 015, R4): só o endereço, o título e até 40 textos de link
+    da página, nunca a página inteira, para gastar pouca cota.
+    """
+    texts = [
+        " ".join(str(text or "").split())[:LISTING_MAX_LINK_CHARS]
+        for text in (link_texts or [])[:LISTING_MAX_LINKS]
+    ]
+    lines = "\n".join(f"- {text}" for text in texts if text)
+    return f"""
+A página abaixo é a lista onde uma instituição publica os SEUS editais e chamadas de fomento
+(pesquisa, extensão, inovação, bolsas), com um link por edital?
+
+Responda "e_lista_de_editais": false para notícia, página inicial, página de um único edital,
+lista de resultados, concursos públicos, licitações ou processos seletivos de pessoal.
+
+Retorne APENAS um JSON: {{"e_lista_de_editais": true ou false, "motivo": "frase curta"}}
+
+Endereço: {url}
+Título: {(title or "").strip()[:LISTING_MAX_LINK_CHARS]}
+Links da página:
+{lines}
+"""
+
+
+def parse_listing_response(data: Any) -> Dict[str, Any]:
+    """Resposta da confirmação; qualquer coisa fora do formato é "não" com motivo."""
+    if not isinstance(data, dict) or not isinstance(data.get("e_lista_de_editais"), bool):
+        return {"e_lista_de_editais": False, "motivo": LISTING_INVALID_REASON}
+    motivo = " ".join(str(data.get("motivo") or "").split())[:LISTING_MAX_REASON_CHARS]
+    return {"e_lista_de_editais": data["e_lista_de_editais"], "motivo": motivo}

@@ -27,6 +27,25 @@ RafaelDeps/portal_edital#11.
 indicados pelo formulário do portal e aceitos pelo coletor. Estes também trazem a tag
 `indicação da comunidade`. Ver `docs/comunidade_source.md`.
 
+### `fonte_comunidade` (spec 015)
+
+Desde a spec 015, a página de editais de uma instituição indicada pode virar fonte lida todo dia
+(`docs/fontes_comunidade.md`). Os editais achados assim continuam com `fonte_key: "comunidade"` e a
+tag `indicação da comunidade`, e ganham o campo aditivo:
+
+```json
+"fonte_comunidade": {
+  "dominio": "www.ufmg.br",
+  "instituicao": "UNIVERSIDADE FEDERAL DE MINAS GERAIS",
+  "pagina_editais": "https://www.ufmg.br/prpq/editais/"
+}
+```
+
+- Objeto só nos editais da leitura diária de uma fonte da comunidade; `null` em todos os outros,
+  inclusive na indicação avulsa.
+- Arquivos gravados antes da spec 015 não têm a chave até serem regravados: **ausente = `null`**.
+- Nenhum outro campo muda.
+
 ## Modalidade "fluxo-contínuo" (spec 010, issue #9)
 
 `modalidade` continua com os mesmos valores (`""` ou `"fluxo-contínuo"`), mas o significado de
@@ -141,7 +160,7 @@ Em 01/06/2026, o mesmo edital tem `data_encerramento` 2026-07-07 e `data_abertur
 
 ## Compatibilidade
 
-Os campos `chamadas`, `proxima_etapa` e `cronograma[].chamada` são **aditivos**. Um JSON sem eles
+Os campos `chamadas`, `proxima_etapa`, `cronograma[].chamada` e `fonte_comunidade` são **aditivos**. Um JSON sem eles
 continua válido, e o schema do portal (`z.object` não estrito) ignora campos que ainda não usa.
 Editais extraídos antes da mudança do prompt só ganham `chamada` nas etapas quando são lidos de
 novo (`python scripts/run_all_flows.py --reextrair-abertos`).

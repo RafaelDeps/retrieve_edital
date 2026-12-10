@@ -20,7 +20,7 @@ import os
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Iterable, List, Optional, Set
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set
 
 from src import continuous_flow_store, rejection_store
 from src.core.interfaces import ISink, ISource, ITransform
@@ -175,6 +175,9 @@ class PipelineResult:
     """O que uma execução do roteiro comum produziu (usado por quem responde depois)."""
 
     persisted: Dict[str, str] = field(default_factory=dict)  # link -> nome
+    # link -> orgão_fomento dos gravados: a promoção a fonte da comunidade
+    # (spec 015) usa o órgão lido do edital como nome da instituição.
+    agencies: Dict[str, str] = field(default_factory=dict)
     rejections: Dict[str, str] = field(default_factory=dict)  # link -> motivo
     errors: List[TransformError] = field(default_factory=list)
     deferred: List[str] = field(default_factory=list)
@@ -202,6 +205,23 @@ class FlowSpec:
     fonte_key: str
     label: str
     processed_keys: Callable[[Iterable[EditalDomain]], List[str]] = links_of
+    # Validade, em dias, das recusas "prazo encerrado" deste fluxo (spec 015).
+    # None = padrão do rejection_store. As fontes da comunidade usam um ano: a
+    # primeira leitura de uma lista traz dezenas de editais antigos, que não
+    # devem voltar à IA toda semana.
+    closed_rejection_ttl_days: Optional[int] = None
+
+
+def record_transform_rejections(spec: FlowSpec, rejections: Dict[str, str]) -> None:
+    """Recusas do Transform; "prazo encerrado" com a validade do fluxo, quando houver."""
+    ttl = spec.closed_rejection_ttl_days
+    if ttl is None:
+        rejection_store.record(spec.fonte_key, rejections)
+        return
+    closed = {k: v for k, v in rejections.items() if v.startswith(CLOSED_REASON_PREFIX)}
+    others = {k: v for k, v in rejections.items() if k not in closed}
+    rejection_store.record(spec.fonte_key, others)
+    rejection_store.record(spec.fonte_key, closed, ttl_days=ttl)
 
 
 def run_standard_pipeline(
@@ -211,8 +231,14 @@ def run_standard_pipeline(
     transform: Optional[ITransform[RawEdital, EditalDomain]] = None,
     sink: Optional[ISink[EditalDomain]] = None,
     processed_index_path: str = DEFAULT_PATH,
+    extra_stats: Optional[Callable[[Any], Dict[str, Any]]] = None,
 ) -> PipelineResult:
-    """Ler → transformar → estatísticas → recusas e erros → gravar → indexar."""
+    """
+    Ler → transformar → estatísticas → recusas e erros → gravar → indexar.
+
+    `extra_stats(source)` (opcional) devolve campos a mais para a linha
+    `[flow-stats]`; é chamado uma vez, logo depois da leitura (spec 015).
+    """
     from src.components.sinks.json_sink import LocalJSONSink
     from src.components.transforms.edital_normalizer import EditalNormalizer
 
@@ -231,9 +257,10 @@ def run_standard_pipeline(
     # Quantos itens a origem devolveu antes da deduplicação: é o que permite ao
     # runner separar "portal sem novidade" de "source quebrado".
     listing_count = getattr(source, "last_listing_count", len(raw_data_list))
+    extra = dict(extra_stats(source) or {}) if extra_stats else {}
 
     if not raw_data_list:
-        emit_flow_stats(raw_count=listing_count, new_count=0, **network_stats(source))
+        emit_flow_stats(raw_count=listing_count, new_count=0, **network_stats(source), **extra)
         result = PipelineResult(rejections=record_source_rejections(spec.fonte_key, source))
         logger.warning("Extraction returned empty. Halting pipeline.")
         return result
@@ -256,10 +283,11 @@ def run_standard_pipeline(
         visual_reads=visual_reads_of(transform),
         **error_stats(outcome.errors),
         **network_stats(source),
+        **extra,
     )
     source_rejections = record_source_rejections(spec.fonte_key, source)
     transform_rejections = dict(getattr(transform, "rejections", None) or {})
-    rejection_store.record(spec.fonte_key, transform_rejections)
+    record_transform_rejections(spec, transform_rejections)
     retire_refused(sink, transform_rejections)
     record_transform_errors(spec.fonte_key, outcome.errors)
     result = PipelineResult(
@@ -276,6 +304,7 @@ def run_standard_pipeline(
             path=processed_index_path,
         )
         result.persisted = {d.link: d.nome for d in persisted.values()}
+        result.agencies = {d.link: d.orgão_fomento for d in persisted.values()}
         record_continuous_flow(transform, persisted.values(), processed_index_path)
         logger.info("Pipeline completed successfully.")
     else:

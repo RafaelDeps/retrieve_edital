@@ -97,6 +97,8 @@ def check_json_keys(context, datatable):
         "proxima_etapa",
         # Spec 011 (issue #12): quem pode propor; null quando não lido.
         "elegibilidade",
+        # Spec 015: origem na leitura diária de uma fonte da comunidade; null nas outras.
+        "fonte_comunidade",
     }
     
     for filepath in context["expected_files"]:
