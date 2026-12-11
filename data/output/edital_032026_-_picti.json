@@ -92,5 +92,6 @@
         "evento": "Data limite para envio, via SigFapes, do relatório técnico do bolsista Fapes (ver item 15.1).",
         "data": "2027-08-31"
     },
-    "elegibilidade": null
+    "elegibilidade": null,
+    "fonte_comunidade": null
 }

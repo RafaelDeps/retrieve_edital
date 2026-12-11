@@ -3,7 +3,7 @@
     "descrição": "EDITAL PRPPG No 10/2026, DE 30 DE MARÇO DE 2026 - Auxílio para Publicações Científicas - Prodif\n\nApoiar a publicação de artigos científicos em periódicos de elevado impacto para aumentar a produção qualificada dos pesquisadores, consequentemente fortalecendo os Grupos de Pesquisa e a Pós-Graduação do Ifes.",
     "orgão_fomento": "PRPPG/IFES",
     "categoria": "pesquisa",
-    "status": "aberto",
+    "status": "encerrado",
     "data_abertura": "2026-03-31",
     "data_encerramento": "2026-12-10",
     "link": "https://sigpesq.ifes.edu.br/publico/Editais.aspx?cod=286",
@@ -47,9 +47,6 @@
     "trl_exigido": "",
     "fonte_key": "prppg_ifes",
     "chamadas": [],
-    "proxima_etapa": {
-        "evento": "fim do período do edital",
-        "data": "2026-12-10"
-    },
+    "proxima_etapa": null,
     "elegibilidade": null
 }

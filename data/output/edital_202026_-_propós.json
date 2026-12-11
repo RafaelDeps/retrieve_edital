@@ -60,5 +60,6 @@
         "evento": "fim do período do edital",
         "data": "2026-12-15"
     },
-    "elegibilidade": null
+    "elegibilidade": null,
+    "fonte_comunidade": null
 }
