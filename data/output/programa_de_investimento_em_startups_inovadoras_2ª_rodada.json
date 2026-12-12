@@ -42,9 +42,9 @@
         "titulacao_minima": "",
         "areas_conhecimento": [
             "Ciências Exatas e da Terra",
-            "Engenharias",
-            "Multidisciplinar"
+            "Engenharias"
         ],
-        "requisitos_resumo": "Empresas brasileiras nascentes de base tecnológica (startups)."
-    }
+        "requisitos_resumo": "Ser empresa brasileira nascente de base tecnológica (startup)."
+    },
+    "fonte_comunidade": null
 }

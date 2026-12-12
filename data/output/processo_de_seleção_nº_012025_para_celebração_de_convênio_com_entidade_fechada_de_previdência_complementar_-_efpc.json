@@ -31,6 +31,7 @@
     "elegibilidade": {
         "titulacao_minima": "",
         "areas_conhecimento": [],
-        "requisitos_resumo": "Ser entidade fechada de previdência complementar (EFPC)."
-    }
+        "requisitos_resumo": "Entidade Fechada de Previdência Complementar - EFPC."
+    },
+    "fonte_comunidade": null
 }
