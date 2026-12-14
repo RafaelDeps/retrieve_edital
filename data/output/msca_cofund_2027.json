@@ -1,6 +1,6 @@
 {
     "nome": "MSCA COFUND 2027",
-    "descrição": "Área: Improving and Facilitating Synergies; Marie Skłodowska-Curie Actions (MSCA); Excellent Science; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-MSCA-2027-COFUND-01-01.",
+    "descrição": "Área: Marie Skłodowska-Curie Actions (MSCA); Excellent Science; Horizon Europe (HORIZON); Improving and Facilitating Synergies. Identificador da chamada no Funding & Tenders Portal: HORIZON-MSCA-2027-COFUND-01-01.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,12 +20,18 @@
     "tags": [
         "horizon europe",
         "internacional",
-        "Improving and Facilitating Synergies",
         "Marie Skłodowska-Curie Actions (MSCA)",
         "Excellent Science",
-        "Horizon Europe (HORIZON)"
+        "Horizon Europe (HORIZON)",
+        "Improving and Facilitating Synergies"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON TMA MSCA Cofund Doctoral programme",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48290?topic=HORIZON-MSCA-2027-COFUND-01-01",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -53,5 +59,6 @@
             "Multidisciplinar"
         ],
         "requisitos_resumo": ""
-    }
+    },
+    "fonte_comunidade": null
 }

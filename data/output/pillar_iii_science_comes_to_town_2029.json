@@ -24,7 +24,13 @@
         "Reforming and enhancing the European R&I System",
         "Horizon Europe (HORIZON)"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON Coordination and Support Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48273?topic=HORIZON-WIDERA-2027-05-ERA-03",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -52,5 +58,6 @@
             "Multidisciplinar"
         ],
         "requisitos_resumo": "Consulte as regras específicas do programa Horizon Europe para elegibilidade."
-    }
+    },
+    "fonte_comunidade": null
 }

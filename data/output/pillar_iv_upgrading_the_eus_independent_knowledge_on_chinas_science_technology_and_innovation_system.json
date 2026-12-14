@@ -24,7 +24,13 @@
         "Reforming and enhancing the European R&I System",
         "Horizon Europe (HORIZON)"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON  Research and Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48271?topic=HORIZON-WIDERA-2027-05-ERA-05",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"
@@ -52,5 +58,6 @@
             "Multidisciplinar"
         ],
         "requisitos_resumo": "Consulte os requisitos específicos para entidades legais e consórcios no portal Funding & Tenders da UE."
-    }
+    },
+    "fonte_comunidade": null
 }
