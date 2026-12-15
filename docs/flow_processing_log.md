@@ -12,6 +12,15 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-15 19:52:58 -03:00 | `FONTES_COMUNIDADE` | Sucesso | Registry `fontes_comunidade`: 0 -> 0 (delta 0); `data/output/` com 405 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma fonte da comunidade ativa. |
+| 2026-12-15 19:52:57 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 405 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
+| 2026-12-15 19:52:56 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 12 -> 12 (delta 0); `data/output/` com 405 JSONs; arquivos não-JSON: nenhum. Origem devolveu 12 itens brutos. |
+| 2026-12-15 19:52:39 -03:00 | `CAPES` | Sucesso | Registry `capes`: 13 -> 15 (delta 2); `data/output/` com 405 JSONs; arquivos não-JSON: nenhum. Origem devolveu 33 itens brutos. |
+| 2026-12-15 19:52:11 -03:00 | `PROEX_IFES` | Sucesso | Registry `proex_ifes`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. |
+| 2026-12-15 19:52:08 -03:00 | `PRPPG_IFES` | Sucesso | Registry `prppg_ifes`: 7 -> 7 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 110 itens brutos. |
+| 2026-12-15 19:51:47 -03:00 | `CONIF` | Sucesso | Registry `conif`: 2 -> 2 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 6 itens brutos. |
+| 2026-12-15 19:51:41 -03:00 | `FINEP` | Sucesso | Registry `finep`: 18 -> 18 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 32 itens brutos. |
+| 2026-12-15 19:51:38 -03:00 | `FAPES` | Sucesso | Registry `fapes`: 40 -> 40 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 3 itens brutos. |
 | 2026-12-14 17:35:35 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 528 -> 528 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 320 itens brutos. 0 novas, 311 alteradas, 0 sem mudança, 0 encerradas. |
 | 2026-12-14 15:53:05 -03:00 | `FONTES_COMUNIDADE` | Sucesso | Registry `fontes_comunidade`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma fonte da comunidade ativa. |
 | 2026-12-14 15:53:04 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 403 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |

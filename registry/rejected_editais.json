@@ -131,6 +131,13 @@
       "valida_ate": "2026-12-12"
     }
   },
+  "cnpq": {
+    "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-35-2026/chamada-publica-cnpq-N-35-2026": {
+      "motivo": "prazo encerrado em 2026-03-31",
+      "recusado_em": "2026-12-15",
+      "valida_ate": "2026-12-22"
+    }
+  },
   "comunidade": {
     "https://fapesp.br/18498": {
       "motivo": "fora do tema: O documento é apenas um redirecionamento de página e não contém uma oportunidade de fomento.",
