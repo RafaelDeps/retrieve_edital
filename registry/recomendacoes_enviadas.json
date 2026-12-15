@@ -1,4 +1,8 @@
 {
+ "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-BRIDGING-2027-01-10": {
+  "enviado_em": "2026-12-15",
+  "nome": "AUTONOMOUS DRIVE AMBITION CITIES (IA) - APPLY AI"
+ },
  "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-BRIDGING-2027-01-12": {
   "enviado_em": "2026-12-08",
   "nome": "LARGE-SCALE PILOTING OF NEXT-GENERATION AI-DRIVEN DIGITAL PLATFORMS FOR A MORE AFFORDABLE, SECURE AND SUSTAINABLE EUROPEAN ENERGY SYSTEM (IA) - APPLY AI"
@@ -47,6 +51,10 @@
   "enviado_em": "2026-12-08",
   "nome": "NEW APPROACHES FOR DECENTRALIZED, FEDERATED AND SUSTAINABLE AI DATA PROCESSING (RIA)"
  },
+ "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL4-2027-04-DATA-09": {
+  "enviado_em": "2026-12-15",
+  "nome": "ENERGY EFFICIENCY AND SUSTAINABILITY OF AI DATA PROCESSING IN DATA CENTRES (IA)"
+ },
  "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL4-2027-04-DIGITAL-EMERGING-11": {
   "enviado_em": "2026-12-08",
   "nome": "EU FRONTIER AI INITIATIVE: DEVELOPING FRONTIER AI SOLUTIONS THAT ARE SAFE AND COMPUTATIONALLY EFFICIENT WITHIN APPLY AI (RIA)"
@@ -54,6 +62,10 @@
  "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL5-2027-01-D1-13": {
   "enviado_em": "2026-12-01",
   "nome": "NEXT GENERATION SCENARIOS FOR INFORMING CLIMATE AND SUSTAINABILITY TRANSITIONS"
+ },
+ "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL5-2027-02-D2-05": {
+  "enviado_em": "2026-12-15",
+  "nome": "IMPROVEMENT OF ADAPTABILITY, FLEXIBILITY AND EFFICIENCY OF EXISTING RECYCLING PROCESSES (BATT4EU PARTNERSHIP)"
  },
  "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL5-2027-02-D3-24": {
   "enviado_em": "2026-12-01",
@@ -71,6 +83,10 @@
   "enviado_em": "2026-12-08",
   "nome": "ENHANCED ELECTRIC OPERATION AND BATTERY DURABILITY (ZEWT PARTNERSHIP)"
  },
+ "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL5-2027-05-D4-07": {
+  "enviado_em": "2026-12-15",
+  "nome": "INTEGRATING CIRCULARITY IN LCA-BASED MODELLING FRAMEWORKS FOR RENOVATION OF BUILDINGS (BUILT4PEOPLE PARTNERSHIP)"
+ },
  "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL5-2027-07-D3-16": {
   "enviado_em": "2026-12-01",
   "nome": "INDUSTRIAL PROCESSES AND EQUIPMENT FOR INNOVATIVE, RELIABLE AND SCALABLE TANDEM TECHNOLOGIES (EUPI-PV PARTNERSHIP)"
@@ -78,6 +94,10 @@
  "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-MISS-2027-04-CIT-01": {
   "enviado_em": "2026-11-27",
   "nome": "INNOVATIVE MICROGRIDS FOR IMPROVED ENERGY SYSTEM INTEGRATION AND EFFICIENCY IN URBAN CONTEXTS"
+ },
+ "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-RAISE-2027-01-04": {
+  "enviado_em": "2026-12-15",
+  "nome": "DEVELOPING A MODEL FOR A DATA LAB FOR SCIENCE LINKING WITH EOSC AND RAISE (RAISE PILOT) (CSA)"
  },
  "https://fapes.es.gov.br/media/Editais/diretrizes-forest-pathways-2026.pdf?v=1790870764000": {
   "enviado_em": "2026-11-27",
@@ -87,8 +107,16 @@
   "enviado_em": "2026-11-30",
   "nome": "EDITAL FAPES Nº 28/2026 – ELAS INOVAM"
  },
+ "https://fapes.es.gov.br/media/Editais/edital_fapes_n_28-2026_-_elas_inovam_-lancamento.pdf?v=1794337738426": {
+  "enviado_em": "2026-12-15",
+  "nome": "EDITAL FAPES Nº 28/2026 – ELAS INOVAM"
+ },
  "https://fapes.es.gov.br/media/Editais/edital_fapes_n_29-2026_-_programa_inovajr_-_lancamento.pdf?v=1793993618000": {
   "enviado_em": "2026-11-30",
+  "nome": "EDITAL FAPES Nº 29/2026 - INOVAJR"
+ },
+ "https://fapes.es.gov.br/media/Editais/edital_fapes_n_29-2026_-_programa_inovajr_-_lancamento.pdf?v=1793993618023": {
+  "enviado_em": "2026-12-15",
   "nome": "EDITAL FAPES Nº 29/2026 - INOVAJR"
  },
  "https://fapes.es.gov.br/media/Portif%C3%B3lios/chamada-sbep-2026-announcement.pdf?v=1791235161000": {
@@ -98,6 +126,10 @@
  "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_102026_dr-_empreendedor_capixaba_-_corrigido.pdf?v=1791989793000": {
   "enviado_em": "2026-12-08",
   "nome": "EDITAL FAPES Nº 10/2026 - DR. EMPREENDEDOR CAPIXABA"
+ },
+ "https://fapesc.sc.gov.br/edital-suplementar-fapesc-n-o-66-2025-programa-horizonte-europa-2026-2027/": {
+  "enviado_em": "2026-12-15",
+  "nome": "EDITAL SUPLEMENTAR FAPESC N.º 66/2025 PROGRAMA HORIZONTE EUROPA (2026–2027)"
  },
  "https://portal.conif.org.br/editais/2026/edital-10-submissao-de-capitulos": {
   "enviado_em": "2026-11-27",
@@ -210,6 +242,10 @@
  "https://www.gov.br/capes/pt-br/assuntos/premios/premio-capes-de-tese": {
   "enviado_em": "2026-11-27",
   "nome": "PRÊMIO CAPES DE TESE"
+ },
+ "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-22-2026/chamada-publica-cnpq-N-22-2026": {
+  "enviado_em": "2026-12-15",
+  "nome": "CHAMADA CNPQ/MIR Nº 22/2026 - CIÊNCIA E TECNOLOGIA PARA FORTALECIMENTO DO SISTEMA NACIONAL DE PROMOÇÃO DA IGUALDADE RACIAL"
  },
  "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-23-2026/chamada-publica-cnpq-N-23-2026": {
   "enviado_em": "2026-11-27",
