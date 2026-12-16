@@ -3,7 +3,7 @@
     "descrição": "Fomentar projetos de pesquisa e desenvolvimento de produtos (bens e serviços) ou processos inovadores, conduzidos por doutores apoiados por Instituições de Ensino Superior ou Pesquisa ou Instituições Científicas, Tecnológicas e de Inovação, públicas ou privadas, sediadas no Espírito Santo, que transformem ideias inovadoras em empreendimentos potencialmente sustentáveis, promovendo a transferência de conhecimento e tecnologias geradas nas universidades e centros de pesquisa para o mercado, impulsionando a criação ou o fortalecimento de micro e pequenas empresas de base tecnológica.",
     "orgão_fomento": "FAPES",
     "categoria": "inovação",
-    "status": "aberto",
+    "status": "encerrado",
     "data_abertura": "2026-10-14",
     "data_encerramento": "2026-12-15",
     "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_102026_dr-_empreendedor_capixaba_-_corrigido.pdf?v=1791989793398",
@@ -161,8 +161,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento da submissão no Sigfapes",
-        "data": "2026-12-15"
+        "evento": "Avaliação da documentação",
+        "data": "2026-12-16"
     },
     "elegibilidade": {
         "titulacao_minima": "doutorado",
