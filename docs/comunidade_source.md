@@ -38,6 +38,23 @@ execução diária e lê essas indicações.
   "Encerramento (prazo informado na indicação)" quando o documento não traz prazo.
 - **Saída**: tag `indicação da comunidade` e `fonte_key: "comunidade"`.
 
+## Leitura pelo documento principal (spec 016)
+
+Quando o link (da indicação ou de uma fonte da comunidade) é a **página** do edital, e não o documento:
+
+1. o coletor guarda o HTML da página (seguindo o meta refresh) e lista os documentos do **conteúdo**
+   (`.pdf`, `.doc`, `.docx`, `.odt`), sem os do menu, cabeçalho e rodapé;
+2. escolhe o edital e as alterações com as mesmas regras das fontes próprias (spec 010): documento de
+   apoio (resultado, manual, formulário, termo, carta…) nunca vira o edital;
+3. lê o PDF do edital e até `MAX_ALTERACOES_POR_EDITAL` (3) alterações, junto do texto da página, numa
+   chamada só da IA; PDF escaneado vai para a leitura como imagem (spec 013);
+4. todos os documentos do conteúdo entram em `anexos`.
+
+Volta para o texto da página, como antes, quando: não há PDF de edital; o PDF não abre ou não tem
+texto; ou a página tem mais de 3 PDFs de edital (é uma lista, não a página de um edital). O motivo fica
+no log ("Edital lido pelo PDF", "Sem PDF de edital na página", "PDF do edital inacessível", "página
+com vários editais tratada como lista"). Link direto para o PDF: como antes.
+
 ## Respostas e tokens
 
 - **Leitura**: o repositório do portal é público. O workflow usa o `GITHUB_TOKEN` só para ter um

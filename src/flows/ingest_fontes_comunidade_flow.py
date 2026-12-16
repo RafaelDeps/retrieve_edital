@@ -77,7 +77,8 @@ def run_pipeline(
     built = {}
 
     def make_source(seen):
-        built["source"] = FontesComunidadeSource(store_path=store_path, seen=seen, **(source_options or {}))
+        options = {"today": today, **(source_options or {})}
+        built["source"] = FontesComunidadeSource(store_path=store_path, seen=seen, **options)
         return built["source"]
 
     def extra_stats(read_source):

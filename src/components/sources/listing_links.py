@@ -25,7 +25,7 @@ Regras de `candidate_links`:
 import logging
 import re
 import unicodedata
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin, urlparse, urlunparse
 
 from bs4 import BeautifulSoup
@@ -80,7 +80,7 @@ def is_document(url: str) -> bool:
     return urlparse(url).path.lower().endswith(DOCUMENT_EXTENSIONS)
 
 
-def _resolve(href: str, base_url: str) -> Optional[str]:
+def resolve_link(href: str, base_url: str) -> Optional[str]:
     href = (href or "").strip()
     if not href or href.startswith("#") or href.lower().startswith(SKIPPED_SCHEMES):
         return None
@@ -95,19 +95,19 @@ def _text(anchor) -> str:
     return " ".join(text.split())[:MAX_TEXT_CHARS]
 
 
-def _in_menu(anchor) -> bool:
+def in_menu(anchor) -> bool:
     return any(parent.name in MENU_TAGS for parent in anchor.parents)
 
 
 def _anchors(soup: BeautifulSoup, hint: Optional[Dict[str, str]]) -> Iterable:
     selector = ((hint or {}).get("seletor_css") or "").strip()
     if not selector:
-        return [a for a in soup.find_all("a", href=True) if not _in_menu(a)]
+        return [a for a in soup.find_all("a", href=True) if not in_menu(a)]
     try:
         containers = soup.select(selector)
     except Exception as exc:  # seletor inválido, editado à mão
         logger.warning("Dica seletor_css inválida (%r): %s; lendo a página toda.", selector, exc)
-        return [a for a in soup.find_all("a", href=True) if not _in_menu(a)]
+        return [a for a in soup.find_all("a", href=True) if not in_menu(a)]
     return [a for container in containers for a in container.find_all("a", href=True)]
 
 
@@ -163,7 +163,7 @@ def candidate_links(html: str, base_url: str, hint: Optional[Dict[str, str]] = N
     by_url: Dict[str, int] = {}
     by_text: Dict[str, int] = {}
     for anchor in _anchors(soup, hint):
-        url = _resolve(anchor.get("href"), base_url)
+        url = resolve_link(anchor.get("href"), base_url)
         if url is None or url in by_url:
             continue
         if pattern is not None and not pattern.search(url):
@@ -193,7 +193,7 @@ def next_page(html: str, base_url: str) -> Optional[str]:
     current = canonical_link(base_url).rstrip("/")
     by_text = None
     for anchor in soup.find_all("a", href=True):
-        url = _resolve(anchor.get("href"), base_url)
+        url = resolve_link(anchor.get("href"), base_url)
         if url is None or _host(url) != _host(base_url) or url.rstrip("/") == current:
             continue
         rel = [value.lower() for value in (anchor.get("rel") or [])]
@@ -223,7 +223,7 @@ def meta_refresh_target(html: str, base_url: str) -> Optional[str]:
             continue
         match = META_REFRESH_URL.search(meta.get("content") or "")
         if match:
-            target = _resolve(match.group(1).strip(), base_url)
+            target = resolve_link(match.group(1).strip(), base_url)
             if target and target.rstrip("/") != canonical_link(base_url).rstrip("/"):
                 return target
     return None
@@ -234,7 +234,7 @@ def links_to(html: str, base_url: str, target_url: str) -> bool:
     target = canonical_link(target_url).rstrip("/")
     soup = BeautifulSoup(html or "", "html.parser")
     for anchor in soup.find_all("a", href=True):
-        url = _resolve(anchor.get("href"), base_url)
+        url = resolve_link(anchor.get("href"), base_url)
         if url is not None and url.rstrip("/") == target:
             return True
     return False
@@ -251,7 +251,7 @@ def menu_links(html: str, base_url: str, words: Iterable[str]) -> List[str]:
     ranked: Dict[str, int] = {}
     order: List[str] = []
     for anchor in soup.find_all("a", href=True):
-        url = _resolve(anchor.get("href"), base_url)
+        url = resolve_link(anchor.get("href"), base_url)
         if url is None or _host(url) != _host(base_url) or is_document(url):
             continue
         text = _plain(anchor.get_text(" ", strip=True))
@@ -264,3 +264,57 @@ def menu_links(html: str, base_url: str, words: Iterable[str]) -> List[str]:
         else:
             ranked[url] = min(ranked[url], rank)
     return sorted(order, key=lambda url: ranked[url])
+
+
+# ---- Recência (spec 016): os editais mais novos primeiro no teto diário ----------------
+
+YEAR_PATTERN = re.compile(r"(?<!\d)(19[89]\d|20\d{2})(?!\d)")
+# "09/2026", "09_2026", "09-2026", "nº 9/2026": o número antes do ano.
+NUMBER_YEAR_PATTERN = re.compile(r"(?<!\d)(\d{1,4})\s*[/_\-.]\s*(19[89]\d|20\d{2})(?!\d)")
+TIER_CURRENT, TIER_NO_YEAR, TIER_PAST = 0, 1, 2
+
+
+def _years(text: str) -> List[int]:
+    return [int(y) for y in YEAR_PATTERN.findall(text or "")]
+
+
+def _link_year(link: Dict[str, str]) -> Optional[int]:
+    """Ano do texto do link; senão do nome do arquivo; senão do resto do caminho."""
+    path = urlparse(link.get("url") or "").path
+    folder, _, filename = path.rpartition("/")
+    for source in (link.get("texto") or "", filename, folder):
+        years = _years(source)
+        if years:
+            return max(years)
+    return None
+
+
+def _link_number(link: Dict[str, str], year: Optional[int]) -> int:
+    """Número do edital no ano (`09/2026` → 9); 0 sem padrão número/ano."""
+    if year is None:
+        return 0
+    path = urlparse(link.get("url") or "").path
+    for source in (link.get("texto") or "", path.rsplit("/", 1)[-1]):
+        for number, found_year in NUMBER_YEAR_PATTERN.findall(source):
+            if int(found_year) == year:
+                return int(number)
+    return 0
+
+
+def recency_key(link: Dict[str, str], position: int, current_year: int) -> Tuple[int, int, int, int]:
+    """
+    Chave de ordenação: ano atual ou futuro primeiro (mais novo antes), depois os
+    sem ano, depois os de anos passados; no mesmo ano, o número do edital maior
+    antes; empate, a ordem da página. Nenhum link é descartado pelo ano.
+    """
+    year = _link_year(link)
+    if year is None:
+        return (TIER_NO_YEAR, 0, 0, position)
+    tier = TIER_CURRENT if year >= current_year else TIER_PAST
+    return (tier, -year, -_link_number(link, year), position)
+
+
+def order_by_recency(links: List[Dict[str, str]], current_year: int) -> List[Dict[str, str]]:
+    """Os links na ordem de leitura: mais novos primeiro (spec 016)."""
+    keyed = [(recency_key(link, position, current_year), link) for position, link in enumerate(links)]
+    return [link for _, link in sorted(keyed, key=lambda pair: pair[0])]

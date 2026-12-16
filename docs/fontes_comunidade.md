@@ -65,13 +65,18 @@ Para cada fonte ativa, da lida há mais tempo para a mais recente:
 3. sem nenhum link e com `FONTES_COMUNIDADE_NAVEGADOR` ligado: segunda tentativa com o Playwright;
 4. segue a paginação (`rel="next"`, "Próxima", "»") até `FONTES_COMUNIDADE_MAX_PAGINAS` páginas;
 5. descarta o que já é conhecido (acervo, índices de processados, recusas válidas);
-6. lê no máximo `FONTES_COMUNIDADE_MAX_LINKS_POR_FONTE` por fonte e
+6. ordena os links novos dos mais novos para os mais antigos, sem IA (spec 016): ano do texto do link
+   (senão do nome do arquivo, senão do caminho), depois o número do edital no ano (`09/2026` antes de
+   `04/2026`), depois a ordem da página. Links sem ano vêm depois dos do ano atual e antes dos de anos
+   passados. Nenhum link é descartado pelo ano (um edital antigo pode seguir em fluxo contínuo);
+7. lê no máximo `FONTES_COMUNIDADE_MAX_LINKS_POR_FONTE` por fonte e
    `FONTES_COMUNIDADE_MAX_LINKS_POR_EXECUCAO` no total. O excedente não entra em índice nenhum e volta
    no dia seguinte; a fonte que ficou sem vez pelo teto por execução não marca `ultima_leitura_em` e é
    lida primeiro na próxima.
 
 Cada link novo segue o caminho da indicação avulsa: filtro de tema sem IA, extração com verificação de
-tema, regras de publicação. Índices na chave `fontes_comunidade`; recusa "prazo encerrado" vale
+tema, regras de publicação. Link que é a **página** de um edital é lido pelo documento principal
+(spec 016, ver [comunidade_source.md](comunidade_source.md#leitura-pelo-documento-principal-spec-016)). Índices na chave `fontes_comunidade`; recusa "prazo encerrado" vale
 `FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS` (365), para os editais antigos da primeira leitura não
 voltarem à IA toda semana.
 

@@ -21,16 +21,20 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple, Union
 from urllib.parse import urlparse
 
 import requests
-from bs4 import BeautifulSoup
 
 from src.core.interfaces import ISource
 from src.domain.models import RawEdital
 from src.components.sources.github_issues import IndicacoesClient
-from src.components.sources.listing_links import MAX_REDIRECTS, meta_refresh_target
+from src.components.sources.edital_page_reader import (
+    FetchedLink,
+    as_fetched_link,
+    fetch_link,
+    read_from_page,
+)
 from src.components.transforms.theme_filter import off_topic_term
 from src.processed_store import DEFAULT_PATH as PROCESSED_PATH
 
@@ -43,7 +47,6 @@ COMMUNITY_TAG = "indicação da comunidade"
 MAX_PER_RUN_ENV = "COMUNIDADE_MAX_POR_EXECUCAO"
 DEFAULT_MAX_PER_RUN = 10
 NO_RESPONSE = "_No response_"
-FETCH_TIMEOUT_SEC = 60
 OUTPUT_DIRS = (Path("data/output"), Path("data/arquivo"))
 
 FIELD_HEADINGS = {
@@ -133,49 +136,24 @@ def load_known_links(
 
 def default_fetch(url: str, govbr_fetcher=None) -> Tuple[Optional[bytes], Optional[str], str]:
     """
-    Baixa o link indicado: (bytes do PDF, texto da página, título da página).
-
-    O www.gov.br recusa o GitHub; ele passa pelo desvio da spec 006. Página que
-    só redireciona por `<meta http-equiv="refresh">` é seguida (até 3 vezes).
+    Formato antigo de `fetch_link` (spec 016): `(bytes do PDF, texto da página,
+    título)`. Sem o HTML, o link é lido sem os anexos da página.
     """
-    for _ in range(MAX_REDIRECTS):
-        pdf, html, title, target = _fetch_once(url, govbr_fetcher)
-        if target is None:
-            return pdf, html, title
-        logger.info("Redirecionamento por meta refresh: %s -> %s", url, target)
-        url = target
-    pdf, html, title, _ = _fetch_once(url, govbr_fetcher)
-    return pdf, html, title
+    fetched = fetch_link(url, govbr_fetcher)
+    return fetched.content, (None if fetched.content else fetched.text), fetched.title
 
 
-def _fetch_once(url: str, govbr_fetcher=None):
-    """(pdf, texto, título, destino do meta refresh ou None) de um único acesso."""
-    host = urlparse(url).netloc.lower()
-    if host == "www.gov.br" and govbr_fetcher is not None:
-        document = govbr_fetcher.get_document(url)
-        if document.text is not None:
-            return None, document.text, "", None
-        content, content_type = document.content, document.content_type
-    else:
-        response = requests.get(url, timeout=FETCH_TIMEOUT_SEC, headers={"User-Agent": "Mozilla/5.0"})
-        response.raise_for_status()
-        content, content_type = response.content, (response.headers.get("content-type") or "").lower()
-    if "pdf" in content_type or url.lower().split("?")[0].endswith(".pdf"):
-        return content, None, "", None
-    soup = BeautifulSoup(content or b"", "html.parser")
-    target = meta_refresh_target(str(soup), url)
-    title = soup.title.get_text(" ", strip=True) if soup.title else ""
-    text = soup.get_text(" ", strip=True)
-    return None, text, title, target
+Fetch = Callable[[str], Union[FetchedLink, Tuple[Optional[bytes], Optional[str], str]]]
 
 
 def build_raw_from_link(
     link: str,
-    fetch: Callable[[str], Tuple[Optional[bytes], Optional[str], str]],
+    fetch: Fetch,
     orgao: str,
     issue,
     prazo: str = "",
     community_source: Optional[Dict[str, str]] = None,
+    fetch_document: Optional[Callable[[str], FetchedLink]] = None,
 ) -> Tuple[Optional[RawEdital], Optional[str], bool]:
     """
     Baixa o link e monta o `RawEdital` de um edital indicado pela comunidade.
@@ -184,38 +162,61 @@ def build_raw_from_link(
     curta (pode voltar logo); termo claro de outro assunto é recusa sem IA. Usado
     pela indicação avulsa (spec 009) e pela leitura diária das fontes da
     comunidade (spec 015), que passa `community_source`.
+
+    Spec 016: quando o link é a página do edital, o edital é lido pelo PDF
+    principal da página, com as alterações, e os documentos da página vão para
+    `raw_anexos` (`edital_page_reader.read_from_page`). `fetch_document` baixa
+    esses documentos (padrão: o próprio `fetch`).
     """
     try:
-        pdf_bytes, page_text, page_title = fetch(link)
+        fetched = as_fetched_link(fetch(link), link)
     except Exception as exc:
         logger.warning("Link inacessível (%s): %s", type(exc).__name__, link)
         return None, REASON_UNREACHABLE, True
 
-    sample = page_text or ""
-    if pdf_bytes and not sample:
+    reading = None
+    if fetched.is_page:
+        download = fetch_document or (lambda url: as_fetched_link(fetch(url), url))
+        reading = read_from_page(fetched, download)
+
+    sample = fetched.text or ""
+    if fetched.content and not sample:
         from src.components.transforms.extraction_prompts import extract_text_with_pdfplumber
 
         try:
-            sample = extract_text_with_pdfplumber(pdf_bytes)
+            sample = extract_text_with_pdfplumber(fetched.content)
         except Exception:
             sample = ""
-    term = off_topic_term(page_title, sample)
+    if reading is not None and reading.document_text:
+        sample = f"{sample} {reading.document_text}"
+    term = off_topic_term(fetched.title, sample)
     if term:
         return None, f"fora do tema: {term}", False
 
+    if reading is not None:
+        text = reading.text
+        extra = {
+            "raw_anexos": reading.anexos or None,
+            "visual_documents": reading.visual or None,
+            "document_origin": reading.origin,
+        }
+    else:
+        text = None if fetched.content else (fetched.text or "")
+        extra = {}
     return (
         RawEdital(
-            title=page_title or orgao or link,
+            title=fetched.title or orgao or link,
             url=link,
             raw_agency=None,
             raw_description=None,
-            pdf_content=pdf_bytes,
-            pdf_text=None if pdf_bytes else (page_text or ""),
+            pdf_content=fetched.content,
+            pdf_text=text,
             document_type="edital",
             raw_tags=[COMMUNITY_TAG],
             community={"orgao": orgao or "", "prazo": prazo or "", "issue": str(issue)},
             raw_fonte_key=FONTE_KEY,
             community_source=dict(community_source) if community_source else None,
+            **extra,
         ),
         None,
         False,
@@ -228,7 +229,7 @@ class ComunidadeSource(ISource[RawEdital]):
     def __init__(
         self,
         client: Optional[IndicacoesClient] = None,
-        fetch: Optional[Callable[[str], Tuple[Optional[bytes], Optional[str], str]]] = None,
+        fetch: Optional[Fetch] = None,
         known_links: Optional[Callable[[], Set[str]]] = None,
         resolved_links: Optional[Set[str]] = None,
         resolved_reasons: Optional[Dict[str, str]] = None,
@@ -242,7 +243,7 @@ class ComunidadeSource(ISource[RawEdital]):
 
                 govbr_fetcher = GovBrFetcher(source_name="Comunidade")
             self.fetcher = govbr_fetcher
-            fetch = lambda url: default_fetch(url, govbr_fetcher)  # noqa: E731
+            fetch = lambda url: fetch_link(url, govbr_fetcher)  # noqa: E731
         self.fetch = fetch
         self.known_links = known_links or load_known_links
         self.resolved_links = set(resolved_links or ())
