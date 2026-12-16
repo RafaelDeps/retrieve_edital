@@ -105,6 +105,7 @@ def emit_flow_stats(
     duplicates: int = 0,
     joined: int = 0,
     pending: int = 0,
+    alerts: int = 0,
 ) -> None:
     """
     Publica as contagens do fluxo no stdout para o runner unificado ler.
@@ -148,6 +149,9 @@ def emit_flow_stats(
         line += f" alteracoes_juntadas={joined}"
     if pending > 0:
         line += f" alteracoes_pendentes={pending}"
+    # Spec 018: issues de aviso de fonte desativada abertas nesta execução.
+    if alerts > 0:
+        line += f" avisos_desativacao={alerts}"
     print(line, flush=True)
 
 

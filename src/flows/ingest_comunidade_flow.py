@@ -69,6 +69,8 @@ def run_pipeline(
         fetch_html = ListingFetcher(source_name="Comunidade")
     built = {}
     activate_pending(client, today, store_path, extraction_service, fetch_html)
+    # Spec 018: issues "[Fonte]" do formulário "Indicar fonte de editais".
+    handle_source_forms(client, today, store_path, extraction_service, fetch_html)
 
     def make_source(seen):
         reasons = rejection_store.get_active_reasons(SPEC.fonte_key)
@@ -132,6 +134,37 @@ def send_queued_replies(client, processed_index_path: str) -> int:
             kept.append(reply)
     data["respostas"] = kept
     complements.save(data, path)
+    return sent
+
+
+def handle_source_forms(client, today: date, store_path: str, extraction_service, fetch_html) -> int:
+    """
+    Cadastra as fontes indicadas pelo formulário do portal e responde as issues
+    (spec 018). Uma falha aqui só vai para o log: as indicações de edital seguem.
+    """
+    from src.flows.source_suggestions import register_suggested_sources
+
+    if extraction_service is None or fetch_html is None:
+        return 0
+    try:
+        outcome = register_suggested_sources(client, today, store_path, extraction_service, fetch_html)
+    except store.CommunitySourcesError as exc:
+        logger.error("Formulários de fonte não tratados: %s", exc)
+        return 0
+    if not outcome.replies:
+        return 0
+    if not getattr(client, "can_reply", False):
+        logger.info("Respostas de fonte puladas (sem PORTAL_ISSUES_TOKEN): %s.", len(outcome.replies))
+        return 0
+    sent = 0
+    for number, text, close in outcome.replies:
+        try:
+            client.comment(number, text + SIGNATURE)
+            if close:
+                client.close(number)
+            sent += 1
+        except Exception as exc:
+            logger.error("Falha ao responder o formulário de fonte #%s: %s", number, exc)
     return sent
 
 
@@ -265,6 +298,10 @@ def _announce(client, entry: Dict) -> None:
         return
     try:
         client.comment(number, monitoring_phrase(entry) + SIGNATURE)
+        # Fonte pedida pelo formulário (spec 018): a issue ficou aberta à espera da
+        # ativação; agora está resolvida.
+        if entry.get("origem") == store.ORIGIN_FORM_SOURCE:
+            client.close(number)
     except Exception as exc:
         logger.error("Falha ao avisar a indicação #%s da fonte ativada: %s", number, exc)
 

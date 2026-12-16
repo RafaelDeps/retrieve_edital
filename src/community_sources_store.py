@@ -34,6 +34,10 @@ STATE_DISABLED = "desativada"
 
 DISCOVERY_FORM = "formulario"
 DISCOVERY_DEDUCTION = "deducao"
+# De onde a fonte veio (spec 018): promoção de uma indicação de edital (spec 015)
+# ou o formulário "Indicar fonte de editais" do portal.
+ORIGIN_INDICATION = "indicacao"
+ORIGIN_FORM_SOURCE = "formulario_fonte"
 
 BLOCK_COVERED = "coberto por fonte própria"
 BLOCK_GENERIC = "host genérico"
@@ -86,6 +90,7 @@ MAX_PAGES_ENV = "FONTES_COMUNIDADE_MAX_PAGINAS"
 FAILURE_DAYS_ENV = "FONTES_COMUNIDADE_DIAS_FALHA"
 CLOSED_TTL_ENV = "FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS"
 BROWSER_ENV = "FONTES_COMUNIDADE_NAVEGADOR"
+MAX_FORMS_ENV = "FONTES_COMUNIDADE_MAX_FORMULARIOS"
 
 DEFAULTS = {
     MAX_NEW_PER_WEEK_ENV: 5,
@@ -97,6 +102,7 @@ DEFAULTS = {
     MAX_PAGES_ENV: 2,
     FAILURE_DAYS_ENV: 14,
     CLOSED_TTL_ENV: 365,
+    MAX_FORMS_ENV: 5,
 }
 BROWSER_OFF_VALUES = ("0", "false", "nao", "não", "no", "off")
 
@@ -179,10 +185,14 @@ def canonical_page(url: str) -> str:
 
 
 def page_identity(url: str) -> str:
-    """Para comparar páginas: `/editais` e `/editais/` são a mesma."""
+    """
+    Para comparar páginas: `/editais` e `/editais/` são a mesma, e também
+    (spec 018) o endereço com e sem `www.` e com `http` ou `https`.
+    """
     canonical = canonical_page(url)
     parsed = urlparse(canonical)
-    return urlunparse(parsed._replace(path=parsed.path.rstrip("/") or "/"))
+    host = parsed.netloc[4:] if parsed.netloc.startswith("www.") else parsed.netloc
+    return urlunparse(parsed._replace(scheme="https", netloc=host, path=parsed.path.rstrip("/") or "/"))
 
 
 def domain_of(url: str) -> str:
@@ -257,19 +267,28 @@ def weekly_cap_reached(data: Registry, today: date, environ=os.environ) -> bool:
 
 
 def creation_block(
-    data: Registry, page_url: str, today: date, check_weekly: bool = True, environ=os.environ
+    data: Registry,
+    page_url: str,
+    today: date,
+    check_weekly: bool = True,
+    environ=os.environ,
+    allow_disabled: bool = False,
 ) -> Optional[str]:
     """
     Por que a página não pode virar fonte agora, ou None.
 
     "teto semanal" não descarta a fonte: ela entra como `pendente` e é ativada
     numa execução seguinte. Os outros motivos impedem a criação.
+
+    `allow_disabled` (formulário de fonte, spec 018): página desativada não conta
+    como já cadastrada; confirmada de novo, ela é reativada.
     """
     if is_covered(page_url):
         return BLOCK_COVERED
     if is_generic(page_url):
         return BLOCK_GENERIC
-    if find(data, page_url) is not None:
+    existing = find(data, page_url)
+    if existing is not None and not (allow_disabled and data[existing].get("estado") == STATE_DISABLED):
         return BLOCK_DUPLICATE
     domain = domain_of(page_url)
     same_domain = [
@@ -295,6 +314,8 @@ def add(
     descoberta: str,
     today: date,
     pending_reason: str = "",
+    origem: str = ORIGIN_INDICATION,
+    tipo_oferta: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Cadastra a fonte: `ativa`, ou `pendente` quando há motivo de pendência."""
     page = canonical_page(page_url)
@@ -318,6 +339,9 @@ def add(
         "motivo_pendencia": pending_reason,
         "desativada_em": "",
         "motivo_desativacao": "",
+        "origem": origem,
+        "tipo_oferta": list(tipo_oferta or []),
+        "aviso_desativacao_em": "",
     }
     data[page] = entry
     logger.info(
@@ -333,6 +357,33 @@ def activate(data: Registry, page: str, today: date) -> Dict[str, Any]:
     entry["ativada_em"] = today.isoformat()
     entry["motivo_pendencia"] = ""
     logger.info("Fonte da comunidade ativada: %s.", page)
+    return entry
+
+
+def reactivate(
+    data: Registry, page: str, issue: Optional[int], today: date, tipo_oferta: Optional[List[str]] = None
+) -> Dict[str, Any]:
+    """
+    Fonte desativada indicada de novo pelo formulário (spec 018): volta a ativa,
+    com a saúde zerada e o aviso de desativação liberado para a próxima vez.
+    """
+    entry = data[page]
+    entry.update(
+        estado=STATE_ACTIVE,
+        ativada_em=today.isoformat(),
+        issue=issue,
+        origem=ORIGIN_FORM_SOURCE,
+        motivo_pendencia="",
+        desativada_em="",
+        motivo_desativacao="",
+        dias_falha_seguidos=0,
+        ultima_falha_em="",
+        ultimo_erro="",
+        aviso_desativacao_em="",
+    )
+    if tipo_oferta is not None:
+        entry["tipo_oferta"] = list(tipo_oferta)
+    logger.info("Fonte da comunidade reativada pelo formulário: %s.", page)
     return entry
 
 

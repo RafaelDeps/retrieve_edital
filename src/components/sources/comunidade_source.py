@@ -70,16 +70,20 @@ REASON_INVALID_LINK = "link inválido"
 REASON_UNREACHABLE = "link inacessível"
 
 
-def parse_indicacao(body: str) -> Dict[str, str]:
-    """Campos do formulário a partir das seções `### …` do corpo da issue."""
-    fields = {name: "" for name in FIELD_HEADINGS.values()}
+def parse_sections(body: str, headings: Dict[str, str]) -> Dict[str, str]:
+    """
+    Campos de um formulário de issue do portal a partir das seções `### …` do
+    corpo. `headings`: rótulo em minúsculas (sem "(opcional)") -> nome do campo.
+    Usado pelas indicações de edital (spec 009) e de fonte (spec 018).
+    """
+    fields = {name: "" for name in headings.values()}
     current = None
     lines: Dict[str, List[str]] = {}
     for line in (body or "").splitlines():
         heading = re.match(r"^###\s+(.+?)\s*$", line)
         if heading:
             label = OPTIONAL_SUFFIX.sub("", heading.group(1).strip().lower())
-            current = FIELD_HEADINGS.get(label)
+            current = headings.get(label)
             if current:
                 lines[current] = []
             continue
@@ -89,6 +93,11 @@ def parse_indicacao(body: str) -> Dict[str, str]:
         value = "\n".join(content).strip()
         fields[name] = "" if value == NO_RESPONSE else value
     return fields
+
+
+def parse_indicacao(body: str) -> Dict[str, str]:
+    """Campos do formulário a partir das seções `### …` do corpo da issue."""
+    return parse_sections(body, FIELD_HEADINGS)
 
 
 def is_indicacao(issue: dict) -> bool:

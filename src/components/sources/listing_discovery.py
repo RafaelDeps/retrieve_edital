@@ -52,6 +52,9 @@ class DiscoveryResult:
     descoberta: str
     motivo: str = ""
     pendente: bool = False
+    # Spec 018: chamadas de IA usadas e "nenhuma página candidata abriu".
+    confirmations: int = 0
+    unreachable: bool = False
 
 
 def directory_pages(edital_link: str) -> List[str]:
@@ -87,6 +90,7 @@ def discover_listing(
     extraction_service,
     blocked: Optional[Callable[[str], Optional[str]]] = None,
     environ=os.environ,
+    max_confirmations: Optional[int] = None,
 ) -> DiscoveryResult:
     """
     Acha e confirma a página de editais do edital indicado.
@@ -106,8 +110,9 @@ def discover_listing(
     expandable = set(queue) if deduced else set()
 
     max_fetches = store.setting(store.MAX_CANDIDATES_ENV, environ)
-    max_confirmations = store.setting(store.MAX_CONFIRMATIONS_ENV, environ)
-    visited, fetches, confirmations = set(), 0, 0
+    if max_confirmations is None:
+        max_confirmations = store.setting(store.MAX_CONFIRMATIONS_ENV, environ)
+    visited, fetches, confirmations, opened = set(), 0, 0, 0
     reason = REASON_NOT_FOUND
     while queue and fetches < max_fetches:
         page = queue.popleft()
@@ -126,6 +131,7 @@ def discover_listing(
         except Exception as exc:
             logger.info("Página candidata inacessível (%s): %s", type(exc).__name__, page)
             continue
+        opened += 1
         if page in expandable:
             for link in reversed(menu_links(html, page, MENU_WORDS)):
                 queue.appendleft(link)
@@ -145,10 +151,10 @@ def discover_listing(
             answer = extraction_service.confirm_listing_page(page, _title(html), texts)
         except AIUnavailableError as exc:
             logger.warning("Confirmação adiada (IA indisponível: %s): %s", exc.reason, page)
-            return DiscoveryResult(store.canonical_page(page), descoberta, store.PENDING_AI, True)
+            return DiscoveryResult(store.canonical_page(page), descoberta, store.PENDING_AI, True, confirmations)
         if answer.get("e_lista_de_editais"):
             logger.info("Página de editais confirmada (%s): %s", descoberta, page)
-            return DiscoveryResult(store.canonical_page(page), descoberta)
+            return DiscoveryResult(store.canonical_page(page), descoberta, confirmations=confirmations)
         reason = f"não é lista de editais ({answer.get('motivo') or 'sem motivo'})"
         logger.info("Página candidata recusada pela IA (%s): %s", reason, page)
-    return DiscoveryResult(None, descoberta, reason)
+    return DiscoveryResult(None, descoberta, reason, confirmations=confirmations, unreachable=fetches > 0 and opened == 0)

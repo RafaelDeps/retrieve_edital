@@ -1,0 +1,130 @@
+"""
+Saúde das fontes da comunidade visível fora do log (spec 018).
+
+- `alert_disabled_sources`: uma issue no fork do coletor para cada fonte
+  desativada ainda sem aviso; o dia do aviso fica no cadastro
+  (`aviso_desativacao_em`), então cada desativação gera um aviso só. Falha no
+  envio vai para o log e é tentada de novo na execução seguinte.
+- `sources_summary` / `publish_summary`: tabela das fontes no resumo da
+  execução do GitHub Actions (`GITHUB_STEP_SUMMARY`) e no log.
+"""
+
+import json
+import logging
+import os
+from collections import Counter
+from datetime import date
+from pathlib import Path
+from typing import Dict, Iterable
+
+from src import community_sources_store as store
+
+logger = logging.getLogger(__name__)
+
+ALERT_LABEL = "fonte-desativada"
+ALERT_TITLE = "Fonte da comunidade desativada: {dominio}"
+SUMMARY_ENV = "GITHUB_STEP_SUMMARY"
+SUMMARY_TITLE = "### Fontes da comunidade"
+EMPTY_SUMMARY = "Nenhuma fonte da comunidade cadastrada."
+
+
+def alert_body(entry: Dict) -> str:
+    issue = entry.get("issue")
+    origin = f"RafaelDeps/portal_edital#{issue}" if issue else "cadastro manual"
+    return "\n".join([
+        "Uma fonte da comunidade foi desativada pela leitura diária.",
+        "",
+        f"- **Instituição:** {entry.get('instituicao') or entry.get('dominio')}",
+        f"- **Página:** {entry.get('pagina')}",
+        f"- **Motivo:** {entry.get('motivo_desativacao') or 'sem motivo registrado'}",
+        f"- **Último erro:** {entry.get('ultimo_erro') or '—'}",
+        f"- **Dias seguidos com falha:** {entry.get('dias_falha_seguidos') or 0}",
+        f"- **Último sucesso:** {entry.get('ultimo_sucesso_em') or 'nunca'}",
+        f"- **Desativada em:** {entry.get('desativada_em')}",
+        f"- **Origem:** {origin}",
+        "",
+        "**Como reativar:** quando a página voltar, indicar a mesma página pelo formulário "
+        "\"Indicar fonte de editais\" do portal, ou trocar `estado` para `ativa` em "
+        "`registry/fontes_comunidade.json`.",
+    ])
+
+
+def alert_disabled_sources(data: Dict, client, today: date) -> int:
+    """Abre os avisos pendentes; devolve quantos foram abertos."""
+    due = [
+        entry for entry in data.values()
+        if entry.get("estado") == store.STATE_DISABLED and entry.get("desativada_em")
+        and not entry.get("aviso_desativacao_em")
+    ]
+    if not due:
+        return 0
+    if client is None or not getattr(client, "can_write", False):
+        logger.error("Aviso de fonte desativada não enviado (sem GITHUB_TOKEN): %s fonte(s).", len(due))
+        return 0
+    sent = 0
+    for entry in due:
+        title = ALERT_TITLE.format(dominio=entry.get("dominio") or store.domain_of(entry["pagina"]))
+        try:
+            number = client.create_issue(title, alert_body(entry), [ALERT_LABEL])
+        except Exception as exc:
+            logger.error("Aviso de fonte desativada não enviado (%s): %s", exc, entry.get("pagina"))
+            continue
+        entry["aviso_desativacao_em"] = today.isoformat()
+        logger.warning("Aviso de fonte desativada aberto (#%s): %s", number, entry.get("pagina"))
+        sent += 1
+    return sent
+
+
+def _published_per_page(dirs: Iterable[str]) -> Counter:
+    counts: Counter = Counter()
+    for directory in dirs:
+        base = Path(directory)
+        if not base.is_dir():
+            continue
+        for path in base.glob("*.json"):
+            try:
+                origin = (json.loads(path.read_text(encoding="utf-8")) or {}).get("fonte_comunidade") or {}
+            except (OSError, ValueError, AttributeError):
+                continue
+            page = origin.get("pagina_editais") if isinstance(origin, dict) else None
+            if page:
+                counts[store.page_identity(page)] += 1
+    return counts
+
+
+def _state(entry: Dict) -> str:
+    state = entry.get("estado") or ""
+    detail = entry.get("motivo_desativacao") or entry.get("motivo_pendencia") or ""
+    return f"{state} ({detail})" if detail and state != store.STATE_ACTIVE else state
+
+
+def sources_summary(data: Dict, output_dir: str, archive_dir: str) -> str:
+    """Tabela Markdown das fontes (uma linha por fonte)."""
+    if not data:
+        return f"{SUMMARY_TITLE}\n\n{EMPTY_SUMMARY}\n"
+    counts = _published_per_page((output_dir, archive_dir))
+    lines = [
+        SUMMARY_TITLE, "",
+        "| Instituição | Página | Estado | Último sucesso | Dias de falha | Editais |",
+        "| :-- | :-- | :-- | :-- | --: | --: |",
+    ]
+    for entry in sorted(data.values(), key=lambda e: (e.get("estado") != store.STATE_ACTIVE, e.get("pagina", ""))):
+        lines.append(
+            f"| {entry.get('instituicao') or entry.get('dominio')} | {entry.get('pagina')} | {_state(entry)} | "
+            f"{entry.get('ultimo_sucesso_em') or '—'} | {int(entry.get('dias_falha_seguidos') or 0)} | "
+            f"{counts.get(store.page_identity(entry.get('pagina', '')), 0)} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def publish_summary(text: str, environ=os.environ) -> None:
+    """No resumo da execução do GitHub Actions, quando existe; sempre no log."""
+    logger.info("Resumo das fontes da comunidade:\n%s", text)
+    path = environ.get(SUMMARY_ENV)
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(text + "\n")
+    except OSError as exc:
+        logger.error("Resumo das fontes não gravado em %s: %s", SUMMARY_ENV, exc)

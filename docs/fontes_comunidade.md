@@ -34,6 +34,34 @@ revisitadas).
 A instituição é a do formulário ("Órgão de fomento / Instituição"); na falta, o órgão lido do edital
 publicado (que pode ser só o financiador: o PIC Jr da UFMG é "FAPEMIG").
 
+### Pelo formulário "Indicar fonte de editais" (spec 018)
+
+O portal também tem um formulário só para a página de editais (issues `[Fonte] …`, rótulo
+`indicacao-fonte`, campos "Página de editais da instituição", "Instituição", "Exemplo de edital dessa
+página", "Tipo de oferta" e "Observações"). O fluxo de indicações trata essas issues logo depois de
+ativar as pendentes, antes das indicações de edital (`src/flows/source_suggestions.py`):
+
+1. link inválido, página coberta por fonte própria, host genérico, página já acompanhada (com ou sem
+   `www`, `http` ou `https`, `/` no fim) e teto por domínio: recusa **sem IA**;
+2. confirmação da página como acima (pré-filtro + IA); não confirmada e com exemplo de edital, o
+   coletor tenta as páginas deduzidas do exemplo. As duas tentativas juntas usam no máximo
+   `FONTES_COMUNIDADE_MAX_CONFIRMACOES` (2) chamadas de IA;
+3. confirmada: fonte `ativa` (ou `pendente` pelo teto semanal), com `origem: "formulario_fonte"` e o
+   `tipo_oferta` marcado (só registro, não muda a leitura). Página **desativada** indicada de novo volta
+   a `ativa`.
+
+| Resultado | Resposta | Issue |
+|-----------|----------|-------|
+| fonte ativa | `📡 A partir de agora o portal acompanha os editais de <instituição> em <página>.` | fecha |
+| pendente (teto semanal) | `⏳ Fonte aceita; entra na leitura em até 7 dias…`; na ativação, a frase 📡 | aberta; fecha na ativação |
+| recusada | `❌ Fonte não cadastrada: <motivo>` | fecha |
+| IA indisponível | nenhuma; volta na próxima execução | aberta |
+| página não abre | nenhuma nas 2 primeiras tentativas (3 dias entre elas); recusa na 3ª | aberta; fecha na 3ª |
+
+No máximo `FONTES_COMUNIDADE_MAX_FORMULARIOS` (5) issues por execução, das mais antigas para as mais
+novas. "Observações" nunca é repetida nas respostas nem guardada. Sem `PORTAL_ISSUES_TOKEN`, o cadastro
+acontece e a resposta sai numa execução com token.
+
 ## Travas
 
 | Trava | Efeito |
@@ -98,8 +126,16 @@ Saída: `fonte_key: "comunidade"`, tag `indicação da comunidade` e o campo `fo
 
 - **Falha** = erro de rede (`ultimo_erro: "rede: <motivo>"`) ou página sem link de edital
   (`"sem links"`). Conta **por dia**: duas execuções no mesmo dia somam uma falha. Sucesso zera.
-- **Reativar**: editar `estado` para `"ativa"` no JSON. A primeira leitura zera o contador e limpa os
-  campos de desativação.
+- **Reativar**: indicar a mesma página pelo formulário `[Fonte]` do portal (spec 018), ou editar
+  `estado` para `"ativa"` no JSON. A primeira leitura zera o contador e limpa os campos de desativação.
+- **Aviso de desativação** (spec 018): quando uma fonte é desativada, a leitura diária abre uma issue
+  neste repositório ("Fonte da comunidade desativada: <domínio>", rótulo `fonte-desativada`) com a
+  página, a instituição, o motivo, o último erro, os dias de falha e como reativar. Uma por desativação
+  (`aviso_desativacao_em`); sem permissão ou com erro, fica no log e é tentada de novo no dia seguinte.
+  O workflow precisa de `issues: write`.
+- **Resumo** (spec 018): cada leitura diária escreve no resumo da execução do GitHub Actions (e no log)
+  uma tabela com instituição, página, estado, último sucesso, dias de falha e editais publicados de cada
+  fonte.
 - Nenhuma transição apaga a entrada: o histórico fica no arquivo.
 
 ## Dica de leitura (`dica`)
@@ -129,6 +165,7 @@ Dica inválida é ignorada com aviso no log.
 | `FONTES_COMUNIDADE_DIAS_FALHA` | 14 | dias seguidos com falha até desativar |
 | `FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS` | 365 | validade da recusa "prazo encerrado" |
 | `FONTES_COMUNIDADE_NAVEGADOR` | `1` | `0` desliga a segunda tentativa com Playwright |
+| `FONTES_COMUNIDADE_MAX_FORMULARIOS` | 5 | issues `[Fonte]` tratadas por execução (spec 018) |
 | `COMPLEMENTOS_PENDENTES_TTL_DIAS` | 365 | dias que uma alteração espera o edital original (spec 017) |
 
 Valor inválido ou ≤ 0 usa o padrão e registra aviso. Cota da IA no pior caso: ~20 leituras por dia
@@ -153,6 +190,7 @@ Linha do fluxo (campos novos sempre no fim):
 - Checagem contra o acervo (spec 017), no fim da linha e só quando maiores que zero:
   `duplicatas=N` (editais já publicados por outro link), `alteracoes_juntadas=N` e
   `alteracoes_pendentes=N`. Os mesmos campos aparecem na linha das indicações.
+- `avisos_desativacao=N` (spec 018): issues de aviso de fonte desativada abertas na execução.
 
 ## Exemplo de entrada
 

@@ -88,6 +88,15 @@ Falha na checagem (índice de complementos ilegível, acervo que não abre) não
 gravado como antes e o log diz "Checagem contra o acervo pulada". As fontes próprias não são comparadas
 entre si.
 
+## Duas entradas no portal (spec 018)
+
+| Formulário | Título | Rótulo | Quem trata |
+|------------|--------|--------|------------|
+| Indicar edital | `[Indicação] …` | `indicacao-edital` | este fluxo, como descrito acima |
+| Indicar fonte de editais | `[Fonte] …` | `indicacao-fonte` | o mesmo fluxo, antes das indicações; ver [fontes_comunidade.md](fontes_comunidade.md#pelo-formulário-indicar-fonte-de-editais-spec-018) |
+
+Uma issue de um formulário nunca é tratada pelo outro.
+
 ## Respostas e tokens
 
 - **Leitura**: o repositório do portal é público. O workflow usa o `GITHUB_TOKEN` só para ter um

@@ -14,6 +14,9 @@ on:
 
 permissions:
   contents: write
+  # Spec 018: a leitura das fontes da comunidade abre uma issue neste repositório
+  # quando uma fonte é desativada (aviso de fonte caída).
+  issues: write
 
 # Diário e semanal commitam nos mesmos arquivos: no mesmo branch, um espera o
 # outro terminar (sem cancelar), para o segundo push não ser recusado.
