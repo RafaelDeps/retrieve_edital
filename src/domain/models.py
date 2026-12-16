@@ -60,6 +60,9 @@ class RawEdital:
     # quando o item veio da leitura diária de uma página cadastrada a partir de
     # uma indicação. O normalizador copia para `EditalDomain.fonte_comunidade`.
     community_source: Optional[Dict[str, str]] = None
+    # Alteração vinda da comunidade (spec 017): {"numero", "ano"} do edital que
+    # ela altera. Interno: o sink não grava.
+    amends: Optional[Dict] = None
 
 @dataclass
 class EditalDomain:
@@ -102,3 +105,6 @@ class EditalDomain:
     # (spec 015): {"dominio", "instituicao", "pagina_editais"}. None nas outras
     # fontes, inclusive na indicação avulsa da spec 009 (docs/output_contract.md).
     fonte_comunidade: Optional[Dict[str, str]] = None
+    # Alteração da comunidade (spec 017): {"numero", "ano"} do edital alterado.
+    # Interno: decide a juntada no CollectionGuard e não vai para o JSON.
+    amends: Optional[Dict] = None

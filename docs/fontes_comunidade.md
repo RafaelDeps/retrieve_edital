@@ -56,11 +56,12 @@ Para cada fonte ativa, da lida há mais tempo para a mais recente:
 1. busca a página (acesso direto; conexão recusada passa pelo desvio do Jina, um controle por host);
 2. separa os links de edital (`candidate_links`):
    - fora: menu (`nav`, `header`, `footer`), âncoras, imagens, planilhas, compactados, página de outro
-     host, documento de apoio (resultado, anexo, termo, modelo…), errata/retificação e página que é
-     outra lista (caminho `/category/` ou `/tag/`, ou texto no plural sem número, como "Chamadas em
+     host, documento de apoio (resultado, anexo, termo, modelo…), errata/retificação que não diz qual
+     edital altera e página que é outra lista (caminho `/category/` ou `/tag/`, ou texto no plural sem número, como "Chamadas em
      andamento");
    - dentro: links com vocabulário de edital ou documento (`.pdf`, `.doc`, `.docx`, `.odt`), inclusive
-     documento em outro host;
+     documento em outro host, e a alteração que cita o edital ("Retificação nº 1 do Edital 3/2026",
+     spec 017), que é juntada ao original;
    - página e PDF com o mesmo texto: fica o PDF;
 3. sem nenhum link e com `FONTES_COMUNIDADE_NAVEGADOR` ligado: segunda tentativa com o Playwright;
 4. segue a paginação (`rel="next"`, "Próxima", "»") até `FONTES_COMUNIDADE_MAX_PAGINAS` páginas;
@@ -79,6 +80,10 @@ tema, regras de publicação. Link que é a **página** de um edital é lido pel
 (spec 016, ver [comunidade_source.md](comunidade_source.md#leitura-pelo-documento-principal-spec-016)). Índices na chave `fontes_comunidade`; recusa "prazo encerrado" vale
 `FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS` (365), para os editais antigos da primeira leitura não
 voltarem à IA toda semana.
+
+Antes de gravar, o edital passa pela checagem contra o acervo (spec 017, ver
+[comunidade_source.md](comunidade_source.md#checagem-contra-o-acervo-spec-017)): edital já publicado
+por outro link não é gravado de novo, e alteração entra no edital original.
 
 Saída: `fonte_key: "comunidade"`, tag `indicação da comunidade` e o campo `fonte_comunidade`
 (`{"dominio", "instituicao", "pagina_editais"}`), ver [output_contract.md](output_contract.md).
@@ -124,6 +129,7 @@ Dica inválida é ignorada com aviso no log.
 | `FONTES_COMUNIDADE_DIAS_FALHA` | 14 | dias seguidos com falha até desativar |
 | `FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS` | 365 | validade da recusa "prazo encerrado" |
 | `FONTES_COMUNIDADE_NAVEGADOR` | `1` | `0` desliga a segunda tentativa com Playwright |
+| `COMPLEMENTOS_PENDENTES_TTL_DIAS` | 365 | dias que uma alteração espera o edital original (spec 017) |
 
 Valor inválido ou ≤ 0 usa o padrão e registra aviso. Cota da IA no pior caso: ~20 leituras por dia
 mais até 2 confirmações por indicação publicada.
@@ -144,6 +150,9 @@ Linha do fluxo (campos novos sempre no fim):
   - `Fontes desativadas: prppg.ufes.br.`
   - `7 links novos ficaram para a próxima execução (teto).`
 - Cadastro ilegível: o fluxo sai com código 1 (Falha) e o arquivo não é regravado.
+- Checagem contra o acervo (spec 017), no fim da linha e só quando maiores que zero:
+  `duplicatas=N` (editais já publicados por outro link), `alteracoes_juntadas=N` e
+  `alteracoes_pendentes=N`. Os mesmos campos aparecem na linha das indicações.
 
 ## Exemplo de entrada
 

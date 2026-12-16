@@ -102,6 +102,9 @@ def emit_flow_stats(
     sources_failed: str = "",
     sources_disabled: str = "",
     deferred_by_cap: int = 0,
+    duplicates: int = 0,
+    joined: int = 0,
+    pending: int = 0,
 ) -> None:
     """
     Publica as contagens do fluxo no stdout para o runner unificado ler.
@@ -138,6 +141,13 @@ def emit_flow_stats(
         line += f" fontes_desativadas={sources_disabled}"
     if deferred_by_cap > 0:
         line += f" adiados_teto={deferred_by_cap}"
+    # Spec 017: checagem contra o acervo nos fluxos da comunidade.
+    if duplicates > 0:
+        line += f" duplicatas={duplicates}"
+    if joined > 0:
+        line += f" alteracoes_juntadas={joined}"
+    if pending > 0:
+        line += f" alteracoes_pendentes={pending}"
     print(line, flush=True)
 
 

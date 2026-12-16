@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 from src.components import horizon_sync
 from src.components.transforms.eligibility_rules import is_eligibility
-from src.flows.common import error_stats, record_transform_errors, transform_all
+from src.flows.common import error_stats, record_transform_errors, transform_all, reapply_after_write
 from src.components.sinks.json_sink import LocalJSONSink
 from src.components.sources.horizon_source import HorizonSource
 from src.components.transforms.edital_normalizer import EditalNormalizer
@@ -104,6 +104,8 @@ def run_pipeline(
             removed = remove_duplicates({d.link for d in written})
             if removed:
                 logger.info("Horizon: %s arquivo(s) duplicado(s) removido(s).", removed)
+        # Spec 017: o que a comunidade juntou a estas chamadas volta depois da regravação.
+        reapply_after_write(sink, [d.link for d in written], processed_index_path)
     else:
         logger.warning("No valid domains to sink.")
 

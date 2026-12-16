@@ -12,6 +12,8 @@ from src.components.sources.comunidade_source import (
 )
 from src.components.sources.github_issues import IndicacoesClient
 from src.components.sources.listing_discovery import discover_listing
+from src.components.transforms.collection_guard import JOINED_REPLY
+from src import community_complements_store as complements
 from src import community_sources_store as store
 from src.core.interfaces import ISink, ISource, ITransform
 from src.domain.models import EditalDomain, RawEdital
@@ -23,9 +25,15 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-SPEC = FlowSpec("comunidade", "Indicações da comunidade")
+SPEC = FlowSpec("comunidade", "Indicações da comunidade", check_collection=True)
 SIGNATURE = "\n\n— coletor do Portal de Editais (resposta automática)"
 MONITORING_PHRASE = "📡 A partir de agora o portal acompanha os editais de {instituicao} em {pagina}."
+# Spec 017: respostas da checagem contra o acervo.
+DUPLICATE_REPLY = "✅ Já está no portal por {fonte}: {link}"
+PENDING_REPLY = (
+    "⏳ É uma alteração de um edital que ainda não está no portal. Ela fica guardada e entra no "
+    "edital quando ele for publicado. Se puder, indique também o edital original pelo formulário do portal."
+)
 
 
 def run_pipeline(
@@ -37,6 +45,7 @@ def run_pipeline(
     store_path: str = store.DEFAULT_PATH,
     fetch_html: Optional[Callable[[str], str]] = None,
     today: Optional[date] = None,
+    source_options: Optional[Dict] = None,
 ) -> PipelineResult:
     """
     Indicações de editais feitas pela comunidade no portal (spec 009).
@@ -63,7 +72,13 @@ def run_pipeline(
 
     def make_source(seen):
         reasons = rejection_store.get_active_reasons(SPEC.fonte_key)
-        built["source"] = ComunidadeSource(client=client, resolved_links=seen, resolved_reasons=reasons)
+        built["source"] = ComunidadeSource(
+            client=client,
+            resolved_links=seen,
+            resolved_reasons=reasons,
+            pending_links=_pending_links(processed_index_path),
+            **(source_options or {}),
+        )
         return built["source"]
 
     result = run_standard_pipeline(
@@ -73,11 +88,51 @@ def run_pipeline(
         transform=transform,
         sink=sink,
         processed_index_path=processed_index_path,
+        today=today,
     )
     read_source = source or built.get("source")
     monitoring = promote_published(read_source, result, extraction_service, today, store_path, fetch_html)
     reply_all(read_source, result, client, monitoring)
+    send_queued_replies(client, processed_index_path)
     return result
+
+
+def _pending_links(processed_index_path: str) -> set:
+    try:
+        return complements.pending_links(complements.load(complements.path_next_to(processed_index_path)))
+    except complements.ComplementsStoreError as exc:
+        logger.error("Alterações pendentes não carregadas: %s", exc)
+        return set()
+
+
+def send_queued_replies(client, processed_index_path: str) -> int:
+    """
+    Respostas guardadas pela checagem (spec 017): alteração pendente juntada ao
+    edital original numa execução seguinte. Sem token, ficam na fila.
+    """
+    path = complements.path_next_to(processed_index_path)
+    try:
+        data = complements.load(path)
+    except complements.ComplementsStoreError as exc:
+        logger.error("Respostas guardadas não enviadas: %s", exc)
+        return 0
+    if not data["respostas"]:
+        return 0
+    if not getattr(client, "can_reply", False):
+        logger.info("Respostas guardadas puladas (sem PORTAL_ISSUES_TOKEN): %s.", len(data["respostas"]))
+        return 0
+    sent, kept = 0, []
+    for reply in complements.take_replies(data):
+        try:
+            client.comment(reply["issue"], reply["texto"] + SIGNATURE)
+            client.close(reply["issue"])
+            sent += 1
+        except Exception as exc:
+            logger.error("Falha ao responder a indicação #%s: %s", reply.get("issue"), exc)
+            kept.append(reply)
+    data["respostas"] = kept
+    complements.save(data, path)
+    return sent
 
 
 def monitoring_phrase(entry: Dict) -> str:
@@ -220,7 +275,14 @@ def build_replies(source, result: PipelineResult, monitoring: Optional[Dict[str,
     monitoring = monitoring or {}
     errors = {error.url: error for error in result.errors}
     for link, number in (getattr(source, "issues_by_link", None) or {}).items():
-        if link in result.persisted:
+        if link in result.duplicates:
+            fonte, original = result.duplicates[link]
+            text, close = DUPLICATE_REPLY.format(fonte=fonte, link=original), True
+        elif link in result.joined:
+            text, close = JOINED_REPLY.format(nome=result.joined[link]), True
+        elif link in result.pending:
+            text, close = PENDING_REPLY, False
+        elif link in result.persisted:
             text, close = f"✅ Publicado no portal: {result.persisted[link]}", True
             if link in monitoring:
                 text += f"\n\n{monitoring[link]}"

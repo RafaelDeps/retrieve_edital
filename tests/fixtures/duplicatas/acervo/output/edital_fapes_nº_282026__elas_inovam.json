@@ -1,0 +1,146 @@
+{
+    "nome": "EDITAL FAPES Nº 28/2026 – ELAS INOVAM",
+    "descrição": "Apoiar o desenvolvimento de soluções inovadoras e a estruturação de negócios liderados por mulheres, ampliando sua participação no ecossistema capixaba de inovação por meio de subvenção econômica e bolsas.",
+    "orgão_fomento": "FAPES",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2026-11-13",
+    "data_encerramento": "2026-12-22",
+    "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_28-2026_-_elas_inovam_-lancamento.pdf?v=1794337738000",
+    "cronograma": [
+        {
+            "evento": "Publicação do edital",
+            "data": "2026-11-10",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Início da submissão",
+            "data": "2026-11-13",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Encerramento da submissão",
+            "data": "2026-12-22",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Resultado preliminar da seleção",
+            "data": "2027-01-29",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Recurso administrativo",
+            "data": "2027-02-05",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Resultado final do Ciclo 1",
+            "data": "2027-03-01",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Constituição da empresa, quando necessária",
+            "data": "2027-03-21",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Contratação dos projetos selecionados",
+            "data": "2027-03-22",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Início da vigência dos projetos",
+            "data": "2027-05-01",
+            "chamada": "1ª chamada"
+        },
+        {
+            "evento": "Abertura do Ciclo 2",
+            "data": "2028-01-12",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Início da submissão",
+            "data": "2028-01-12",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Encerramento da submissão",
+            "data": "2028-02-04",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Resultado preliminar da seleção",
+            "data": "2028-03-06",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Recurso administrativo",
+            "data": "2028-03-13",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Resultado final do Ciclo 2",
+            "data": "2028-03-30",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Contratação dos projetos selecionados",
+            "data": "2028-04-03",
+            "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Início da vigência dos projetos",
+            "data": "2028-05-01",
+            "chamada": "2ª chamada"
+        }
+    ],
+    "tags": [
+        "mulheres",
+        "inovação",
+        "subvenção econômica",
+        "espírito santo",
+        "empreendedorismo"
+    ],
+    "anexos": [],
+    "modalidade": "",
+    "publico_alvo": [
+        "pesquisador",
+        "empresa",
+        "startup"
+    ],
+    "ambito_geografico": "estadual-ES",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "fapes",
+    "chamadas": [
+        {
+            "nome": "1ª chamada",
+            "abertura": "2026-11-13",
+            "encerramento": "2026-12-22"
+        },
+        {
+            "nome": "2ª chamada",
+            "abertura": "2028-01-12",
+            "encerramento": "2028-02-04"
+        }
+    ],
+    "proxima_etapa": {
+        "evento": "Encerramento da submissão",
+        "data": "2026-12-22"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Mulheres com 18 anos ou mais, residentes no Espírito Santo, que assumirão a coordenação e a representação legal da empresa beneficiária."
+    }
+}

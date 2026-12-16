@@ -205,7 +205,7 @@ class FontesComunidadeSource(ISource[RawEdital]):
             for link in new[:take]:
                 known.add(link["url"])
                 self.read_by_page.setdefault(page, []).append(link["url"])
-                raw = self._build(link["url"], entry)
+                raw = self._build(link["url"], entry, link.get("texto") or "")
                 if raw is not None:
                     raw_items.append(raw)
         if self.deferred_by_cap:
@@ -244,13 +244,14 @@ class FontesComunidadeSource(ISource[RawEdital]):
                     links.append(link)
         return links
 
-    def _build(self, link: str, entry: Dict) -> Optional[RawEdital]:
+    def _build(self, link: str, entry: Dict, link_title: str = "") -> Optional[RawEdital]:
         raw, reason, short = build_raw_from_link(
             link,
             self.fetch_document,
             entry.get("instituicao") or "",
             entry.get("issue") or "",
             community_source=origin_of(entry),
+            link_title=link_title,
         )
         if raw is not None:
             return raw

@@ -16,7 +16,9 @@ Regras de `candidate_links`:
   "programa", "bolsa", "prêmio", "fomento") ou extensão de documento; página
   (não documento) precisa de pelo menos 3 palavras no texto (menus soltos);
 - documento de apoio (resultado, anexo, termo…) e alteração (errata,
-  retificação) saem: a errata repete um edital já listado;
+  retificação) saem: a errata repete um edital já listado. Exceção (spec 017):
+  a alteração que cita o número/ano do edital ("Retificação nº 1 do Edital
+  3/2026") fica, porque a checagem contra o acervo a junta ao edital original;
 - dica da fonte: `seletor_css` (só links dentro do seletor) e `padrao_link`
   (regex que a URL precisa casar);
 - página e PDF com o mesmo texto: fica o PDF; sem repetição de URL.
@@ -140,8 +142,15 @@ def _is_candidate(url: str, text: str, page_url: str, same_host: bool) -> bool:
     if not document and _is_listing_link(url, text):
         return False
     if is_supporting_document(text, url) or classify_attachment(text, url) == ROLE_ALTERACAO:
-        return False
+        return _cites_edital(text, url)
     return True
+
+
+def _cites_edital(text: str, url: str) -> bool:
+    """Alteração que diz qual edital altera (spec 017): segue para a leitura."""
+    from src.components.transforms.edital_identity import amendment_target
+
+    return amendment_target(text, url) is not None
 
 
 def _is_listing_link(url: str, text: str) -> bool:

@@ -55,9 +55,12 @@ class OffTopicError(Exception):
 class SupportingDocumentError(Exception):
     """A IA classificou o documento como de apoio, não como edital (spec 010)."""
 
-    def __init__(self, motivo: str = "documento de apoio, não é um edital"):
+    def __init__(self, motivo: str = "documento de apoio, não é um edital", domain=None):
         super().__init__(motivo)
         self.motivo = motivo
+        # O que a IA leu mesmo assim (spec 017): uma alteração de edital vinda da
+        # comunidade é "apoio" para a IA, mas os dados dela (prazo novo) valem.
+        self.domain = domain
 
 
 class DocumentReadError(Exception):

@@ -29,7 +29,7 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-SPEC = FlowSpec("fontes_comunidade", "Fontes da comunidade")
+SPEC = FlowSpec("fontes_comunidade", "Fontes da comunidade", check_collection=True)
 
 
 def flow_spec(environ=os.environ) -> FlowSpec:
@@ -92,6 +92,7 @@ def run_pipeline(
         sink=sink,
         processed_index_path=processed_index_path,
         extra_stats=extra_stats,
+        today=today,
     )
     read_source = source or built["source"]
     path = getattr(read_source, "store_path", store_path)

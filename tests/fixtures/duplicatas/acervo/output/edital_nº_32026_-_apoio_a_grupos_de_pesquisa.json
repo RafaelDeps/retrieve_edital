@@ -1,0 +1,24 @@
+{
+    "nome": "EDITAL Nº 3/2026 - APOIO A GRUPOS DE PESQUISA",
+    "descrição": "Apoio financeiro a grupos de pesquisa da universidade (edital sintético de teste).",
+    "orgão_fomento": "UFES",
+    "categoria": "pesquisa",
+    "status": "aberto",
+    "data_abertura": "2026-12-01",
+    "data_encerramento": "2027-03-10",
+    "link": "https://www.exemplo.edu.br/files/edital-3-2026.pdf",
+    "cronograma": [
+        {"evento": "Inscrições", "data": "2027-03-10"}
+    ],
+    "tags": ["pesquisa"],
+    "anexos": [],
+    "modalidade": "",
+    "publico_alvo": [],
+    "ambito_geografico": "",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "fontes_comunidade",
+    "chamadas": [],
+    "proxima_etapa": null,
+    "elegibilidade": null
+}

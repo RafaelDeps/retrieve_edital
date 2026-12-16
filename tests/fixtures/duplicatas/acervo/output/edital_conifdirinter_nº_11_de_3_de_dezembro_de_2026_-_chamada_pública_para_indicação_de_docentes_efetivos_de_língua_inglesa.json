@@ -1,0 +1,85 @@
+{
+    "nome": "EDITAL CONIF/DIRINTER Nº 11, DE 3 DE DEZEMBRO DE 2026 - CHAMADA PÚBLICA PARA INDICAÇÃO DE DOCENTES EFETIVOS DE LÍNGUA INGLESA",
+    "descrição": "Organizar a indicação de docentes efetivos de língua inglesa pelas 40 instituições integrantes do Conif para o preenchimento de 40 vagas no programa “AI-Enhanced ESP: U.S. Technology, Innovation, and Educational Practice”, com foco no ensino de inglês para fins específicos (ESP) em contextos técnicos, tecnológicos e de STEM.",
+    "orgão_fomento": "CONIF",
+    "categoria": "outros",
+    "status": "aberto",
+    "data_abertura": "2026-12-03",
+    "data_encerramento": "2027-02-22",
+    "link": "https://portal.conif.org.br/editais/2026/edital-11-programa-ai-enhanced-esp-u-s-technology-innovation-and-educational-practice",
+    "cronograma": [
+        {
+            "evento": "Publicação do Edital",
+            "data": "2026-12-03"
+        },
+        {
+            "evento": "Prazo para envio das indicações titular e suplente",
+            "data": "2027-02-22"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar da homologação das indicações",
+            "data": "2027-02-24"
+        },
+        {
+            "evento": "Prazo para pedido de reconsideração",
+            "data": "Até 24 horas após a divulgação da homologação"
+        },
+        {
+            "evento": "Divulgação do resultado final e, se necessário, do sorteio",
+            "data": "2027-02-26"
+        },
+        {
+            "evento": "Confirmação da participação e orientações logísticas",
+            "data": "2027-03-02"
+        },
+        {
+            "evento": "Deslocamento para Brasília",
+            "data": "2027-04-27"
+        },
+        {
+            "evento": "Sessões de formação",
+            "data": "2027-04-28"
+        },
+        {
+            "evento": "Deslocamento de retorno",
+            "data": "2027-04-30"
+        }
+    ],
+    "tags": [
+        "língua inglesa",
+        "docentes",
+        "rede federal",
+        "esp",
+        "inteligência artificial",
+        "conif",
+        "2026"
+    ],
+    "anexos": [
+        {
+            "titulo": "Edital Conif/Dirinter nº 11/2026",
+            "link": "https://portal.conif.org.br/images/Editais/2026/12_Dezembro/EDITAL_11_26%20-%20IA%20ESP%20-%20INDICAO.docx.pdf",
+            "tipo": "anexo"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "docente"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "conif",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Prazo para envio das indicações titular e suplente",
+        "data": "2027-02-22"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Ser docente ocupante de cargo efetivo da carreira de EBTT em instituição integrante do Conif, atuando no ensino de língua inglesa."
+    }
+}

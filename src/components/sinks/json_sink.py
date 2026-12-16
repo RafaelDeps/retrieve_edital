@@ -9,6 +9,8 @@ from src.core.interfaces import ISink
 from src.domain.models import EditalDomain
 
 CLOSED_STATUS = "encerrado"
+# Campos do EditalDomain que só valem dentro do coletor (spec 017): não vão para o JSON.
+INTERNAL_FIELDS = ("amends",)
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +27,14 @@ def key_from_nome(nome: str, fallback: str = "edital_anonimo") -> str:
     if len(base) > 150:
         base = f"{base[:140]}_{hashlib.md5(nome.encode()).hexdigest()[:6]}"
     return base.replace(" ", "_").lower()
+
+
+def record_of(item: EditalDomain) -> dict:
+    """O dicionário gravado no JSON: o domínio sem os campos internos."""
+    record = asdict(item)
+    for name in INTERNAL_FIELDS:
+        record.pop(name, None)
+    return record
 
 
 class LocalJSONSink(ISink[EditalDomain]):
@@ -132,7 +142,7 @@ class LocalJSONSink(ISink[EditalDomain]):
 
             try:
                 with open(filepath, 'w', encoding='utf-8') as f:
-                    json.dump(asdict(item), f, ensure_ascii=False, indent=4)
+                    json.dump(record_of(item), f, ensure_ascii=False, indent=4)
                 logger.debug(f"Saved {filepath}")
                 persisted[base_name] = item
             except OSError as e:
@@ -188,6 +198,19 @@ class LocalJSONSink(ISink[EditalDomain]):
                 continue
             saved[link] = (str(path), data)
         return saved
+
+    def update_existing(self, path: str, data: dict) -> bool:
+        """
+        Grava por cima de um JSON já publicado o conteúdo decidido fora do sink
+        (complemento ou alteração da comunidade, spec 017). Só persiste.
+        """
+        try:
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(data, handle, ensure_ascii=False, indent=4)
+        except OSError as exc:
+            logger.error("Falha ao atualizar %s: %s", path, exc)
+            return False
+        return True
 
     def mark_closed(self, path: str) -> bool:
         """Troca só o status do arquivo para encerrado; o resto fica como está."""

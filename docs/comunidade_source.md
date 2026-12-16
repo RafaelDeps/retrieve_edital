@@ -55,6 +55,39 @@ texto; ou a página tem mais de 3 PDFs de edital (é uma lista, não a página d
 no log ("Edital lido pelo PDF", "Sem PDF de edital na página", "PDF do edital inacessível", "página
 com vários editais tratada como lista"). Link direto para o PDF: como antes.
 
+## Checagem contra o acervo (spec 017)
+
+Antes de gravar, o edital lido (da indicação ou de uma fonte da comunidade) é comparado, sem IA, com
+todo o acervo: `data/output/` e `data/arquivo/`, de fontes próprias e da comunidade. A comparação usa
+quatro sinais normalizados (`src/components/transforms/edital_identity.py`):
+
+- **órgão**: sigla e nome por extenso contam igual ("CNPq" = "Conselho Nacional de Desenvolvimento
+  Científico e Tecnológico"), e as siglas citadas no nome também valem ("CHAMADA CNPQ/CAPES");
+- **número/ano**: "Nº 22/2026", "n.º 009/2026", "9-2026" e "Nº 11, DE 3 DE DEZEMBRO DE 2026";
+- **prazo** e **título** normalizado.
+
+Regra: os órgãos precisam se cruzar. Com número/ano dos dois lados, número e ano iguais decidem (um
+prazo diferente é tratado como prorrogação). Sem número/ano em algum lado, título e prazo precisam ser
+iguais (ou os dois sem prazo). O resto é edital diferente.
+
+| Caso | O que acontece | Resposta na indicação |
+|------|----------------|------------------------|
+| **Já publicado** (outro link) | não grava; log "Já está no portal por <fonte>"; os campos vazios do original são completados, nunca trocados | "✅ Já está no portal por <fonte>: <link do original>", fecha a issue |
+| **Alteração** (retificação, errata, prorrogação, aditivo, adendo, suplemento que cita "do Edital nº 3/2026") de edital do acervo | não vira card; o documento entra nos `anexos` do original; prazo, datas, cronograma e valor da alteração passam a valer | "✅ Juntado ao edital <nome> como alteração", fecha a issue |
+| **Alteração de edital fora do acervo** | não vira card; fica pendente por até `COMPLEMENTOS_PENDENTES_TTL_DIAS` (365) com os dados já lidos e entra no original, sem nova leitura, quando ele chegar | "⏳ É uma alteração de um edital que ainda não está no portal…", a issue fica aberta; quando juntada, recebe "✅ Juntado…" e é fechada |
+
+"Edital Suplementar FAPESC n.º 66/2025" tem número próprio e não cita outro edital: é edital.
+
+Num edital de **fonte própria**, o que a comunidade juntou fica também em
+`registry/complementos_comunidade.json` e é reaplicado sempre que a fonte regrava aquele JSON (todos os
+fluxos e o Horizon). Quando a própria fonte passa a trazer o documento ou o campo, o complemento sai
+(log "Complemento retirado de …"). Duplicatas e alterações juntadas não são lidas de novo enquanto o
+original existir; as pendentes também não.
+
+Falha na checagem (índice de complementos ilegível, acervo que não abre) não bloqueia: o edital é
+gravado como antes e o log diz "Checagem contra o acervo pulada". As fontes próprias não são comparadas
+entre si.
+
 ## Respostas e tokens
 
 - **Leitura**: o repositório do portal é público. O workflow usa o `GITHUB_TOKEN` só para ter um

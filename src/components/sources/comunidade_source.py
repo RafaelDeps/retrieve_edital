@@ -154,6 +154,7 @@ def build_raw_from_link(
     prazo: str = "",
     community_source: Optional[Dict[str, str]] = None,
     fetch_document: Optional[Callable[[str], FetchedLink]] = None,
+    link_title: str = "",
 ) -> Tuple[Optional[RawEdital], Optional[str], bool]:
     """
     Baixa o link e monta o `RawEdital` de um edital indicado pela comunidade.
@@ -167,6 +168,12 @@ def build_raw_from_link(
     principal da página, com as alterações, e os documentos da página vão para
     `raw_anexos` (`edital_page_reader.read_from_page`). `fetch_document` baixa
     esses documentos (padrão: o próprio `fetch`).
+
+    Spec 017: um documento que altera outro edital (retificação, errata,
+    prorrogação…) sai marcado com `document_type="alteração"` e `amends`
+    (número/ano do edital citado), pelo texto do link (`link_title`), pelo
+    título, pelo nome do arquivo ou pelo começo do texto. A checagem contra o
+    acervo junta a alteração ao original em vez de publicar um card.
     """
     try:
         fetched = as_fetched_link(fetch(link), link)
@@ -193,6 +200,11 @@ def build_raw_from_link(
     if term:
         return None, f"fora do tema: {term}", False
 
+    amends = _amendment_of(link_title or fetched.title, link, fetched.title,
+                           (reading.document_text if reading is not None and reading.document_text else sample), orgao)
+    if amends:
+        logger.info("Alteração do edital %s/%s: %s", amends["numero"], amends["ano"], link)
+
     if reading is not None:
         text = reading.text
         extra = {
@@ -211,7 +223,8 @@ def build_raw_from_link(
             raw_description=None,
             pdf_content=fetched.content,
             pdf_text=text,
-            document_type="edital",
+            document_type="alteração" if amends else "edital",
+            amends=amends,
             raw_tags=[COMMUNITY_TAG],
             community={"orgao": orgao or "", "prazo": prazo or "", "issue": str(issue)},
             raw_fonte_key=FONTE_KEY,
@@ -221,6 +234,15 @@ def build_raw_from_link(
         None,
         False,
     )
+
+
+def _amendment_of(link_title: str, link: str, page_title: str, text: str, orgao: str) -> Optional[Dict]:
+    from src.components.transforms.edital_identity import amendment_target
+
+    target = amendment_target(link_title or "", link, page_title or "", text or "", orgao or "")
+    if target is None:
+        return None
+    return {"numero": target.numero, "ano": target.ano}
 
 
 class ComunidadeSource(ISource[RawEdital]):
@@ -235,8 +257,12 @@ class ComunidadeSource(ISource[RawEdital]):
         resolved_reasons: Optional[Dict[str, str]] = None,
         max_per_run_value: Optional[int] = None,
         govbr_fetcher=None,
+        pending_links: Optional[Set[str]] = None,
     ) -> None:
         self.client = client or IndicacoesClient()
+        # Alterações pendentes (spec 017): a indicação já foi respondida e fica
+        # aberta até o edital original chegar; não é relida nem respondida de novo.
+        self.pending_links = set(pending_links or ())
         if fetch is None:
             if govbr_fetcher is None:
                 from src.components.sources.govbr_fetcher import GovBrFetcher
@@ -286,6 +312,8 @@ class ComunidadeSource(ISource[RawEdital]):
                 continue
             if link in self.issues_by_link:
                 continue  # o mesmo link em outra indicação desta execução
+            if link in self.pending_links:
+                continue  # alteração pendente: a resposta vem quando ela for juntada
             if link in self.resolved_links:
                 self.issues_by_link[link] = number
                 if link in self.resolved_reasons:
