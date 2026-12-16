@@ -106,6 +106,7 @@ def emit_flow_stats(
     joined: int = 0,
     pending: int = 0,
     alerts: int = 0,
+    cleanup: int = 0,
 ) -> None:
     """
     Publica as contagens do fluxo no stdout para o runner unificado ler.
@@ -152,6 +153,9 @@ def emit_flow_stats(
     # Spec 018: issues de aviso de fonte desativada abertas nesta execução.
     if alerts > 0:
         line += f" avisos_desativacao={alerts}"
+    # Spec 019: correções da limpeza de identidade nas fontes próprias.
+    if cleanup > 0:
+        line += f" limpeza={cleanup}"
     print(line, flush=True)
 
 

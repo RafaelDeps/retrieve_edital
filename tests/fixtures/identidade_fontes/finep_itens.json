@@ -1,0 +1,49 @@
+{
+  "itens": [
+    {
+      "titulo": "Programa de Investimento em Startups Inovadoras 2ª Rodada",
+      "descricaoRawText": "PROGRAMA DE INVESTIMENTO EM STARTUPS INOVADORAS - EDITAL DE SELEÇÃO PÚBLICA 2017 – 2ª RODADA  Fortalecer o Sistema de Nacional de Ciência, Tecnologia e Inovação, por meio do apoio às empresas brasileiras nascentes de base tecnológica, que possuam papel fundamental na introdução de novas tecnologias e modelos de negócios no mercado; Disponibilizar recursos financeiros para que startups com alto potencial de crescimento e retorno possam enfrentar com sucesso os principais desafios de seus estágios iniciais de desenvolvimento, contribuindo para a criação de empregos qualificados e geração de renda para o País; Promover o crescimento do mercado de capital semente no Brasil, compartilhando com os investidores privados os riscos associados ao investimento em empresas nascentes de base tecnológica, sem substituir a iniciativa privada em seu papel como principal agente formador desse mercado.",
+      "dataDePublicacao": "2017-11-21T00:00:00.000Z",
+      "prazoProposto": null,
+      "situacao": {
+        "key": "aberta",
+        "name": "Aberta"
+      },
+      "regiao": {
+        "key": "todoBrasil",
+        "name": "Todo Brasil"
+      },
+      "id": 721708,
+      "databaseId": null
+    },
+    {
+      "titulo": "Programa de Investimento em Startups Inovadoras 2ª Rodada",
+      "descricaoRawText": "PROGRAMA DE INVESTIMENTO EM STARTUPS INOVADORAS - EDITAL DE SELEÇÃO PÚBLICA 2017 – 2ª RODADA  Fortalecer o Sistema de Nacional de Ciência, Tecnologia e Inovação, por meio do apoio às empresas brasileiras nascentes de base tecnológica, que possuam papel fundamental na introdução de novas tecnologias e modelos de negócios no mercado; Disponibilizar recursos financeiros para que startups com alto potencial de crescimento e retorno possam enfrentar com sucesso os principais desafios de seus estágios iniciais de desenvolvimento, contribuindo para a criação de empregos qualificados e geração de renda para o País; Promover o crescimento do mercado de capital semente no Brasil, compartilhando com os investidores privados os riscos associados ao investimento em empresas nascentes de base tecnológica, sem substituir a iniciativa privada em seu papel como principal agente formador desse mercado.",
+      "dataDePublicacao": "2017-11-21T00:00:00.000Z",
+      "prazoProposto": null,
+      "situacao": {
+        "key": "aberta",
+        "name": "Aberta"
+      },
+      "regiao": {
+        "key": "todoBrasil",
+        "name": "Todo Brasil"
+      },
+      "id": 721681,
+      "databaseId": null
+    }
+  ],
+  "documentos": {
+    "721681": [
+      {
+        "legenda": "Edital",
+        "documentoProprietario": {
+          "link": {
+            "href": "/documents/20117/206285/21_11_2017_Finep_Startup_Rodada_II.pdf/35d4cc1f-a904-d5fe-c790-25d259cd8bed?version=1.0&download=true"
+          }
+        }
+      }
+    ],
+    "721708": []
+  }
+}

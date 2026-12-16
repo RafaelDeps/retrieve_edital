@@ -407,6 +407,7 @@ class FinepSource(ISource[RawEdital]):
         self.last_listing_count = len(items)
         logger.info("API FINEP devolveu %s chamadas abertas.", len(items))
 
+        items = self._without_undocumented_siblings(items)
         raw_editais: List[RawEdital] = []
         for item in items:
             # Um item malformado não pode derrubar a coleta das outras chamadas.
@@ -428,6 +429,44 @@ class FinepSource(ISource[RawEdital]):
             len(items),
         )
         return raw_editais
+
+    def _without_undocumented_siblings(self, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """
+        Spec 019: a mesma chamada às vezes aparece com dois ids na API (uma página
+        com o edital, outra sem documento). A sem documento virava "aberta em
+        fluxo contínuo" (Startups Inovadoras 2ª rodada, edital de 2017). Num grupo
+        com o mesmo título, data de publicação e começo da descrição, fica só a
+        entrada com documento de edital (empate: a de maior id).
+        """
+        from src.components.transforms.source_identity import identity
+
+        groups: Dict[Any, List[Dict[str, Any]]] = {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            key = identity("finep", {
+                "nome": item.get("titulo") or "",
+                "data_abertura": _iso_date(item.get("dataDePublicacao")),
+                "descrição": (item.get("descricaoRawText") or "").strip() or _strip_html(item.get("descricao")),
+            })
+            groups.setdefault(key, []).append(item)
+        skipped = set()
+        for group in groups.values():
+            if len(group) < 2:
+                continue
+            with_document = [
+                item for item in group
+                if select_documents(self._fetch_anexos(item.get("id")), newest_first=False)[0] is not None
+            ]
+            candidates = with_document or group
+            keep = max(candidates, key=lambda item: int(item.get("id") or 0))
+            for item in group:
+                if item is not keep:
+                    skipped.add(id(item))
+                    logger.info(
+                        "FINEP: entrada repetida sem documento ignorada: %s (fica %s)", item.get("id"), keep.get("id")
+                    )
+        return [item for item in items if id(item) not in skipped]
 
     def _build_raw_edital(self, item: Dict[str, Any]) -> Optional[RawEdital]:
         chamada_id = item.get("id")

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 from src.components import horizon_sync
 from src.components.transforms.eligibility_rules import is_eligibility
-from src.flows.common import error_stats, record_transform_errors, transform_all, reapply_after_write
+from src.flows.common import cleanup_source, error_stats, record_transform_errors, transform_all, reapply_after_write
 from src.components.sinks.json_sink import LocalJSONSink
 from src.components.sources.horizon_source import HorizonSource
 from src.components.transforms.edital_normalizer import EditalNormalizer
@@ -45,6 +45,10 @@ def run_pipeline(
     source = source or HorizonSource(divisions=divisions)
     transform = transform or EditalNormalizer()
     sink = sink or LocalJSONSink()
+
+    # Spec 019: pares do mesmo tópico (código renomeado) viram um arquivo e tópico
+    # cancelado deixa de estar aberto, antes do retrato do que está gravado.
+    cleanup_source(FONTE_KEY, sink)
 
     # Retrato do que estava gravado, antes de o sink sobrescrever: base para
     # dizer o que mudou e para encerrar o que saiu da lista.
@@ -106,6 +110,7 @@ def run_pipeline(
                 logger.info("Horizon: %s arquivo(s) duplicado(s) removido(s).", removed)
         # Spec 017: o que a comunidade juntou a estas chamadas volta depois da regravação.
         reapply_after_write(sink, [d.link for d in written], processed_index_path)
+        cleanup_source(FONTE_KEY, sink)
     else:
         logger.warning("No valid domains to sink.")
 

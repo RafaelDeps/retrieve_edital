@@ -66,6 +66,16 @@ Os 7 fluxos comuns (FAPES, FINEP, CONIF, PRPPG/IFES, PROEX/IFES, CAPES e CNPq) u
 6. grava e atualiza o índice de processados;
 7. reaplica os complementos da comunidade aos editais que acabou de regravar (spec 017).
 
+**Identidade nas fontes próprias (spec 019).** `src/components/transforms/source_identity.py` diz quando
+dois arquivos de uma fonte são o mesmo edital: FAPES pelo link sem parâmetros de cache (`?v=`), Horizon
+pelo código do tópico sem os anos + título + prazo, FINEP por título + data de publicação + começo da
+descrição. A FAPES usa a regra para não reler o mesmo PDF, e o sink para gravar o mesmo documento no
+mesmo arquivo. `cleanup_source` roda antes da leitura e depois da gravação (FAPES e FINEP no roteiro
+comum; Horizon no fluxo semanal): junta os pares no nome sem sufixo, mantendo o arquivo mais completo, e
+encerra tópico do Horizon com código `-CANCELLED`. Cada correção gera
+`Limpeza (spec 019, <regra>): …` no log e `limpeza=N` no `[flow-stats]`; sem nada a corrigir, não
+muda nada.
+
 **Checagem contra o acervo (spec 017).** Com `FlowSpec(check_collection=True)` (só os fluxos da
 comunidade), entre os passos 3 e 4 o `CollectionGuard` (`src/components/transforms/collection_guard.py`)
 compara cada edital com `data/output/` e `data/arquivo/`, sem IA: o já publicado não é gravado, a

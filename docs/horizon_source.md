@@ -208,6 +208,18 @@ retrato do dia da primeira coleta.
 As regras ficam em `src/components/horizon_sync.py`, e a ordem dos passos em
 `src/flows/ingest_horizon_flow.py`.
 
+## Tópico cancelado e código renomeado (spec 019)
+
+- **Cancelado**: o dataset chegou a trazer tópicos cancelados com status "Open" e o código terminado em
+  `-CANCELLED` (`HORIZON-NEB-2027-01-REGEN-03-CANCELLED`, `HORIZON-EIE-2027-01-CONNECT-01-CANCELLED`,
+  16/12/2026). A fonte ignora código `-CANCELLED` ou status "Cancelled"; o que já estava gravado aberto é
+  encerrado pela limpeza.
+- **Código renomeado**: o mesmo tópico ganhou um segmento de ano no código
+  (`HORIZON-EIC-PATHFINDERCHALLENGES-01-01` → `HORIZON-EIC-2026-PATHFINDERCHALLENGES-01-01`) e virava um
+  segundo card. A identidade do tópico é o código sem os anos, o título e o prazo: o par vira um arquivo
+  (fica o código com ano). Edições diferentes (ERA Fellowships 2026 × 2027) têm prazos diferentes, e
+  calls diferentes (`-SPACE-03-83` × `-SPACE-07-83`) têm códigos diferentes: continuam separadas.
+
 ## Prazos vencidos na origem
 
 Como na FINEP, o dataset marca como `Open` chamadas cujo prazo já passou (7 das 192 na medição). As regras de publicação (`src/components/transforms/publication_rules.py`) as descartam no Transform, então não chegam ao portal.

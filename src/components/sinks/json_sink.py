@@ -84,7 +84,10 @@ class LocalJSONSink(ISink[EditalDomain]):
             # Mantém o comportamento histórico de sobrescrever, em vez de
             # multiplicar arquivos a cada execução.
             return True
-        return existing_link == (item.link or "").strip()
+        # Spec 019: o mesmo documento com outro `?v=` (cache da FAPES) é o mesmo edital.
+        from src.components.transforms.source_identity import link_identity
+
+        return link_identity(existing_link) == link_identity((item.link or "").strip())
 
     def _resolve_basename(self, item: EditalDomain, index: int) -> str:
         """
@@ -211,6 +214,19 @@ class LocalJSONSink(ISink[EditalDomain]):
             logger.error("Falha ao atualizar %s: %s", path, exc)
             return False
         return True
+
+    def remove_files(self, paths) -> int:
+        """Apaga os arquivos indicados (decisão da limpeza da spec 019); erro por arquivo vai para o log."""
+        removed = 0
+        for path in paths:
+            try:
+                os.remove(path)
+                removed += 1
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                logger.error("Falha ao apagar %s: %s", path, exc)
+        return removed
 
     def mark_closed(self, path: str) -> bool:
         """Troca só o status do arquivo para encerrado; o resto fica como está."""

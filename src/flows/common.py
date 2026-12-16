@@ -252,6 +252,73 @@ def apply_updates(sink, updates) -> int:
     return sum(1 for path, data in updates if update(path, data))
 
 
+def _saved_files(fonte_key: str, sink):
+    import json
+    from pathlib import Path
+
+    from src.components.transforms.source_identity import SavedFile
+
+    output_dir, archive_dir = _sink_dirs(sink)
+    found = []
+    for directory, archived in ((output_dir, False), (archive_dir, True)):
+        base = Path(directory)
+        if not base.is_dir():
+            continue
+        for path in sorted(base.glob("*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                logger.warning("Limpeza (spec 019): arquivo ilegível ignorado: %s (%s)", path.name, exc)
+                continue
+            if isinstance(data, dict) and data.get("fonte_key") == fonte_key:
+                found.append(SavedFile(str(path), data, archived))
+    return found
+
+
+def cleanup_source(fonte_key: str, sink) -> int:
+    """
+    Spec 019: o mesmo edital em dois arquivos vira um; tópico do Horizon
+    cancelado deixa de estar aberto. Roda antes da leitura e depois da gravação;
+    sem nada a corrigir, não muda nada. Falha num caso só vai para o log.
+    """
+    from pathlib import Path
+
+    from src.components.transforms.source_identity import ACTION_CLOSE, RULES_BY_SOURCE, plan_cleanup
+
+    if fonte_key not in RULES_BY_SOURCE or getattr(sink, "output_dir", None) is None:
+        return 0
+    try:
+        corrections = plan_cleanup(_saved_files(fonte_key, sink), fonte_key)
+    except Exception as exc:
+        logger.error("Limpeza (spec 019) não planejada para %s (%s): %s", fonte_key, type(exc).__name__, exc)
+        return 0
+    done = 0
+    for correction in corrections:
+        try:
+            if correction.acao == ACTION_CLOSE:
+                if sink.mark_closed(correction.caminho):
+                    logger.warning("Limpeza (spec 019, %s): encerrado %s", correction.regra, Path(correction.caminho).name)
+                    done += 1
+                continue
+            keeper = correction.mantido
+            kept_path = keeper.caminho
+            to_remove = [item.caminho for item in correction.removidos]
+            if correction.regravar_em and correction.regravar_em != keeper.caminho:
+                if not sink.update_existing(correction.regravar_em, keeper.dados):
+                    continue
+                to_remove = [path for path in to_remove if path != correction.regravar_em] + [keeper.caminho]
+                kept_path = correction.regravar_em
+            sink.remove_files(to_remove)
+            logger.warning(
+                "Limpeza (spec 019, %s): mantido %s, removido %s",
+                correction.regra, Path(kept_path).name, ", ".join(Path(p).name for p in to_remove if p != kept_path),
+            )
+            done += 1
+        except Exception as exc:
+            logger.error("Limpeza (spec 019) falhou em %s: %s", correction.caminho or getattr(correction.mantido, "caminho", ""), exc)
+    return done
+
+
 def make_guard(sink, processed_index_path: str, today: Optional[date] = None):
     from src import community_complements_store
     from src.components.transforms.collection_guard import CollectionGuard
@@ -313,6 +380,7 @@ def run_standard_pipeline(
     seen = seen | rejection_store.get_active_keys(spec.fonte_key)
     transform = transform or EditalNormalizer()
     sink = sink or LocalJSONSink()
+    cleaned = cleanup_source(spec.fonte_key, sink)
     guard = None
     swept = None
     if spec.check_collection and getattr(sink, "output_dir", None) is None:
@@ -339,6 +407,8 @@ def run_standard_pipeline(
     # runner separar "portal sem novidade" de "source quebrado".
     listing_count = getattr(source, "last_listing_count", len(raw_data_list))
     extra = dict(extra_stats(source) or {}) if extra_stats else {}
+    if cleaned:
+        extra["cleanup"] = cleaned
     if swept is not None and swept.joined:
         extra["joined"] = len(swept.joined)
 
@@ -404,6 +474,7 @@ def run_standard_pipeline(
         result.agencies = {d.link: d.orgão_fomento for d in persisted.values()}
         record_continuous_flow(transform, persisted.values(), processed_index_path)
         reapply_after_write(sink, [d.link for d in persisted.values()], processed_index_path, today)
+        cleanup_source(spec.fonte_key, sink)
         logger.info("Pipeline completed successfully.")
     else:
         logger.warning("No valid domains to sink. Pipeline finished with warnings.")
