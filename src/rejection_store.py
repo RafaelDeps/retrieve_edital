@@ -89,6 +89,12 @@ def get_active_reasons(
     return motivos
 
 
+def get_entry(source: str, key: str, path: str = DEFAULT_PATH) -> Optional[dict]:
+    """O registro guardado (válido ou não) de uma chave: {"motivo", "recusado_em", "valida_ate"}."""
+    entry = (_load(path).get(source) or {}).get(key)
+    return dict(entry) if isinstance(entry, dict) else None
+
+
 def record(
     source: str,
     rejections: Dict[str, str],

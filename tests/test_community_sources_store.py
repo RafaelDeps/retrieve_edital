@@ -209,3 +209,45 @@ def test_browser_switch(monkeypatch, value, enabled):
     else:
         monkeypatch.setenv(store.BROWSER_ENV, value)
     assert store.browser_enabled() is enabled
+
+
+# ---- spec 018: formulário de fonte -----------------------------------------------------------
+
+
+def test_new_fields_with_defaults():
+    entry = add({})
+    assert entry["origem"] == store.ORIGIN_INDICATION and entry["tipo_oferta"] == [] and entry["aviso_desativacao_em"] == ""
+
+
+def test_form_source_origin():
+    entry = store.add({}, PAGE, "UFMG", 50, "", store.DISCOVERY_FORM, DAY0, origem=store.ORIGIN_FORM_SOURCE, tipo_oferta=["Inovação"])
+    assert entry["origem"] == "formulario_fonte" and entry["tipo_oferta"] == ["Inovação"]
+
+
+def test_disabled_page_is_free_for_the_form():
+    data = {}
+    add(data)
+    store.disable(data, PAGE, "14 dias seguidos com falha (rede: x)", DAY0)
+    assert store.creation_block(data, PAGE, DAY0) == store.BLOCK_DUPLICATE
+    assert store.creation_block(data, "https://ufmg.br/prpq/editais", DAY0, allow_disabled=True) is None
+
+
+def test_active_page_is_still_a_duplicate_for_the_form():
+    data = {}
+    add(data)
+    assert store.creation_block(data, PAGE, DAY0, allow_disabled=True) == store.BLOCK_DUPLICATE
+
+
+def test_reactivate_resets_health_and_alert():
+    data = {}
+    add(data)
+    data[PAGE].update(dias_falha_seguidos=14, ultimo_erro="rede: x", aviso_desativacao_em="2026-12-20")
+    store.disable(data, PAGE, "14 dias", DAY0)
+    entry = store.reactivate(data, PAGE, 77, DAY0 + timedelta(days=30))
+    assert entry["estado"] == store.STATE_ACTIVE and entry["issue"] == 77
+    assert entry["dias_falha_seguidos"] == 0 and entry["aviso_desativacao_em"] == "" and entry["desativada_em"] == ""
+    assert entry["origem"] == store.ORIGIN_FORM_SOURCE
+
+
+def test_max_forms_setting():
+    assert store.setting(store.MAX_FORMS_ENV, {}) == 5

@@ -382,7 +382,7 @@ class GeminiExtractionService(IExtractionService):
                 if not is_funding:
                     raise OffTopicError(motivo or "não é oportunidade de fomento")
             if document_kind(data) == DOCUMENT_KIND_SUPPORT:
-                raise SupportingDocumentError()
+                raise SupportingDocumentError(domain=map_to_domain(data, text))
             return map_to_domain(data, text)
         except (AIUnavailableError, OffTopicError, SupportingDocumentError):
             raise

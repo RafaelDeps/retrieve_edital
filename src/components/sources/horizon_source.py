@@ -393,6 +393,15 @@ class HorizonSource(ISource[RawEdital]):
     def _is_relevant(self, item: Dict[str, Any]) -> bool:
         if _abbreviation_of(item.get("status")) not in PUBLISHABLE_STATUSES:
             return False
+        # Spec 019: tópico cancelado vinha como "Open" com o código "-CANCELLED"
+        # (HORIZON-NEB-2027-01-REGEN-03-CANCELLED, 16/12/2026) e era publicado aberto.
+        from src.components.transforms.source_identity import is_cancelled_code
+
+        identifier = (item.get("identifier") or "").strip()
+        status_text = str((item.get("status") or {}).get("description") or "") if isinstance(item.get("status"), dict) else ""
+        if is_cancelled_code(identifier) or "cancel" in status_text.lower():
+            logger.info("Horizon: tópico cancelado ignorado: %s", identifier)
+            return False
         if _abbreviation_of(item.get("frameworkProgramme")) != FRAMEWORK_PROGRAMME:
             return False
         return self._matches_configured_division(item)

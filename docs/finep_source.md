@@ -72,6 +72,19 @@ O source aceita **`processed_urls`** e reconhece **duas** chaves para a mesma ch
 
 Os 10 editais coletados antes da migração estão registrados no formato antigo. Sem esse reconhecimento, todos voltariam como novos e duplicariam a saída.
 
+## Mesma chamada com dois ids (spec 019)
+
+A API às vezes devolve a mesma chamada com dois ids: uma página com o edital e outra sem documento
+(caso real: "Programa de Investimento em Startups Inovadoras 2ª Rodada", ids 721708 e 721681, edital de
+2017 com inscrições até 26/12/2017; as duas páginas ainda dizem "Inscrição: Aberta"). A entrada sem
+documento caía na dedução de fluxo contínuo abaixo e aparecia aberta no portal.
+
+Agora, entradas com o mesmo título, a mesma data de publicação e o mesmo começo da descrição (300
+caracteres normalizados) são a mesma chamada: fica a que tem documento de edital (empate: a de maior
+id), e as outras são ignoradas com o log `FINEP: entrada repetida sem documento ignorada`. Sem irmã, a
+regra de fluxo contínuo continua como está. A limpeza da spec 019 junta os pares já gravados (ver
+[etl_architecture.md](etl_architecture.md)).
+
 ## Chamada sem prazo na API (spec 010)
 
 Sem `prazoProposto` e com um anexo de edital, a fonte baixa o edital (com as rerratificações

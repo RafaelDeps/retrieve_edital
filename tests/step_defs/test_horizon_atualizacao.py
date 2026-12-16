@@ -285,10 +285,11 @@ def domain(link, nome="X", status="aberto"):
 
 class TestHorizonSyncRules:
     def test_classify_changes(self):
-        from dataclasses import asdict
+        # O arquivo salvo é o que o sink grava (sem os campos internos, spec 017).
+        from src.components.sinks.json_sink import record_of
 
         same, changed, new = domain("l1"), domain("l2", nome="novo"), domain("l3")
-        saved = {"l1": ("a.json", asdict(same)), "l2": ("b.json", asdict(domain("l2")))}
+        saved = {"l1": ("a.json", record_of(same)), "l2": ("b.json", record_of(domain("l2")))}
         assert horizon_sync.classify_changes([same, changed, new], saved, {"l1", "l2"}) == {
             "l1": "sem_mudanca", "l2": "alterada", "l3": "nova",
         }

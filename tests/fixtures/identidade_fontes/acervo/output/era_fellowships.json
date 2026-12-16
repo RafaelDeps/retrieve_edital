@@ -1,0 +1,57 @@
+{
+    "nome": "ERA FELLOWSHIPS",
+    "descrição": "Área: Widening participation and spreading excellence; Widening Participation and Strengthening the European Research Area; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-WIDERA-2027-03-WIDENING-01.",
+    "orgão_fomento": "HORIZON EUROPE",
+    "categoria": "pesquisa",
+    "status": "aberto",
+    "data_abertura": "2027-04-07",
+    "data_encerramento": "2027-09-08",
+    "link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-WIDERA-2027-03-WIDENING-01",
+    "cronograma": [
+        {
+            "evento": "Abertura das inscrições",
+            "data": "2027-04-07"
+        },
+        {
+            "evento": "Prazo para envio de propostas",
+            "data": "2027-09-08"
+        }
+    ],
+    "tags": [
+        "horizon europe",
+        "internacional",
+        "Widening participation and spreading excellence",
+        "Widening Participation and Strengthening the European Research Area",
+        "Horizon Europe (HORIZON)"
+    ],
+    "anexos": [],
+    "modalidade": "",
+    "publico_alvo": [
+        "pesquisador"
+    ],
+    "ambito_geografico": "internacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "horizon",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Abertura das inscrições",
+        "data": "2027-04-07"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Consulte os requisitos específicos da chamada Horizon Europe no Funding & Tenders Portal."
+    },
+    "fonte_comunidade": null
+}

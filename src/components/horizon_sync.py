@@ -7,9 +7,9 @@ relida e reescrita a cada execução; estas regras dizem o que mudou e o que dev
 ser encerrado por ter saído da lista.
 """
 
-from dataclasses import asdict
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
+from src.components.sinks.json_sink import record_of
 from src.domain.models import EditalDomain
 
 CHANGE_NEW = "nova"
@@ -34,7 +34,7 @@ def classify_changes(
         link = (domain.link or "").strip()
         if link not in processed_links:
             changes[link] = CHANGE_NEW
-        elif link in saved_by_link and saved_by_link[link][1] == asdict(domain):
+        elif link in saved_by_link and saved_by_link[link][1] == record_of(domain):
             changes[link] = CHANGE_UNCHANGED
         else:
             changes[link] = CHANGE_UPDATED

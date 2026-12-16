@@ -72,3 +72,39 @@ class IndicacoesClient:
         )
         if response.status_code != 200:
             raise requests.HTTPError(f"fechar a indicação #{number}: HTTP {response.status_code}")
+
+
+COLLECTOR_REPO_ENV = "GITHUB_REPOSITORY"
+DEFAULT_COLLECTOR_REPO = "RafaelDeps/retrieve_edital"
+
+
+class CollectorIssuesClient:
+    """
+    Issues no repositório do próprio coletor (spec 018): aviso de fonte da
+    comunidade desativada. Usa o `GITHUB_TOKEN` do workflow, que precisa de
+    `issues: write`. Erros mostram só o código HTTP.
+    """
+
+    def __init__(self, repo: Optional[str] = None, session: Optional[requests.Session] = None):
+        self.repo = repo or os.getenv(COLLECTOR_REPO_ENV) or DEFAULT_COLLECTOR_REPO
+        self.session = session or requests.Session()
+        self._token = (os.getenv(READ_TOKEN_ENV) or "").strip()
+
+    @property
+    def can_write(self) -> bool:
+        return bool(self._token)
+
+    def create_issue(self, title: str, body: str, labels: List[str]) -> int:
+        response = self.session.post(
+            f"{GITHUB_API}/repos/{self.repo}/issues",
+            json={"title": title, "body": body, "labels": list(labels)},
+            headers={
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Authorization": f"Bearer {self._token}",
+            },
+            timeout=TIMEOUT_SEC,
+        )
+        if response.status_code != 201:
+            raise requests.HTTPError(f"abrir issue de aviso: HTTP {response.status_code}")
+        return int(response.json().get("number") or 0)

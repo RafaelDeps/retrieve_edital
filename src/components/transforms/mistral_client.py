@@ -294,7 +294,7 @@ class MistralExtractionService(IExtractionService):
                     if not is_funding:
                         raise OffTopicError(motivo or "não é oportunidade de fomento")
                 if document_kind(extracted_data) == DOCUMENT_KIND_SUPPORT:
-                    raise SupportingDocumentError()
+                    raise SupportingDocumentError(domain=map_to_domain(extracted_data, full_ocr_text))
                 return map_to_domain(extracted_data, full_ocr_text)
 
             except (OffTopicError, SupportingDocumentError):

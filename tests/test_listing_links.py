@@ -147,3 +147,57 @@ def test_menu_links_rank_by_word():
     found = menu_links(page("home_instituicao.html"), "https://www.ufmg.br/prpq/", ["editais", "chamadas"])
     assert found[0] == "https://www.ufmg.br/prpq/editais/?o=aberto"
     assert found[-1] == "https://www.ufmg.br/prpq/chamadas-prpq/"
+
+
+# ---- recência (spec 016) -----------------------------------------------------------------
+
+from src.components.sources.listing_links import order_by_recency, recency_key  # noqa: E402
+
+CRESCENTE = Path(__file__).resolve().parent / "fixtures" / "leitura_completa" / "lista_crescente.html"
+
+
+def texts(links):
+    return [link["texto"].split(" –")[0] for link in links]
+
+
+def test_ascending_list_reads_the_newest_first():
+    links = candidate_links(CRESCENTE.read_text(encoding="utf-8"), "https://www.exemplo.edu.br/editais/")
+    ordered = order_by_recency(links, 2026)
+    assert texts(ordered) == [
+        "Edital PIBIC 2026/2027", "Edital 09/2026", "Edital 04/2026", "Edital 02/2026",
+        "Edital do Programa de Bolsas de Extensão",
+        "Edital 08/2025", "Edital 04/2024", "Edital 03/2023", "Edital 07/2022", "Edital 01/2021",
+        "Edital 05/2020", "Edital 02/2019",
+    ]
+    assert len(ordered) == len(links)  # nada é descartado pelo ano
+
+
+def test_text_year_wins_over_upload_folder():
+    link = {"url": "https://x.br/wp-content/uploads/2025/11/edital.pdf", "texto": "Edital PIBIC 2026/2027"}
+    assert recency_key(link, 0, 2026)[:2] == (0, -2027)
+
+
+def test_filename_year_wins_over_folder():
+    link = {"url": "https://x.br/uploads/2025/11/Edital-09_2026-PIC-JR.pdf", "texto": "Edital PIC Jr"}
+    assert recency_key(link, 0, 2026) == (0, -2026, -9, 0)
+
+
+def test_number_within_the_year_and_page_order():
+    links = [
+        {"url": "https://x.br/a.pdf", "texto": "Edital 04/2026"},
+        {"url": "https://x.br/b.pdf", "texto": "Edital 09/2026"},
+        {"url": "https://x.br/c.pdf", "texto": "Chamada de 2026"},
+        {"url": "https://x.br/d.pdf", "texto": "Outra chamada de 2026"},
+    ]
+    assert [l["url"][-5] for l in order_by_recency(links, 2026)] == ["b", "a", "c", "d"]
+
+
+def test_current_year_is_injected():
+    links = [{"url": "https://x.br/a.pdf", "texto": "Edital 1/2026"}, {"url": "https://x.br/b.pdf", "texto": "Edital sem ano"}]
+    assert [l["url"][-5] for l in order_by_recency(links, 2026)] == ["a", "b"]
+    assert [l["url"][-5] for l in order_by_recency(links, 2030)] == ["b", "a"]  # 2026 virou passado
+
+
+def test_real_ufmg_page_two():
+    links = candidate_links(page("lista_paginada_p2.html"), UFMG + "page/2/")
+    assert texts(order_by_recency(links, 2026))[0].startswith("EDITAL 07/2026")

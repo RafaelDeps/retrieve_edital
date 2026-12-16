@@ -34,6 +34,34 @@ revisitadas).
 A instituição é a do formulário ("Órgão de fomento / Instituição"); na falta, o órgão lido do edital
 publicado (que pode ser só o financiador: o PIC Jr da UFMG é "FAPEMIG").
 
+### Pelo formulário "Indicar fonte de editais" (spec 018)
+
+O portal também tem um formulário só para a página de editais (issues `[Fonte] …`, rótulo
+`indicacao-fonte`, campos "Página de editais da instituição", "Instituição", "Exemplo de edital dessa
+página", "Tipo de oferta" e "Observações"). O fluxo de indicações trata essas issues logo depois de
+ativar as pendentes, antes das indicações de edital (`src/flows/source_suggestions.py`):
+
+1. link inválido, página coberta por fonte própria, host genérico, página já acompanhada (com ou sem
+   `www`, `http` ou `https`, `/` no fim) e teto por domínio: recusa **sem IA**;
+2. confirmação da página como acima (pré-filtro + IA); não confirmada e com exemplo de edital, o
+   coletor tenta as páginas deduzidas do exemplo. As duas tentativas juntas usam no máximo
+   `FONTES_COMUNIDADE_MAX_CONFIRMACOES` (2) chamadas de IA;
+3. confirmada: fonte `ativa` (ou `pendente` pelo teto semanal), com `origem: "formulario_fonte"` e o
+   `tipo_oferta` marcado (só registro, não muda a leitura). Página **desativada** indicada de novo volta
+   a `ativa`.
+
+| Resultado | Resposta | Issue |
+|-----------|----------|-------|
+| fonte ativa | `📡 A partir de agora o portal acompanha os editais de <instituição> em <página>.` | fecha |
+| pendente (teto semanal) | `⏳ Fonte aceita; entra na leitura em até 7 dias…`; na ativação, a frase 📡 | aberta; fecha na ativação |
+| recusada | `❌ Fonte não cadastrada: <motivo>` | fecha |
+| IA indisponível | nenhuma; volta na próxima execução | aberta |
+| página não abre | nenhuma nas 2 primeiras tentativas (3 dias entre elas); recusa na 3ª | aberta; fecha na 3ª |
+
+No máximo `FONTES_COMUNIDADE_MAX_FORMULARIOS` (5) issues por execução, das mais antigas para as mais
+novas. "Observações" nunca é repetida nas respostas nem guardada. Sem `PORTAL_ISSUES_TOKEN`, o cadastro
+acontece e a resposta sai numa execução com token.
+
 ## Travas
 
 | Trava | Efeito |
@@ -56,24 +84,34 @@ Para cada fonte ativa, da lida há mais tempo para a mais recente:
 1. busca a página (acesso direto; conexão recusada passa pelo desvio do Jina, um controle por host);
 2. separa os links de edital (`candidate_links`):
    - fora: menu (`nav`, `header`, `footer`), âncoras, imagens, planilhas, compactados, página de outro
-     host, documento de apoio (resultado, anexo, termo, modelo…), errata/retificação e página que é
-     outra lista (caminho `/category/` ou `/tag/`, ou texto no plural sem número, como "Chamadas em
+     host, documento de apoio (resultado, anexo, termo, modelo…), errata/retificação que não diz qual
+     edital altera e página que é outra lista (caminho `/category/` ou `/tag/`, ou texto no plural sem número, como "Chamadas em
      andamento");
    - dentro: links com vocabulário de edital ou documento (`.pdf`, `.doc`, `.docx`, `.odt`), inclusive
-     documento em outro host;
+     documento em outro host, e a alteração que cita o edital ("Retificação nº 1 do Edital 3/2026",
+     spec 017), que é juntada ao original;
    - página e PDF com o mesmo texto: fica o PDF;
 3. sem nenhum link e com `FONTES_COMUNIDADE_NAVEGADOR` ligado: segunda tentativa com o Playwright;
 4. segue a paginação (`rel="next"`, "Próxima", "»") até `FONTES_COMUNIDADE_MAX_PAGINAS` páginas;
 5. descarta o que já é conhecido (acervo, índices de processados, recusas válidas);
-6. lê no máximo `FONTES_COMUNIDADE_MAX_LINKS_POR_FONTE` por fonte e
+6. ordena os links novos dos mais novos para os mais antigos, sem IA (spec 016): ano do texto do link
+   (senão do nome do arquivo, senão do caminho), depois o número do edital no ano (`09/2026` antes de
+   `04/2026`), depois a ordem da página. Links sem ano vêm depois dos do ano atual e antes dos de anos
+   passados. Nenhum link é descartado pelo ano (um edital antigo pode seguir em fluxo contínuo);
+7. lê no máximo `FONTES_COMUNIDADE_MAX_LINKS_POR_FONTE` por fonte e
    `FONTES_COMUNIDADE_MAX_LINKS_POR_EXECUCAO` no total. O excedente não entra em índice nenhum e volta
    no dia seguinte; a fonte que ficou sem vez pelo teto por execução não marca `ultima_leitura_em` e é
    lida primeiro na próxima.
 
 Cada link novo segue o caminho da indicação avulsa: filtro de tema sem IA, extração com verificação de
-tema, regras de publicação. Índices na chave `fontes_comunidade`; recusa "prazo encerrado" vale
+tema, regras de publicação. Link que é a **página** de um edital é lido pelo documento principal
+(spec 016, ver [comunidade_source.md](comunidade_source.md#leitura-pelo-documento-principal-spec-016)). Índices na chave `fontes_comunidade`; recusa "prazo encerrado" vale
 `FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS` (365), para os editais antigos da primeira leitura não
 voltarem à IA toda semana.
+
+Antes de gravar, o edital passa pela checagem contra o acervo (spec 017, ver
+[comunidade_source.md](comunidade_source.md#checagem-contra-o-acervo-spec-017)): edital já publicado
+por outro link não é gravado de novo, e alteração entra no edital original.
 
 Saída: `fonte_key: "comunidade"`, tag `indicação da comunidade` e o campo `fonte_comunidade`
 (`{"dominio", "instituicao", "pagina_editais"}`), ver [output_contract.md](output_contract.md).
@@ -88,8 +126,16 @@ Saída: `fonte_key: "comunidade"`, tag `indicação da comunidade` e o campo `fo
 
 - **Falha** = erro de rede (`ultimo_erro: "rede: <motivo>"`) ou página sem link de edital
   (`"sem links"`). Conta **por dia**: duas execuções no mesmo dia somam uma falha. Sucesso zera.
-- **Reativar**: editar `estado` para `"ativa"` no JSON. A primeira leitura zera o contador e limpa os
-  campos de desativação.
+- **Reativar**: indicar a mesma página pelo formulário `[Fonte]` do portal (spec 018), ou editar
+  `estado` para `"ativa"` no JSON. A primeira leitura zera o contador e limpa os campos de desativação.
+- **Aviso de desativação** (spec 018): quando uma fonte é desativada, a leitura diária abre uma issue
+  neste repositório ("Fonte da comunidade desativada: <domínio>", rótulo `fonte-desativada`) com a
+  página, a instituição, o motivo, o último erro, os dias de falha e como reativar. Uma por desativação
+  (`aviso_desativacao_em`); sem permissão ou com erro, fica no log e é tentada de novo no dia seguinte.
+  O workflow precisa de `issues: write`.
+- **Resumo** (spec 018): cada leitura diária escreve no resumo da execução do GitHub Actions (e no log)
+  uma tabela com instituição, página, estado, último sucesso, dias de falha e editais publicados de cada
+  fonte.
 - Nenhuma transição apaga a entrada: o histórico fica no arquivo.
 
 ## Dica de leitura (`dica`)
@@ -119,6 +165,8 @@ Dica inválida é ignorada com aviso no log.
 | `FONTES_COMUNIDADE_DIAS_FALHA` | 14 | dias seguidos com falha até desativar |
 | `FONTES_COMUNIDADE_TTL_ENCERRADO_DIAS` | 365 | validade da recusa "prazo encerrado" |
 | `FONTES_COMUNIDADE_NAVEGADOR` | `1` | `0` desliga a segunda tentativa com Playwright |
+| `FONTES_COMUNIDADE_MAX_FORMULARIOS` | 5 | issues `[Fonte]` tratadas por execução (spec 018) |
+| `COMPLEMENTOS_PENDENTES_TTL_DIAS` | 365 | dias que uma alteração espera o edital original (spec 017) |
 
 Valor inválido ou ≤ 0 usa o padrão e registra aviso. Cota da IA no pior caso: ~20 leituras por dia
 mais até 2 confirmações por indicação publicada.
@@ -139,6 +187,10 @@ Linha do fluxo (campos novos sempre no fim):
   - `Fontes desativadas: prppg.ufes.br.`
   - `7 links novos ficaram para a próxima execução (teto).`
 - Cadastro ilegível: o fluxo sai com código 1 (Falha) e o arquivo não é regravado.
+- Checagem contra o acervo (spec 017), no fim da linha e só quando maiores que zero:
+  `duplicatas=N` (editais já publicados por outro link), `alteracoes_juntadas=N` e
+  `alteracoes_pendentes=N`. Os mesmos campos aparecem na linha das indicações.
+- `avisos_desativacao=N` (spec 018): issues de aviso de fonte desativada abertas na execução.
 
 ## Exemplo de entrada
 

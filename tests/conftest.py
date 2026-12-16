@@ -88,6 +88,10 @@ def raw_fapes_html_mock():
 # (os fluxos chamam load_dotenv ao serem importados): com a chave real no
 # ambiente, a fábrica criaria um cliente de verdade e o teste abriria rede.
 AI_ENV_VARS = ("LLM_PROVIDER", "GEMINI_API_KEY", "MISTRAL_API_KEY", "GEMINI_MODEL")
+# Tokens do GitHub e o resumo do Actions (spec 018): com eles no ambiente do CI, o
+# aviso de fonte desativada abriria uma issue de verdade e o resumo iria para a
+# página da execução.
+GITHUB_ENV_VARS = ("GITHUB_TOKEN", "PORTAL_ISSUES_TOKEN", "GITHUB_STEP_SUMMARY")
 
 
 @pytest.fixture(autouse=True)
@@ -96,7 +100,7 @@ def _isolated_extraction_service(request, monkeypatch):
     from src.components.transforms.extraction_service import reset_extraction_service
 
     if request.node.get_closest_marker("integration") is None:
-        for name in AI_ENV_VARS:
+        for name in AI_ENV_VARS + GITHUB_ENV_VARS:
             monkeypatch.delenv(name, raising=False)
     reset_extraction_service()
     yield

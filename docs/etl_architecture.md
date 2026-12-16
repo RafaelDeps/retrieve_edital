@@ -63,7 +63,27 @@ Os 7 fluxos comuns (FAPES, FINEP, CONIF, PRPPG/IFES, PROEX/IFES, CAPES e CNPq) u
 3. transforma em paralelo (`transform_all`);
 4. emite `[flow-stats]`;
 5. registra recusas e erros;
-6. grava e atualiza o índice de processados.
+6. grava e atualiza o índice de processados;
+7. reaplica os complementos da comunidade aos editais que acabou de regravar (spec 017).
+
+**Identidade nas fontes próprias (spec 019).** `src/components/transforms/source_identity.py` diz quando
+dois arquivos de uma fonte são o mesmo edital: FAPES pelo link sem parâmetros de cache (`?v=`), Horizon
+pelo código do tópico sem os anos + título + prazo, FINEP por título + data de publicação + começo da
+descrição. A FAPES usa a regra para não reler o mesmo PDF, e o sink para gravar o mesmo documento no
+mesmo arquivo. `cleanup_source` roda antes da leitura e depois da gravação (FAPES e FINEP no roteiro
+comum; Horizon no fluxo semanal): junta os pares no nome sem sufixo, mantendo o arquivo mais completo, e
+encerra tópico do Horizon com código `-CANCELLED`. Cada correção gera
+`Limpeza (spec 019, <regra>): …` no log e `limpeza=N` no `[flow-stats]`; sem nada a corrigir, não
+muda nada.
+
+**Checagem contra o acervo (spec 017).** Com `FlowSpec(check_collection=True)` (só os fluxos da
+comunidade), entre os passos 3 e 4 o `CollectionGuard` (`src/components/transforms/collection_guard.py`)
+compara cada edital com `data/output/` e `data/arquivo/`, sem IA: o já publicado não é gravado, a
+alteração entra no edital original e a alteração de edital fora do acervo fica pendente. O que a
+comunidade junta a um edital de fonte própria fica em `registry/complementos_comunidade.json` e é
+reaplicado no passo 7 (e depois da gravação do Horizon). O sink só grava o que já foi decidido
+(`LocalJSONSink.update_existing`) e não grava campos internos (`amends`). Detalhes em
+[comunidade_source.md](comunidade_source.md#checagem-contra-o-acervo-spec-017).
 
 Cada `ingest_*_flow.py` só declara o que é seu, com o mesmo `run_pipeline(...)` e o mesmo
 `__main__` de antes:
@@ -98,6 +118,7 @@ Item adiado por IA indisponível (spec 004) não conta como erro.
   - `publico_alvo` só é preenchido com o que a origem declara: a FINEP pela taxonomia `publicoAlvo`, o Horizon pelas divisões (EIC inclui `empresa`). Fonte que não informa fica vazia — inferir do texto produziria rótulo plausível e não verificável.
   - `valor_estimado` e `trl_exigido` existem no schema e ficam vazios: só podem vir do texto do PDF, e ajustar a extração exige avaliá-la contra os documentos que hoje falham.
 - `registry/rejected_editais.json`: editais recusados pelas regras de publicação, com motivo e validade de sete dias. Sem ele, um edital recusado volta como novo em toda execução, com PDF baixado e OCR refeito.
+- `registry/complementos_comunidade.json` (spec 017): o que a comunidade juntou aos editais de fonte própria (reaplicado depois de cada regravação), as alterações pendentes à espera do edital original e os links já reconhecidos como duplicata.
 - `docs/flow_processing_log.md`: log operacional da última execução de cada fluxo.
 - `scripts/run_all_flows.py`: runner unificado. Aceita `--only FINEP,CNPQ` para execução seletiva (o `HORIZON` só roda quando citado) e `--timeout` para o teto de duração por fluxo (padrão 40 min, ou a variável `FLOW_TIMEOUT_SEC`).
 

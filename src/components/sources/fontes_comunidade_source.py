@@ -14,6 +14,7 @@ Só lê. A saúde de cada página (`health`) e as fontes a desativar
 """
 
 import logging
+from datetime import date
 from typing import Callable, Dict, List, Optional, Set, Tuple
 from urllib.parse import urlparse
 
@@ -23,15 +24,17 @@ from src import community_sources_store as store
 from src.core.interfaces import ISource
 from src.domain.models import RawEdital
 from src.components.sources.comunidade_source import (
+    Fetch as FetchDocument,
     build_raw_from_link,
-    default_fetch,
     load_known_links,
 )
+from src.components.sources.edital_page_reader import fetch_link
 from src.components.sources.listing_links import (
     MAX_REDIRECTS,
     candidate_links,
     meta_refresh_target,
     next_page,
+    order_by_recency,
 )
 
 logger = logging.getLogger(__name__)
@@ -40,7 +43,6 @@ SOURCE_NAME = "Fontes da comunidade"
 USER_AGENT = "Mozilla/5.0"
 BROWSER_TIMEOUT_SEC = 30
 
-FetchDocument = Callable[[str], Tuple[Optional[bytes], Optional[str], str]]
 
 
 class ListingFetcher:
@@ -126,14 +128,17 @@ class FontesComunidadeSource(ISource[RawEdital]):
         max_links_per_run: Optional[int] = None,
         max_pages: Optional[int] = None,
         use_browser: Optional[bool] = None,
+        today: Optional[date] = None,
     ) -> None:
         self.store_path = store_path
+        # Ano atual para a ordem de leitura (spec 016): injetado nos testes.
+        self.today = today or date.today()
         self.fetch_html = fetch_html or ListingFetcher()
         if fetch_document is None:
             from src.components.sources.govbr_fetcher import GovBrFetcher
 
             govbr = GovBrFetcher(source_name=SOURCE_NAME)
-            fetch_document = lambda url: default_fetch(url, govbr)  # noqa: E731
+            fetch_document = lambda url: fetch_link(url, govbr)  # noqa: E731
         self.fetch_document = fetch_document
         self.render_html = render_html or render_with_browser
         self.known_links = known_links or load_known_links
@@ -187,7 +192,8 @@ class FontesComunidadeSource(ISource[RawEdital]):
             self.health[page] = (True, "")
             self.last_listing_count += len(links)
 
-            new = [link for link in links if link["url"] not in known]
+            # Mais novos primeiro (spec 016): o teto vai para os editais recentes.
+            new = order_by_recency([link for link in links if link["url"] not in known], self.today.year)
             take = min(len(new), self.max_links_per_source, budget)
             if budget < min(len(new), self.max_links_per_source):
                 self.starved.add(page)
@@ -199,7 +205,7 @@ class FontesComunidadeSource(ISource[RawEdital]):
             for link in new[:take]:
                 known.add(link["url"])
                 self.read_by_page.setdefault(page, []).append(link["url"])
-                raw = self._build(link["url"], entry)
+                raw = self._build(link["url"], entry, link.get("texto") or "")
                 if raw is not None:
                     raw_items.append(raw)
         if self.deferred_by_cap:
@@ -238,13 +244,14 @@ class FontesComunidadeSource(ISource[RawEdital]):
                     links.append(link)
         return links
 
-    def _build(self, link: str, entry: Dict) -> Optional[RawEdital]:
+    def _build(self, link: str, entry: Dict, link_title: str = "") -> Optional[RawEdital]:
         raw, reason, short = build_raw_from_link(
             link,
             self.fetch_document,
             entry.get("instituicao") or "",
             entry.get("issue") or "",
             community_source=origin_of(entry),
+            link_title=link_title,
         )
         if raw is not None:
             return raw

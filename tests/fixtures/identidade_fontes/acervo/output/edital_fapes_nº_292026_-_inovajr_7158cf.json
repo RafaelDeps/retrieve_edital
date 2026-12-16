@@ -1,0 +1,141 @@
+{
+    "nome": "EDITAL FAPES Nº 29/2026 - INOVAJR",
+    "descrição": "O InovaJr apoia o desenvolvimento de soluções para desafios tecnológicos relacionados a temas prioritários do Espírito Santo. O Programa aproxima instituições de ensino e pesquisa, escolas de ensino médio e técnico e outros atores do ecossistema de inovação, promovendo a participação de professores e estudantes no desenvolvimento e teste de soluções para problemas reais.",
+    "orgão_fomento": "FAPES",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2027-02-12",
+    "data_encerramento": "2027-03-16",
+    "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_29-2026_-_programa_inovajr_-_lancamento.pdf?v=1793993618023",
+    "cronograma": [
+        {
+            "evento": "Publicação da 1ª Chamada",
+            "data": "2026-11-06",
+            "chamada": "1ª Chamada"
+        },
+        {
+            "evento": "Início da submissão dos desafios tecnológicos",
+            "data": "2026-11-06",
+            "chamada": "1ª Chamada"
+        },
+        {
+            "evento": "Encerramento da submissão dos desafios tecnológicos",
+            "data": "2026-12-08",
+            "chamada": "1ª Chamada"
+        },
+        {
+            "evento": "Resultado preliminar da seleção",
+            "data": "2026-12-30",
+            "chamada": "1ª Chamada"
+        },
+        {
+            "evento": "Recurso administrativo",
+            "data": "2027-01-06",
+            "chamada": "1ª Chamada"
+        },
+        {
+            "evento": "Resultado final dos desafios selecionados",
+            "data": "2027-01-29",
+            "chamada": "1ª Chamada"
+        },
+        {
+            "evento": "Abertura da 2ª chamada",
+            "data": "2027-02-12",
+            "chamada": "2ª Chamada"
+        },
+        {
+            "evento": "Início da submissão das propostas de solução",
+            "data": "2027-02-12",
+            "chamada": "2ª Chamada"
+        },
+        {
+            "evento": "Encerramento da submissão das propostas de solução",
+            "data": "2027-03-16",
+            "chamada": "2ª Chamada"
+        },
+        {
+            "evento": "Resultado preliminar da seleção",
+            "data": "2027-04-02",
+            "chamada": "2ª Chamada"
+        },
+        {
+            "evento": "Recurso administrativo",
+            "data": "2027-04-09",
+            "chamada": "2ª Chamada"
+        },
+        {
+            "evento": "Resultado final das soluções selecionadas",
+            "data": "2027-04-29",
+            "chamada": "2ª Chamada"
+        },
+        {
+            "evento": "Contratação dos projetos selecionados",
+            "data": "2027-05-03"
+        },
+        {
+            "evento": "Início da vigência dos projetos de desafios e soluções",
+            "data": "2027-06-01"
+        },
+        {
+            "evento": "Apresentação dos resultados",
+            "data": "2027-12-31"
+        }
+    ],
+    "tags": [
+        "inovação",
+        "desafios tecnológicos",
+        "ensino médio",
+        "ensino técnico",
+        "prova de conceito",
+        "FAPES"
+    ],
+    "anexos": [
+        {
+            "titulo": "EDITAL FAPES Nº 29 /2026 - INOVAJR (1ª ALTERAÇÃO)",
+            "link": "https://fapes.es.gov.br/media/Editais/alteracao_29_2026_inovajr_publicacao.pdf?v=1796778235328",
+            "tipo": "alteração"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "estudante_graduacao",
+        "pesquisador",
+        "docente"
+    ],
+    "ambito_geografico": "estadual-ES",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "fapes",
+    "chamadas": [
+        {
+            "nome": "1ª Chamada",
+            "abertura": "2026-11-06",
+            "encerramento": "2026-12-08"
+        },
+        {
+            "nome": "2ª Chamada",
+            "abertura": "2027-02-12",
+            "encerramento": "2027-03-16"
+        }
+    ],
+    "proxima_etapa": {
+        "evento": "Resultado preliminar da seleção",
+        "data": "2026-12-30"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "mestrado",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes",
+            "Multidisciplinar"
+        ],
+        "requisitos_resumo": "Proponente do desafio deve possuir no mínimo título de mestre e vínculo com Instituição de Ensino Superior ou de Pesquisa."
+    },
+    "fonte_comunidade": null
+}

@@ -139,6 +139,7 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
         self,
         extraction_service: Optional[IExtractionService] = None,
         today: Optional[date] = None,
+        keep_amendments: bool = False,
     ):
         # Provedor escolhido por LLM_PROVIDER (Gemini por padrão); uma instância
         # por processo, compartilhada com a fonte.
@@ -146,6 +147,10 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
         # Data de referência das regras de publicação (prazo vencido, status).
         # `None` usa o dia real; os testes a fixam para não depender de quando rodam.
         self.today = today
+        # Spec 017 (fluxos da comunidade): a alteração marcada pela fonte
+        # (`RawEdital.amends`) não é recusada como documento de apoio; sai com
+        # `amends` para a checagem contra o acervo juntá-la ao edital original.
+        self.keep_amendments = keep_amendments
         # Recusas desta execução, como {url: motivo}. O fluxo as registra no
         # índice de recusados para não repetir OCR de um edital que o portão já
         # rejeitou — sem isso, ele volta como novo em toda execução.
@@ -246,8 +251,13 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
                 # Documento como arquivo (acesso direto) ou já como texto (desvio
                 # do gov.br pelo Jina, spec 006): a IA recebe o mesmo texto.
                 # Indicações perguntam também se o documento é fomento (spec 009).
-                theme = {"check_theme": True} if community else {}
-                mistral_domain = self._read_document(raw_data, f"{clean_title}.pdf", **theme)
+                theme = {"check_theme": True} if community and not self._keeps(raw_data) else {}
+                try:
+                    mistral_domain = self._read_document(raw_data, f"{clean_title}.pdf", **theme)
+                except SupportingDocumentError as e:
+                    if not (self._keeps(raw_data) and e.domain is not None):
+                        raise
+                    mistral_domain = e.domain
                 
                 if mistral_domain:
                     # Enrich/Merge Mistral result with metadata
@@ -541,6 +551,9 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
         ]
         edital.data_encerramento = iso
 
+    def _keeps(self, raw_data: RawEdital) -> bool:
+        return self.keep_amendments and bool(getattr(raw_data, "amends", None))
+
     def _publish_or_discard(
         self, edital: EditalDomain, raw_data: RawEdital, document_read: bool = False
     ) -> Optional[EditalDomain]:
@@ -549,6 +562,11 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
 
         Item não publicável volta como `None`; os fluxos já o ignoram.
         """
+        if self._keeps(raw_data):
+            # Alteração da comunidade (spec 017): nunca vira card; vai para a
+            # checagem contra o acervo com o que a leitura trouxe.
+            edital.amends = dict(raw_data.amends)
+            return edital
         verdict = publication_rules.evaluate(edital, raw_data, today=self.today)
         if not verdict.publishable:
             logger.info(

@@ -143,12 +143,21 @@ class FapesSource(ISource[RawEdital]):
         else:
             self.start_urls = start_urls
         self.processed_urls = processed_urls or set()
+        # Spec 019: o mesmo PDF reenviado ganha outro `?v=`; a identidade ignora o cache.
+        from src.components.transforms.source_identity import link_identity
+
+        self._link_identity = link_identity
+        self.processed_identities = {link_identity(url) for url in self.processed_urls}
         # Quantos itens a listagem da origem devolveu, antes da deduplicação e
         # dos filtros. É o que permite ao runner distinguir "portal sem
         # novidade" de "source quebrado". Ver src/flow_health.py.
         self.last_listing_count = 0
         self.classifier = classifier or get_extraction_service()
         
+
+    def _known(self, url: str) -> bool:
+        """Documento já coletado, pelo link ou pelo link sem parâmetros de cache (spec 019)."""
+        return url in self.processed_urls or self._link_identity(url) in self.processed_identities
     def _download_pdf(self, url: str) -> Optional[bytes]:
         try:
             resp = requests.get(url, timeout=30)
@@ -283,7 +292,7 @@ class FapesSource(ISource[RawEdital]):
                             main_index = elect_main_document_index(temp_docs, group_id)
                             if (
                                 main_index >= 0
-                                and temp_docs[main_index]["url"] in self.processed_urls
+                                and self._known(temp_docs[main_index]["url"])
                             ):
                                 logger.debug(
                                     "Grupo %s já coletado; pulando sem classificar.",
@@ -320,7 +329,7 @@ class FapesSource(ISource[RawEdital]):
                                 # reescreve — as duas chaves não fechavam, e a
                                 # FAPES reprocessava os mesmos editais em toda
                                 # execução, gastando OCR e batendo em rate limit.
-                                if doc["url"] in self.processed_urls:
+                                if self._known(doc["url"]):
                                     continue
                                 
                                 # Download content only for edital and alteração

@@ -23,13 +23,14 @@ from src.components.sources.fontes_comunidade_source import FontesComunidadeSour
 from src.core.interfaces import ISink, ISource, ITransform
 from src.domain.models import EditalDomain, RawEdital
 from src.flows.common import FlowSpec, PipelineResult, run_standard_pipeline
+from src.flows.source_health import alert_disabled_sources, publish_summary, sources_summary
 from src.processed_store import DEFAULT_PATH
 
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-SPEC = FlowSpec("fontes_comunidade", "Fontes da comunidade")
+SPEC = FlowSpec("fontes_comunidade", "Fontes da comunidade", check_collection=True)
 
 
 def flow_spec(environ=os.environ) -> FlowSpec:
@@ -66,6 +67,8 @@ def run_pipeline(
     processed_index_path: str = DEFAULT_PATH,
     today: Optional[date] = None,
     source_options: Optional[Dict[str, object]] = None,
+    alerts_client=None,
+    environ=os.environ,
 ) -> PipelineResult:
     """
     Lê as fontes ativas pelo roteiro comum e grava a saúde no cadastro.
@@ -77,11 +80,20 @@ def run_pipeline(
     built = {}
 
     def make_source(seen):
-        built["source"] = FontesComunidadeSource(store_path=store_path, seen=seen, **(source_options or {}))
+        options = {"today": today, **(source_options or {})}
+        built["source"] = FontesComunidadeSource(store_path=store_path, seen=seen, **options)
         return built["source"]
 
+    if alerts_client is None:
+        from src.components.sources.github_issues import CollectorIssuesClient
+
+        alerts_client = CollectorIssuesClient()
+
     def extra_stats(read_source):
-        return apply_health(read_source, today, store.setting(store.FAILURE_DAYS_ENV))
+        stats = apply_health(read_source, today, store.setting(store.FAILURE_DAYS_ENV))
+        # Spec 018: fonte desativada vira issue no fork do coletor.
+        stats["alerts"] = alert_disabled_sources(read_source.data, alerts_client, today)
+        return stats
 
     result = run_standard_pipeline(
         flow_spec(),
@@ -91,12 +103,26 @@ def run_pipeline(
         sink=sink,
         processed_index_path=processed_index_path,
         extra_stats=extra_stats,
+        today=today,
     )
     read_source = source or built["source"]
     path = getattr(read_source, "store_path", store_path)
     if read_source.data or os.path.exists(path):
         store.save(read_source.data, path)
+    publish_sources_summary(read_source.data, sink, environ)
     return result
+
+
+def publish_sources_summary(data, sink, environ=os.environ) -> None:
+    """Spec 018: tabela das fontes no resumo da execução; falha só vai para o log."""
+    from src.components.transforms import collection_index
+
+    try:
+        output_dir = getattr(sink, "output_dir", None) or collection_index.DEFAULT_OUTPUT_DIR
+        archive_dir = getattr(sink, "archive_dir", None) or collection_index.DEFAULT_ARCHIVE_DIR
+        publish_summary(sources_summary(data or {}, output_dir, archive_dir), environ)
+    except Exception as exc:
+        logger.error("Resumo das fontes da comunidade não publicado (%s): %s", type(exc).__name__, exc)
 
 
 def main(store_path: str = store.DEFAULT_PATH) -> int:
