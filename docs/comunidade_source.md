@@ -144,3 +144,14 @@ resultado. Exemplo: a portal#15 foi recusada em 26/11, quando ainda não existia
 IA:
 - **recusa ainda válida**: "❌ Não publicado: <motivo da recusa>";
 - **link já processado**: "✅ Já está no portal".
+
+
+## O que o complemento não traz e o que a leitura recusa (spec 023)
+
+- O complemento completa só campos vazios do edital publicado e **nunca a modalidade**: ela é afirmação
+  da origem que leu o edital.
+- Um link que é página **sem o PDF do edital** (notícia, resumo) é lido como texto **não oficial**: se não
+  tiver prazo, o item não vira fluxo contínuo e é recusado com "sem documento oficial para confirmar o
+  prazo"; o link volta a ser lido depois da validade curta (3 dias). Com o PDF do edital, vale como antes.
+- Dois itens do mesmo edital na mesma execução viram um card (o de mais campos preenchidos); o outro é
+  registrado como repetido e não é lido de novo.

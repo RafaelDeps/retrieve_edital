@@ -113,8 +113,13 @@ def retire_refused(sink, rejections: Dict[str, str]) -> None:
     if not rejections or retire is None:
         return
     from src.components.transforms.extraction_prompts import SUPPORTING_DOCUMENT_REASON
+    from src.components.transforms.publication_rules import REASON_NO_OFFICIAL_DOCUMENT
 
-    remove = {link for link, reason in rejections.items() if reason == SUPPORTING_DOCUMENT_REASON}
+    # Spec 023: o card publicado como fluxo contínuo só por texto não oficial sai; volta com o documento oficial.
+    remove = {
+        link for link, reason in rejections.items()
+        if reason in (SUPPORTING_DOCUMENT_REASON, REASON_NO_OFFICIAL_DOCUMENT)
+    }
     close = {link for link, reason in rejections.items() if reason.startswith(CLOSED_REASON_PREFIX)}
     removed, closed = retire(remove, close)
     if removed or closed:
@@ -221,13 +226,22 @@ class FlowSpec:
 
 
 def record_transform_rejections(spec: FlowSpec, rejections: Dict[str, str]) -> None:
-    """Recusas do Transform; "prazo encerrado" com a validade do fluxo, quando houver."""
+    """
+    Recusas do Transform; "prazo encerrado" com a validade do fluxo, quando houver, e "sem documento
+    oficial" (spec 023) com a validade curta dos erros de leitura: o documento pode aparecer logo.
+    """
+    from src.components.transforms.publication_rules import REASON_NO_OFFICIAL_DOCUMENT
+
+    unofficial = {k: v for k, v in rejections.items() if v == REASON_NO_OFFICIAL_DOCUMENT}
+    rest = {k: v for k, v in rejections.items() if k not in unofficial}
+    if unofficial:
+        rejection_store.record(spec.fonte_key, unofficial, ttl_days=transform_error_ttl_days())
     ttl = spec.closed_rejection_ttl_days
     if ttl is None:
-        rejection_store.record(spec.fonte_key, rejections)
+        rejection_store.record(spec.fonte_key, rest)
         return
-    closed = {k: v for k, v in rejections.items() if v.startswith(CLOSED_REASON_PREFIX)}
-    others = {k: v for k, v in rejections.items() if k not in closed}
+    closed = {k: v for k, v in rest.items() if v.startswith(CLOSED_REASON_PREFIX)}
+    others = {k: v for k, v in rest.items() if k not in closed}
     rejection_store.record(spec.fonte_key, others)
     rejection_store.record(spec.fonte_key, closed, ttl_days=ttl)
 

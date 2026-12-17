@@ -34,6 +34,7 @@ from src.components.transforms.collection_index import PublishedEdital
 from src.components.transforms.complement_rules import (
     amended_fields,
     completable_fields,
+    is_empty,
     merge_complement,
     retire,
 )
@@ -42,6 +43,7 @@ from src.components.transforms.edital_identity import (
     agency_keys,
     amendment_target,
     fonte_label,
+    same_edital,
     signature,
 )
 from src.domain.models import EditalDomain
@@ -52,6 +54,17 @@ AMENDMENT_PREFIX = "[ALTERAÇÃO] "
 JOINED_REPLY = "✅ Juntado ao edital {nome} como alteração"
 
 Update = Tuple[str, Dict]
+
+# Campos que contam para escolher, entre dois itens do mesmo edital no lote, o que vira card (spec 023).
+FILLED_FIELDS = (
+    "descrição", "data_abertura", "data_encerramento", "cronograma", "anexos", "publico_alvo",
+    "ambito_geografico", "valor_estimado", "trl_exigido", "elegibilidade",
+)
+
+
+def filled_fields(item: EditalDomain) -> int:
+    """Quantos campos de `FILLED_FIELDS` o item traz preenchidos."""
+    return sum(1 for field_name in FILLED_FIELDS if not is_empty(getattr(item, field_name, None)))
 
 
 @dataclass
@@ -152,7 +165,7 @@ class CollectionGuard:
             index, signature(item.nome, item.orgão_fomento or "", item.data_encerramento or ""), exclude_link=link
         )
         if original is None:
-            outcome.to_sink.append(item)
+            self._add_to_batch(item, link, data, outcome)
             return
         fonte = fonte_label(original.fonte_key)
         logger.info("Já está no portal por %s: %s (%s) = %s", fonte, item.nome[:70], link, original.link)
@@ -163,6 +176,50 @@ class CollectionGuard:
         if completados:
             self._apply(original, publicado, {"completados": completados}, data, link, outcome)
             logger.info("Edital %s: campos completados pela comunidade: %s", original.nome[:70], ", ".join(completados))
+
+    # ---- repetidos dentro do mesmo lote (spec 023) -----------------------------------------
+
+    def _add_to_batch(self, item: EditalDomain, link: str, data, outcome: GuardOutcome) -> None:
+        """
+        O item não está no acervo. Se outro item já aceito do mesmo lote é o mesmo edital, fica um só:
+        o de mais campos preenchidos (empate: o primeiro) e o outro vira repetido registrado, cedendo
+        ao escolhido os campos completáveis que ele não tem.
+        """
+        sig = signature(item.nome, item.orgão_fomento or "", item.data_encerramento or "")
+        twin = next(
+            (
+                kept for kept in outcome.to_sink
+                if (kept.link or "").strip() != link
+                and same_edital(sig, signature(kept.nome, kept.orgão_fomento or "", kept.data_encerramento or ""))
+            ),
+            None,
+        )
+        if twin is None:
+            outcome.to_sink.append(item)
+            return
+        if filled_fields(item) > filled_fields(twin):
+            outcome.to_sink[outcome.to_sink.index(twin)] = item
+            keep, drop = item, twin
+        else:
+            keep, drop = twin, item
+        self._join_batch_duplicate(keep, drop, data, outcome)
+
+    def _join_batch_duplicate(self, keep: EditalDomain, drop: EditalDomain, data, outcome: GuardOutcome) -> None:
+        keep_link, drop_link = (keep.link or "").strip(), (drop.link or "").strip()
+        fonte = fonte_label(keep.fonte_key)
+        logger.info("Já está no portal por %s: %s (%s) = %s", fonte, drop.nome[:70], drop_link, keep_link)
+        store.record_duplicate(data, drop_link, keep_link, keep.fonte_key, self.today)
+        outcome.duplicates[drop_link] = (fonte, keep_link)
+        # Quem já tinha sido juntado ao item que perdeu passa a apontar para o escolhido.
+        for other, (_, original_link) in list(outcome.duplicates.items()):
+            if original_link == drop_link and other != drop_link:
+                outcome.duplicates[other] = (fonte, keep_link)
+                store.record_duplicate(data, other, keep_link, keep.fonte_key, self.today)
+        completados = completable_fields(record_of(keep), record_of(drop))
+        for field_name, value in completados.items():
+            setattr(keep, field_name, value)
+        if completados:
+            logger.info("Edital %s: campos completados pela comunidade: %s", keep.nome[:70], ", ".join(completados))
 
     def _amendment(self, item, link, target, index, data, issues, outcome: GuardOutcome) -> None:
         original = collection_index.find_target(index, target)

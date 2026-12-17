@@ -270,3 +270,13 @@ src/
 - a persistência é atômica por arquivo JSON
 - o registry mantém o estado incremental por source
 - reruns controlados podem ser feitos limpando apenas a chave específica do source no `registry`, sem afetar os demais
+
+
+## Regras de publicação da spec 023
+
+| Regra | Onde |
+|---|---|
+| `modalidade` fora dos campos que a comunidade completa | `complement_rules.COMPLETABLE_FIELDS` |
+| Repetidos no mesmo lote (um card; o de mais campos preenchidos) | `CollectionGuard._add_to_batch` |
+| Fluxo contínuo por falta de prazo só com o documento oficial (`RawEdital.official_document`) | `publication_rules.resolve_modalidade_and_origin`, `requires_official_document`, `EditalNormalizer._publish_or_discard` |
+| Recusa "sem documento oficial para confirmar o prazo": validade curta e card antigo retirado na releitura | `flows/common.record_transform_rejections`, `retire_refused` |

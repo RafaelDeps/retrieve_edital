@@ -66,3 +66,45 @@ def test_retire_keeps_what_the_source_lacks():
     complemento = {"anexos": [{"link": "https://f/ret1.pdf"}], "alterados": {"data_encerramento": "2027-03-20"}, "completados": {}}
     entry, removed = retire(complemento, {"anexos": []})
     assert entry["anexos"] and entry["alterados"] and removed == []
+
+
+# ---- Spec 023: a modalidade só vem de quem leu o edital ----------------------------------------
+
+
+def test_modality_is_never_completed_from_the_community():
+    comunidade = {"modalidade": "fluxo-contínuo", "publico_alvo": ["pesquisadores"], "anexos": []}
+    assert completable_fields(PUBLICADO, comunidade) == {"publico_alvo": ["pesquisadores"]}
+
+
+def test_merge_ignores_modality_and_completes_the_rest():
+    complemento = {"completados": {"modalidade": "fluxo-contínuo", "publico_alvo": ["pesquisadores"]}}
+    merged, changed = merge_complement({**PUBLICADO, "modalidade": ""}, complemento, TODAY)
+    assert changed == ["publico_alvo"] and merged["modalidade"] == ""
+
+
+def test_an_old_stored_complement_with_modality_is_ignored_when_reapplied(tmp_path):
+    import json
+
+    from src import community_complements_store as store
+    from src.components.transforms.collection_guard import reapply_complements
+
+    output = tmp_path / "output"
+    output.mkdir()
+    edital = {**PUBLICADO, "link": "https://u.br/e3.pdf", "fonte_key": "capes", "modalidade": "", "nome": "Edital 3/2026",
+              "orgão_fomento": "CAPES"}
+    (output / "e3.json").write_text(json.dumps(edital), encoding="utf-8")
+    store_path = str(tmp_path / "complementos.json")
+    data = store.load(store_path)
+    store.upsert_complement(data, "https://u.br/e3.pdf", "capes", TODAY, "https://outra.br/e3",
+                            completados={"modalidade": "fluxo-contínuo", "publico_alvo": ["pesquisadores"]})
+    store.save(data, store_path)
+    updates = reapply_complements(["https://u.br/e3.pdf"], str(output), str(tmp_path / "arq"), store_path, TODAY)
+    assert len(updates) == 1
+    merged = updates[0][1]
+    assert merged["modalidade"] == "" and merged["publico_alvo"] == ["pesquisadores"]
+
+
+def test_the_modality_the_source_declared_is_kept():
+    publicado = {**PUBLICADO, "modalidade": "fluxo-contínuo"}
+    merged, changed = merge_complement(publicado, {"completados": {"modalidade": "outra"}}, TODAY)
+    assert merged["modalidade"] == "fluxo-contínuo" and changed == []

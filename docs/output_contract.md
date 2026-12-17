@@ -165,3 +165,17 @@ Os campos `chamadas`, `proxima_etapa`, `cronograma[].chamada` e `fonte_comunidad
 continua válido, e o schema do portal (`z.object` não estrito) ignora campos que ainda não usa.
 Editais extraídos antes da mudança do prompt só ganham `chamada` nas etapas quando são lidos de
 novo (`python scripts/run_all_flows.py --reextrair-abertos`).
+
+
+## Modalidade e fluxo contínuo (spec 023)
+
+Sem mudança de campos nem de vocabulário; mudou o que é publicado:
+
+- A **`modalidade`** vem só da origem que leu o edital. O complemento da comunidade (spec 017) deixou de
+  completá-la; um complemento antigo que a traga é ignorado ao aplicar.
+- **`fluxo-contínuo` por falta de prazo** só vale quando o texto lido é o do **documento oficial** do
+  edital (PDF, ou página com o texto do edital). Se o único texto lido foi uma notícia, uma listagem ou um
+  resumo, o item **não é publicado** e a recusa `sem documento oficial para confirmar o prazo` fica no
+  índice de recusados por 3 dias (como uma falha de leitura). A declaração explícita de fluxo contínuo no
+  texto continua valendo, e a falha de leitura continua nunca virando fluxo contínuo.
+- O mesmo edital trazido por dois caminhos **na mesma execução** (a página e o PDF) sai como **um card**.

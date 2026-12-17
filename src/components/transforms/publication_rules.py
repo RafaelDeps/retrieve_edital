@@ -61,10 +61,16 @@ CATEGORY_FALLBACK = "outros"
 # terem sido LIDOS, a falta de prazo é evidência de fluxo contínuo. A falha de
 # leitura não é: vira erro com nova tentativa (DocumentReadError no normalizador).
 # A declaração explícita no texto vale sempre.
+#
+# Spec 023: a evidência vale só quando o texto lido é o do documento oficial do edital
+# (`RawEdital.official_document`). Uma notícia, uma listagem ou um resumo não traz prazo por
+# natureza, e isso não prova nada sobre o edital: o item é recusado, não publicado como fluxo
+# contínuo.
 MODALITY_CONTINUOUS = "fluxo-contínuo"
 CONTINUOUS_FLOW_MARKERS = ("fluxo contínuo", "fluxo continuo", "fluxo-contínuo")
 # Origem do fluxo contínuo, guardada em registry/fluxo_continuo.json: só a
 # deduzida da falta de prazo é relida de tempos em tempos.
+REASON_NO_OFFICIAL_DOCUMENT = "sem documento oficial para confirmar o prazo"
 ORIGIN_DECLARED = "declarada"
 ORIGIN_NO_DEADLINE = "sem-prazo"
 
@@ -231,7 +237,8 @@ def resolve_modalidade_and_origin(
     1. a origem declarou a modalidade (`raw_modalidade`);
     2. a IA disse, ou o texto lido diz, "fluxo contínuo" (`edital.modalidade`);
     3. o nome ou a descrição dizem "fluxo contínuo";
-    4. o documento ou a página foram lidos e não há prazo de encerramento.
+    4. o documento ou a página foram lidos, o texto é o do documento oficial
+       (`official_document`) e não há prazo de encerramento.
 
     A FINEP declara `raw_modalidade` por dedução quando a chamada não tem prazo
     nem anexos para ler; essa origem conta como "sem prazo" e é relida.
@@ -249,9 +256,20 @@ def resolve_modalidade_and_origin(
     from_document = (edital.modalidade or "").strip().lower() == MODALITY_CONTINUOUS
     if (from_document and not _has_closing_date(edital)) or _declared_in_text(edital):
         return MODALITY_CONTINUOUS, ORIGIN_DECLARED
-    if document_read and not _has_closing_date(edital):
+    if document_read and getattr(raw_data, "official_document", True) and not _has_closing_date(edital):
         return MODALITY_CONTINUOUS, ORIGIN_NO_DEADLINE
     return ("" if from_document else (edital.modalidade or "").strip().lower()), ""
+
+
+def requires_official_document(edital: EditalDomain, raw_data: RawEdital, document_read: bool = False) -> bool:
+    """
+    Verdadeiro quando a falta de prazo veio de um texto não oficial (spec 023): o documento foi
+    lido, o texto não é o do edital oficial, não há prazo e nada declara fluxo contínuo. O item é
+    recusado em vez de publicado como fluxo contínuo.
+    """
+    if not document_read or getattr(raw_data, "official_document", True) or _has_closing_date(edital):
+        return False
+    return resolve_modalidade_and_origin(edital, raw_data, document_read=False)[0] != MODALITY_CONTINUOUS
 
 
 def resolve_modalidade(edital: EditalDomain, raw_data: RawEdital, document_read: bool = False) -> str:

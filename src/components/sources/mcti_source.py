@@ -442,6 +442,8 @@ class MctiSource(ISource[RawEdital]):
             raw_anexos=anexos or None,
             read_failure=failure,
             document_origin=origin,
+            # Spec 023: a página do parceiro sem o PDF é resumo, não o documento oficial.
+            official_document=origin == "documento",
             visual_documents=visual,
         )
 

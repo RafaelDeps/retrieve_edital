@@ -60,7 +60,9 @@ class FakeAI:
         return map_to_domain(self.answers[int(match.group(1))])
 
     def extract_from_pdf(self, pdf_bytes, filename, check_theme=False):
-        raise AssertionError("os cenários só leem páginas")
+        from src.components.transforms.extraction_prompts import extract_text_with_pdfplumber
+
+        return self.extract_from_text(extract_text_with_pdfplumber(pdf_bytes), filename)
 
     def extract_from_text(self, text, filename, check_theme=False, visual_documents=None):
         self.calls.append(text)

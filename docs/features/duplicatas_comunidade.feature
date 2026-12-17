@@ -32,8 +32,10 @@ Feature: Duplicatas e editais relacionados da comunidade
 
   Scenario: Without a number, body, title and deadline decide
     Given a community source lists "Edital Programa de Investimento em Startups Inovadoras 2a rodada"
+    And that page leads to its official edital PDF
     And the AI reads it as "Programa de Investimento em Startups Inovadoras – 2ª Rodada" from "Financiadora de Estudos e Projetos" without a deadline
     And a community source lists "Edital Programa de Investimento em Startups Inovadoras 3a rodada"
+    And that page leads to its official edital PDF
     And the AI reads it as "Programa de Investimento em Startups Inovadoras – 3ª Rodada" from "FINEP" without a deadline
     When the community sources flow runs on 2026-12-16
     Then 1 new edital was published
@@ -49,6 +51,7 @@ Feature: Duplicatas e editais relacionados da comunidade
   Scenario: The community fills only the empty fields of the published edital
     Given a community source lists "Edital Programa de Investimento em Startups Inovadoras 2a rodada"
     And that page also lists the document "Regulamento da 2a rodada"
+    And that page leads to its official edital PDF
     And the AI reads it as "Programa de Investimento em Startups Inovadoras – 2ª Rodada" from "FINEP" without a deadline
     When the community sources flow runs on 2026-12-16
     Then no new edital was published

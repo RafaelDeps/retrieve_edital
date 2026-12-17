@@ -57,7 +57,10 @@ class FakeAI:
         return map_to_domain(answer)
 
     def extract_from_pdf(self, pdf_bytes, filename, check_theme=False):
-        raise AssertionError("os cenários desta spec só leem páginas")
+        from src.components.transforms.extraction_prompts import extract_text_with_pdfplumber
+
+        # Spec 023: o PDF oficial do edital também é lido; a resposta segue o marcador "CHAVE-n".
+        return self.extract_from_text(extract_text_with_pdfplumber(pdf_bytes), filename)
 
     def extract_from_text(self, text, filename, check_theme=False, visual_documents=None):
         self.calls.append(text)
@@ -230,6 +233,19 @@ def page_document(env, titulo):
     page = env.urls[url]
     link = f'<p><a href="{HOST}/files/regulamento.docx">{titulo}</a></p></main>'
     env.urls[url] = FetchedLink(html=page.html.replace("</main>", link), title=page.title, final_url=url)
+
+
+@given("that page leads to its official edital PDF")
+def official_pdf(env):
+    from tests.pdf_builder import text_pdf
+
+    n = len(env.items)
+    title, url = env.items[-1]
+    pdf_url = url.rstrip("/") + "/edital.pdf"
+    page = env.urls[url]
+    link = f'<p><a href="{pdf_url}">Edital completo (PDF)</a></p></main>'
+    env.urls[url] = FetchedLink(html=page.html.replace("</main>", link), title=page.title, final_url=url)
+    env.urls[pdf_url] = FetchedLink(content=text_pdf(f"CHAVE-{n} {title}. Apoio a projetos de pesquisa."), final_url=pdf_url)
 
 
 @given(parsers.parse('the AI reads it as "{nome}" from "{orgao}" until {prazo}'))
