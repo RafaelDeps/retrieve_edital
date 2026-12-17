@@ -43,7 +43,7 @@ def open_pull_requests(
         if pedido is None or pedido["estado"] != store.GERANDO:
             continue
         try:
-            branch = prepare(repo_root, item["staging"], item["fonte_key"], item["nome"], version=item["versao"], token=token)
+            branch = prepare(repo_root, item["staging"], item["fonte_key"], item["nome"], version=item["versao"], token=token, base=base)
             title = (f"Fonte indicada: {item['nome']}" if item["tipo"] == store.TIPO_NOVA
                      else f"Correção da fonte indicada: {item['nome']}")
             body = prs.pr_body(item["nome"], item["fonte_key"], item["pagina"], item["origem"], item["relatorio"])

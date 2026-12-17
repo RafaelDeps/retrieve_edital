@@ -102,7 +102,7 @@ class Env:
         )
 
     def open_prs(self):
-        def prepare(repo_root, staging, key, nome, version=1, token=""):
+        def prepare(repo_root, staging, key, nome, version=1, token="", base=""):
             branch = f"{prs.BRANCH_PREFIX}{key}" + (f"-v{version}" if version > 1 else "")
             self.branches.append((branch, prs.files_of(staging, key)))
             return branch

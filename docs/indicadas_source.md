@@ -29,7 +29,7 @@ existe mais o leitor genérico da spec 015: cada site tem o seu código, com tes
    Cada falha volta como texto para o prompt da tentativa seguinte.
 3. **PR** (passo "Abrir os PRs"): ramo `fonte-indicada/<fonte_key>` com **só** o scraper, a página real
    salva, os links esperados, o teste, o cenário BDD e o relatório. O PR abre só com testes verdes e pelo
-   menos 1 link. O merge é sempre do mantenedor.
+   menos 1 link. O merge é sempre do mantenedor. O PR vai para o ramo `INDICADAS_PR_BASE` (vazio = o ramo onde o CI roda); por ora, um ramo de teste do fork, e só depois de tudo aprovado o código segue para a org.
 4. **Respostas** (passo "Responder"): ⏳ recebida, 🛠️ em revisão (com o link do PR), 📡 aprovada, ❌ barrada,
    não suportada (com o motivo) ou recusada na revisão; rótulos `fonte-pendente`, `fonte-pr-aberto`,
    `fonte-aprovada`, `fonte-nao-suportada`.

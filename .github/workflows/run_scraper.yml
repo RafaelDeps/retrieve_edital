@@ -151,6 +151,8 @@ jobs:
       env:
         GERACAO_PR_TOKEN: ${{ secrets.GERACAO_PR_TOKEN }}
         GITHUB_TOKEN: ${{ github.token }}
+        # Ramo de destino dos PRs dos scrapers (variável do repositório, não segredo); vazio = o ramo do CI.
+        INDICADAS_PR_BASE: ${{ vars.INDICADAS_PR_BASE }}
       run: python scripts/abrir_prs_fontes.py
 
     - name: Responder as indicações

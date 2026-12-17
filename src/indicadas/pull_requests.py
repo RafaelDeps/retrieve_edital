@@ -149,11 +149,11 @@ def _push_env(token: str) -> Dict[str, str]:
 
 
 def prepare_branch(
-    repo_root: str, staging_root: str, key: str, nome: str, version: int = 1, token: str = "",
+    repo_root: str, staging_root: str, key: str, nome: str, version: int = 1, token: str = "", base: str = "",
 ) -> str:
     """
     Cria o ramo do PR em uma árvore de trabalho separada (`git worktree`), commita só os arquivos do scraper
-    e envia ao remoto. O ramo parte do `HEAD` da árvore principal, que não muda. Devolve o nome do ramo.
+    e envia ao remoto. O ramo parte de `origin/<base>` quando `base` é dado (ramo de destino dos PRs), senão do `HEAD` da árvore principal, que não muda. Devolve o nome do ramo.
     """
     branch = f"{BRANCH_PREFIX}{key}" + (f"-v{version}" if version > 1 else "")
     files = files_of(staging_root, key)
@@ -161,7 +161,7 @@ def prepare_branch(
         raise PullRequestsError(f"sem arquivos do scraper {key} na pasta de trabalho")
     worktree = tempfile.mkdtemp(prefix="fonte_indicada_")
     try:
-        _git(repo_root, "worktree", "add", "-q", "-b", branch, worktree, "HEAD")
+        _git(repo_root, "worktree", "add", "-q", "-b", branch, worktree, f"origin/{base}" if base else "HEAD")
         for relative in files:
             target = os.path.join(worktree, relative)
             os.makedirs(os.path.dirname(target), exist_ok=True)

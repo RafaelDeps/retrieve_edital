@@ -23,7 +23,7 @@ def main() -> int:
     try:
         opened = publish.open_pull_requests(
             os.getenv("INDICADAS_REGISTRO", store.DEFAULT_PATH), ROOT, os.getenv("INDICADAS_TRABALHO", "work"),
-            date.today(), PullRequestsClient(token=token), os.getenv("GITHUB_REF_NAME", "main"), token=token,
+            date.today(), PullRequestsClient(token=token), os.getenv("INDICADAS_PR_BASE") or os.getenv("GITHUB_REF_NAME", "main"), token=token,
         )
     except store.IndicadasStoreError as exc:
         logger.error("PRs de fontes: %s. O registro não foi regravado.", exc)

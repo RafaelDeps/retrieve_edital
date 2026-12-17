@@ -162,3 +162,16 @@ def test_pr_body_comes_from_the_template():
     assert "## Fonte indicada: Exemplo (exemplo_instituto)" in body
     assert "RafaelDeps/portal_edital#10" in body and "### Leitura real" in body
     assert body.rstrip().endswith("https://claude.com/claude-code)")
+
+
+def test_the_branch_starts_from_the_target_branch_when_a_base_is_given(tmp_path, repo):
+    work, _ = repo
+    _git(work, "switch", "-q", "-c", "fontes-indicadas")
+    (work / "marca.txt").write_text("só na base", encoding="utf-8")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-q", "-m", "base")
+    _git(work, "push", "-q", "origin", "fontes-indicadas")
+    _git(work, "switch", "-q", "main")
+    staging = _staged(tmp_path)
+    branch = prs.prepare_branch(str(work), str(staging), "exemplo_instituto", "Exemplo", base="fontes-indicadas")
+    assert _git(work, "show", f"{branch}:marca.txt") == "só na base"
