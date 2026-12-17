@@ -1,11 +1,14 @@
 """
-Perfis dos professores e grupos de pesquisa a partir do Horizon ETL (spec 012 / 001).
+Perfis das pessoas a partir do Horizon ETL (specs 012 e 020).
 
 O Horizon ETL (ifesserra-lab/horizon_etl) publica toda semana um zip público com
-os pesquisadores, projetos e grupos de pesquisa do IFES. Daqui saem:
-- professores do campus configurado, com titulação concluída, projetos estruturados
-  (título, papel, período), áreas do conhecimento e texto de perfil;
-- grupos/laboratórios de pesquisa do campus, com nome, sigla, descrição e áreas.
+os pesquisadores e projetos do IFES. Daqui saem as pessoas do campus configurado
+que têm Lattes, com titulação concluída, projetos estruturados (título, papel,
+período), artigos, áreas do conhecimento e texto de perfil.
+
+Spec 020: o perfil usa só o que é da pessoa. Grupos de pesquisa não entram nas
+tags, nas descrições nem no texto, e quem não tem Lattes fica de fora (os nomes
+vão para o resumo da execução).
 
 Uma cópia reduzida, só com o que é usado, fica em `registry/` e serve de reserva
 quando o download falha (retrocompatível com reservas antigas).
@@ -20,7 +23,7 @@ import re
 import tempfile
 import unicodedata
 import zipfile
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -35,7 +38,6 @@ HORIZON_EXPORT_URL = (
 HORIZON_URL_ENV = "HORIZON_EXPORT_URL"
 RESEARCHERS_MEMBER = "researchers_only_canonical.json"
 INITIATIVES_MEMBER = "initiatives_canonical.json"
-GROUPS_MEMBER = "research_groups_canonical.json"
 MAX_TAGS = 60
 DESCRIPTION_CHARS = 250
 RESUME_SUMMARY_CHARS = 400
@@ -80,17 +82,6 @@ class ProjectRef:
 
 
 @dataclass
-class ResearchGroup:
-    nome: str
-    sigla: str = ""
-    campus: str = ""
-    descricao: str = ""
-    temas: List[str] = field(default_factory=list)
-    texto: str = ""
-    hash: str = ""
-
-
-@dataclass
 class Professor:
     nome: str
     campus: str
@@ -104,6 +95,7 @@ class Professor:
     tipos_itens: List[str] = field(default_factory=list)
     projetos: List[ProjectRef] = field(default_factory=list)
     resumo: str = ""
+    artigos: List[str] = field(default_factory=list)
 
 
 def _plain(text: Any) -> str:
@@ -275,22 +267,19 @@ def _build_project_refs(
 def build_professor(
     record: Dict[str, Any],
     initiatives: Optional[Dict[Any, dict]] = None,
-    groups: Optional[Dict[Any, dict]] = None,
 ) -> Professor:
     """
-    Perfil com as TAGS como base: áreas do professor, dos projetos e dos grupos,
-    das mais frequentes para as menos. Depois, descrições de projetos e grupos,
-    resumo, formação e títulos.
+    Perfil com as TAGS como base: áreas da pessoa e dos projetos dela, das mais
+    frequentes para as menos. Depois, resumo, formação, projetos (com descrição),
+    artigos e orientações. Nada vem dos grupos de pesquisa (spec 020).
     """
     initiatives = initiatives or {}
-    groups = groups or {}
     nome = fix_text(record.get("name"))
     titulacao, curso = degree_of(record.get("academic_education") or [])
     articles = sorted(record.get("articles") or [], key=lambda a: a.get("year") or 0, reverse=True)
     projetos = _names(record.get("initiatives"), limit=MAX_PROJECTS)
     project_refs = _build_project_refs(nome, record.get("initiatives"), initiatives)
     artigos = _names(articles, key="title", limit=MAX_ARTICLES)
-    grupos = _names(record.get("research_groups"))
     orientacoes = _names(record.get("advisorships"), limit=MAX_ADVISORSHIPS)
     cursos = [clean_course(c) for c in _names(record.get("academic_education"), key="course_name")]
     resumo = fix_text(record.get("resume"))
@@ -298,14 +287,10 @@ def build_professor(
     linked_projects = [
         initiatives.get(i.get("id")) for i in record.get("initiatives") or [] if isinstance(i, dict)
     ]
-    linked_groups = [
-        groups.get(g.get("id")) for g in record.get("research_groups") or [] if isinstance(g, dict)
-    ]
     counts: Dict[str, int] = {}
     order: List[str] = []
     for tag in (
         _names(record.get("knowledge_areas"))
-        + [t for entry in linked_groups for t in _tags_of(entry)]
         + [t for entry in linked_projects for t in _tags_of(entry)]
     ):
         key = _plain(tag)
@@ -319,13 +304,12 @@ def build_professor(
         desc = fix_text((entry or {}).get("description"))
         return desc[:DESCRIPTION_CHARS]
 
-    descricoes = [d for d in (short(e) for e in linked_groups + linked_projects[:MAX_PROJECTS]) if d]
+    descricoes = [d for d in (short(e) for e in linked_projects[:MAX_PROJECTS]) if d]
 
     blocks = [
         ("Temas", temas),
         ("Resumo", [resumo] if resumo else []),
         ("Formação", cursos),
-        ("Grupos de pesquisa", grupos),
         ("Projetos", projetos),
         ("Descrições", descricoes),
         ("Artigos", artigos),
@@ -339,111 +323,60 @@ def build_professor(
         titulacao=titulacao,
         curso_titulacao=curso,
         tem_lattes=bool(resumo or record.get("academic_education")),
-        itens=projetos + artigos + grupos + orientacoes,
+        itens=projetos + artigos + orientacoes,
         tipos_itens=["projeto"] * len(projetos)
         + ["artigo"] * len(artigos)
-        + ["grupo"] * len(grupos)
         + ["orientação"] * len(orientacoes),
         texto=texto,
         hash=hashlib.sha256(texto.encode("utf-8")).hexdigest(),
         temas=temas,
         projetos=project_refs,
         resumo=resumo[:RESUME_SUMMARY_CHARS],
+        artigos=artigos,
     )
-
-
-def build_research_group(record: Dict[str, Any], campus: str) -> Optional[ResearchGroup]:
-    nome = fix_text(record.get("name"))
-    if not nome:
-        return None
-    sigla = fix_text(record.get("short_name") or record.get("acronym") or "")
-    descricao = fix_text(record.get("description") or "")[:DESCRIPTION_CHARS]
-    temas = _tags_of(record)[:MAX_TAGS]
-    blocks = [
-        ("Grupo", [f"{sigla} – {nome}" if sigla and _plain(sigla) != _plain(nome) else nome]),
-        ("Temas", temas),
-        ("Descrição", [descricao] if descricao else []),
-    ]
-    texto = "\n".join(f"{label}: {'; '.join(values)}" for label, values in blocks if values)[
-        :PROFILE_MAX_CHARS
-    ]
-    return ResearchGroup(
-        nome=nome,
-        sigla=sigla,
-        campus=campus,
-        descricao=descricao,
-        temas=temas,
-        texto=texto,
-        hash=hashlib.sha256(texto.encode("utf-8")).hexdigest(),
-    )
-
-
-def groups_from_records(
-    group_records: Optional[List[Dict[str, Any]]],
-    campus: str,
-    researcher_records: Optional[List[Dict[str, Any]]] = None,
-) -> List[ResearchGroup]:
-    """Extrai grupos/laboratórios do campus via campo `campus` ou vínculo com docentes do campus."""
-    wanted = _plain(campus)
-    linked_ids: set = set()
-    linked_names: set = set()
-    for rec in researcher_records or []:
-        if not isinstance(rec, dict) or _plain((rec.get("campus") or {}).get("name")) != wanted:
-            continue
-        for g in rec.get("research_groups") or []:
-            if isinstance(g, dict):
-                if g.get("id") is not None:
-                    linked_ids.add(g.get("id"))
-                if g.get("name"):
-                    linked_names.add(_plain(g.get("name")))
-            elif g:
-                linked_names.add(_plain(g))
-
-    groups: List[ResearchGroup] = []
-    seen: set = set()
-    for entry in group_records or []:
-        if not isinstance(entry, dict):
-            continue
-        entry_campus = _plain((entry.get("campus") or {}).get("name") if isinstance(entry.get("campus"), dict) else entry.get("campus"))
-        if entry_campus:
-            matches_campus = entry_campus == wanted
-        else:
-            matches_campus = (entry.get("id") in linked_ids) or (_plain(entry.get("name")) in linked_names)
-        if not matches_campus:
-            continue
-        group = build_research_group(entry, campus)
-        if group and _plain(group.nome) not in seen and group.texto:
-            seen.add(_plain(group.nome))
-            groups.append(group)
-    return groups
 
 
 def campus_name() -> str:
     return (os.getenv(CAMPUS_ENV) or DEFAULT_CAMPUS).strip() or DEFAULT_CAMPUS
 
 
+def _campus_records(records: Optional[List[Dict[str, Any]]], campus: str) -> List[Dict[str, Any]]:
+    wanted = _plain(campus)
+    return [
+        record
+        for record in records or []
+        if isinstance(record, dict) and _plain((record.get("campus") or {}).get("name")) == wanted
+    ]
+
+
 def professors_from_records(
     records: List[Dict[str, Any]],
     campus: str,
     initiatives: Optional[List[dict]] = None,
-    groups: Optional[List[dict]] = None,
 ) -> List[Professor]:
-    wanted = _plain(campus)
-    by_initiative, by_group = _by_id(initiatives), _by_id(groups)
-    professors = [
-        build_professor(record, by_initiative, by_group)
-        for record in records or []
-        if isinstance(record, dict) and _plain((record.get("campus") or {}).get("name")) == wanted
-    ]
-    return [p for p in professors if p.nome and p.texto]
+    """Pessoas do campus com Lattes (spec 020: quem não tem Lattes fica de fora)."""
+    by_initiative = _by_id(initiatives)
+    professors = [build_professor(record, by_initiative) for record in _campus_records(records, campus)]
+    return [p for p in professors if p.nome and p.texto and p.tem_lattes]
+
+
+def without_lattes(records: List[Dict[str, Any]], campus: str) -> List[str]:
+    """Nomes das pessoas do campus ignoradas por não terem Lattes no Horizon."""
+    names = []
+    for record in _campus_records(records, campus):
+        if not (record.get("resume") or record.get("academic_education")):
+            name = fix_text(record.get("name"))
+            if name and name not in names:
+                names.append(name)
+    return names
 
 
 def download_researchers(
     url: Optional[str] = None, session=None, timeout: int = DOWNLOAD_TIMEOUT_SEC
 ) -> Dict[str, List[Dict[str, Any]]]:
     """
-    Baixa o zip do Horizon: {"researchers", "initiatives", "groups"}. Projetos e
-    grupos são opcionais (sem eles, o perfil fica sem as tags deles).
+    Baixa o zip do Horizon: {"researchers", "initiatives"}. Os projetos são
+    opcionais (sem eles, o perfil fica sem as tags deles).
     """
     url = url or os.getenv(HORIZON_URL_ENV) or HORIZON_EXPORT_URL
     response = (session or requests).get(url, timeout=timeout)
@@ -454,7 +387,6 @@ def download_researchers(
         for key, member in (
             ("researchers", RESEARCHERS_MEMBER),
             ("initiatives", INITIATIVES_MEMBER),
-            ("groups", GROUPS_MEMBER),
         ):
             if member not in names:
                 if key == "researchers":
@@ -475,14 +407,14 @@ def _save_reserve(
     professors: List[Professor],
     campus: str,
     today: date,
-    groups: Optional[Sequence[ResearchGroup]] = None,
+    ignored: Optional[Sequence[str]] = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "baixado_em": today.isoformat(),
         "campus": campus,
         "professores": [asdict(p) for p in professors],
-        "grupos": [asdict(g) for g in (groups or [])],
+        "ignorados_sem_lattes": list(ignored or []),
     }
     with tempfile.NamedTemporaryFile(
         "w", dir=path.parent, delete=False, encoding="utf-8", suffix=".tmp"
@@ -503,25 +435,23 @@ def _deserialize_professor(data: Dict[str, Any]) -> Professor:
     return Professor(**raw)
 
 
-def _load_reserve_payload(path: Path, campus: str) -> Tuple[List[Professor], List[ResearchGroup]]:
+def _load_reserve_payload(path: Path, campus: str) -> Tuple[List[Professor], List[str]]:
+    """(pessoas com Lattes, ignorados). Cópias antigas com "grupos" continuam legíveis."""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return [], []
     if _plain(payload.get("campus")) != _plain(campus):
         return [], []
-    professors = [_deserialize_professor(p) for p in payload.get("professores") or []]
-    groups = [
-        ResearchGroup(**g)
-        for g in payload.get("grupos") or []
-        if isinstance(g, dict) and g.get("nome")
-    ]
-    return professors, groups
-
-
-def _load_reserve(path: Path, campus: str) -> List[Professor]:
-    professors, _ = _load_reserve_payload(path, campus)
-    return professors
+    known = {f.name for f in fields(Professor)}
+    professors, ignored = [], list(payload.get("ignorados_sem_lattes") or [])
+    for raw in payload.get("professores") or []:
+        professor = _deserialize_professor({k: v for k, v in raw.items() if k in known})
+        if professor.tem_lattes:
+            professors.append(professor)
+        elif professor.nome not in ignored:
+            ignored.append(professor.nome)
+    return professors, ignored
 
 
 def load_profiles(
@@ -529,10 +459,11 @@ def load_profiles(
     today: Optional[date] = None,
     downloader=download_researchers,
     campus: Optional[str] = None,
-) -> Tuple[List[Professor], List[ResearchGroup], str]:
+) -> Tuple[List[Professor], List[str], str]:
     """
-    (professores, grupos, origem). Download bom: grava a reserva. Falha: usa a reserva
-    da semana anterior; sem ela, devolve listas vazias com origem "nenhuma".
+    (pessoas, ignorados sem Lattes, origem). Download bom: grava a reserva. Falha:
+    usa a reserva da semana anterior; sem ela, devolve listas vazias com origem
+    "nenhuma".
     """
     campus = campus or campus_name()
     reserve = Path(registry_dir) / RESERVE_FILENAME
@@ -541,25 +472,19 @@ def load_profiles(
         if isinstance(data, list):
             data = {"researchers": data}
         researchers = data.get("researchers") or []
-        initiatives = data.get("initiatives")
-        raw_groups = data.get("groups")
-        professors = professors_from_records(researchers, campus, initiatives, raw_groups)
-        groups = groups_from_records(raw_groups, campus, researchers)
+        professors = professors_from_records(researchers, campus, data.get("initiatives"))
+        ignored = without_lattes(researchers, campus)
         if not professors:
             raise ValueError(f"nenhum professor do campus {campus} no arquivo do Horizon")
     except (requests.RequestException, zipfile.BadZipFile, KeyError, ValueError) as exc:
         logger.error("Horizon ETL indisponível (%s): %s", type(exc).__name__, exc)
-        professors, groups = _load_reserve_payload(reserve, campus)
+        professors, ignored = _load_reserve_payload(reserve, campus)
         if professors:
-            logger.warning(
-                "Usando a cópia da semana anterior: %s professores, %s grupos.",
-                len(professors),
-                len(groups),
-            )
-            return professors, groups, ORIGIN_RESERVE
+            logger.warning("Usando a cópia da semana anterior: %s pessoas.", len(professors))
+            return professors, ignored, ORIGIN_RESERVE
         return [], [], ORIGIN_NONE
-    _save_reserve(reserve, professors, campus, today or date.today(), groups=groups)
-    return professors, groups, ORIGIN_HORIZON
+    _save_reserve(reserve, professors, campus, today or date.today(), ignored=ignored)
+    return professors, ignored, ORIGIN_HORIZON
 
 
 def load_professors(
@@ -568,7 +493,7 @@ def load_professors(
     downloader=download_researchers,
     campus: Optional[str] = None,
 ) -> Tuple[List[Professor], str]:
-    """Compatibilidade com chamadores existentes: devolve apenas (professores, origem)."""
+    """Compatibilidade com chamadores existentes: devolve apenas (pessoas, origem)."""
     professors, _, origin = load_profiles(
         registry_dir=registry_dir, today=today, downloader=downloader, campus=campus
     )

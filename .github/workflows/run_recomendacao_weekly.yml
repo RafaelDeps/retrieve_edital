@@ -1,8 +1,10 @@
 name: Weekly Recommendations
 
-# Spec 012: toda segunda (08:00 de Brasília) recomenda editais a professores do
-# campus no grupo do Telegram. Professores do Horizon ETL (arquivo público), editais
-# de data/output/. Sem TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID roda em modo prévia.
+# Specs 012 e 020: toda segunda (08:00 de Brasília) recomenda editais a pessoas do
+# campus (só quem tem Lattes no Horizon ETL) num canal próprio do Slack, uma
+# mensagem por edital. Envia por Incoming Webhook (RECOMENDACAO_SLACK_WEBHOOK_URL)
+# e só a partir da main; sem o segredo ou em outro branch roda em modo prévia.
+# Falha do Slack vira aviso e não derruba o workflow.
 on:
   schedule:
     - cron: "0 11 * * 1"
@@ -34,14 +36,13 @@ jobs:
     - name: Recommend editais to professors
       env:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        RECOMENDACAO_SLACK_WEBHOOK_URL: ${{ secrets.RECOMENDACAO_SLACK_WEBHOOK_URL }}
         RECOMENDACAO_CAMPUS: ${{ vars.RECOMENDACAO_CAMPUS || 'Serra' }}
       run: python -m src.flows.recommend_flow
 
     - name: Commit recommendation state
       # Roda mesmo com falha no envio: o cache de vetores e a cópia do Horizon
-      # continuam úteis. O índice de enviados só muda quando o envio deu certo.
+      # continuam úteis. O índice de enviados só ganha os editais aceitos pelo Slack.
       if: ${{ !cancelled() }}
       run: |
         set -euo pipefail

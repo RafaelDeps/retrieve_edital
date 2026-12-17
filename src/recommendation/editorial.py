@@ -1,24 +1,29 @@
 """
-Composição editorial das recomendações de editais no Telegram (feature 001).
+Composição editorial da recomendação semanal (spec 012, revista na spec 020).
 
-Separa a síntese de fatos do edital (`EditorialBrief`) da renderização HTML em
-`message.py`, com dois compositores:
-- `LLMEditorialComposer`: síntese estruturada (JSON) via Gemini/Mistral, validando
-  fatos sensíveis (como e-mail de dúvidas) contra o texto de origem e caindo
-  automaticamente na contingência em caso de erro ou ausência de chave.
-- `DeterministicEditorialComposer`: contingência 100% offline a partir dos campos
-  estruturados do edital (FR-018), sem inventar valores, datas ou contatos.
+Separa os fatos de cada edital (`EditorialBrief`) da renderização em `message.py`.
+Há dois compositores:
+- `LLMEditorialComposer`: um pedido à IA por edital (Gemini, nível gratuito;
+  Mistral opcional). Ele devolve a explicação do edital em 2–3 frases, o valor, o
+  e-mail de dúvidas e uma frase de porquê para cada pessoa indicada.
+  - O valor e o e-mail só são aceitos se aparecerem no texto de origem.
+  - Um porquê só é aceito se citar uma evidência real da própria pessoa
+    (`accept_reason`). O que for recusado cai na lista de evidências.
+- `DeterministicEditorialComposer`: a contingência, 100% offline, a partir dos
+  campos já coletados do edital, sem inventar valores, datas ou contatos.
 """
 
 import json
 import logging
 import os
 import re
+import time
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Dict, List, Optional, Protocol
 
-from src.recommendation.matcher import CONTINUOUS_FLOW, Recomendacao, closing_date
+from src.recommendation.matcher import Indicacao, Recomendacao
 
 logger = logging.getLogger(__name__)
 
@@ -35,34 +40,38 @@ DEFAULT_HORIZON_URL = "https://ifesserra-lab.github.io/horizon/"
 ORIGIN_AI = "ia"
 ORIGIN_FALLBACK = "contingencia"
 
+HORIZON_SUBJECT_PREFIX = "[Horizon Europe – exige consórcio europeu]"
+EXPLANATION_MAX_CHARS = 600
+EXPLANATION_MAX_SENTENCES = 3
+REASON_MAX_CHARS = 320
+REASON_MAX_SENTENCES = 2
+MIN_TITLE_WINDOW_WORDS = 5
+VALUE_MAX_CHARS = 80
+DOCUMENT_PROMPT_CHARS = 18000
+DESCRIPTION_PROMPT_CHARS = 6000
+
 _EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-_ISO_DATE_PATTERN = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(.*)$")
-_SUMMARY_MAX_CHARS = 500
+_SENTENCE_END = re.compile(r"[.!?]+(?=\s|$)")
+_NUMBER_PATTERN = re.compile(r"\d[\d.,]*\d|\d")
+_JSON_BLOCK_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
+DEFAULT_GEMINI_EDITORIAL_MODEL = "gemini-3.5-flash-lite"
+# Sobrecarga momentânea do provedor (HTTP 503 / ServerError): tenta de novo, com teto.
+TRANSIENT_RETRIES = 2
+TRANSIENT_WAIT_S = 5.0
 
 
-@dataclass
-class ThematicLine:
-    titulo: str
-    detalhes: str = ""
-
-
-@dataclass
-class DeadlineItem:
-    data_hora: str
-    evento: str
+def _is_transient(exc: Exception) -> bool:
+    text = f"{type(exc).__name__} {exc}"
+    return "ServerError" in text or "503" in text or "UNAVAILABLE" in text
 
 
 @dataclass
 class EditorialBrief:
-    subject: str
-    resumo_executivo: str
-    linhas: List[ThematicLine] = field(default_factory=list)
-    aderencia_campus: str = ""
-    direcionamento_pratico: str = ""
-    prazos: List[DeadlineItem] = field(default_factory=list)
-    fluxo_continuo: bool = False
+    assunto: str
+    explicacao: str
+    valor: str = ""
     email_duvidas: str = ""
-    areas_relacionadas: List[str] = field(default_factory=list)
+    porques: Dict[int, str] = field(default_factory=dict)
     origem_sintese: str = ORIGIN_FALLBACK
 
 
@@ -101,20 +110,41 @@ class IEditorialComposer(Protocol):
     ) -> EditorialBrief: ...
 
 
+# ---- utilitários de texto ------------------------------------------------------------------
+
+
 def _clean_line(text: Any) -> str:
     return " ".join(str(text or "").split()).strip()
 
 
-def _format_schedule_date(raw_date: Any) -> str:
-    text = _clean_line(raw_date)
-    if not text:
-        return ""
-    match = _ISO_DATE_PATTERN.match(text)
-    if match:
-        year, month, day, rest = match.groups()
-        rest = rest.strip()
-        return f"{day}/{month}/{year} {rest}".strip()
-    return text
+def _normalized(text: Any) -> str:
+    """Minúsculas, sem acento, só letras e dígitos separados por um espaço."""
+    decomposed = unicodedata.normalize("NFKD", str(text or ""))
+    plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in plain).split())
+
+
+def count_sentences(text: str) -> int:
+    clean = _clean_line(text)
+    if not clean:
+        return 0
+    ends = len(_SENTENCE_END.findall(clean))
+    return ends + (0 if _SENTENCE_END.search(clean[-1:] or " ") else 1)
+
+
+def first_sentences(text: str, count: int, limit: int) -> str:
+    """As `count` primeiras frases de `text`, cortadas em `limit` caracteres."""
+    clean = _clean_line(text)
+    taken = clean
+    for index, match in enumerate(_SENTENCE_END.finditer(clean), start=1):
+        if index == count:
+            taken = clean[: match.end()]
+            break
+    if len(taken) <= limit:
+        return taken
+    cut = taken[: limit - 1]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > limit // 2 else cut).rstrip(" ,;:-") + "…"
 
 
 def extract_verified_email(source_text: str, candidate: str = "") -> str:
@@ -127,6 +157,16 @@ def extract_verified_email(source_text: str, candidate: str = "") -> str:
     return match.group(0) if match else ""
 
 
+def extract_verified_value(source_text: str, candidate: str = "") -> str:
+    """O valor da IA só vale se o maior número dele aparecer no texto de origem."""
+    cand = _clean_line(candidate)
+    numbers = _NUMBER_PATTERN.findall(cand)
+    if not cand or not numbers or len(cand) > VALUE_MAX_CHARS:
+        return ""
+    main_number = max(numbers, key=len)
+    return cand if main_number in (source_text or "") else ""
+
+
 def _source_corpus(edital: dict, document_text: str = "") -> str:
     parts = [
         str(edital.get("nome") or ""),
@@ -137,68 +177,71 @@ def _source_corpus(edital: dict, document_text: str = "") -> str:
     return "\n".join(p for p in parts if p)
 
 
-def _derive_related_areas(edital: dict) -> List[str]:
-    eleg = edital.get("elegibilidade") or {}
-    raw = list(eleg.get("areas_conhecimento") or []) + list(edital.get("tags") or [])
-    areas: List[str] = []
-    seen: set = set()
-    for item in raw:
-        clean = _clean_line(item)
-        if not clean:
-            continue
-        low = clean.lower()
-        if low in ("não reembolsável", "reembolsável", "todo brasil", "icts", "ict", "empresa", "startup"):
-            continue
-        if low.startswith("receita:"):
-            continue
-        if low not in seen:
-            seen.add(low)
-            areas.append(clean)
-        if len(areas) >= 4:
-            break
-    return areas
+# ---- evidências e validação do porquê -------------------------------------------------------
 
 
-def _extract_deadlines(edital: dict) -> List[DeadlineItem]:
-    items: List[DeadlineItem] = []
-    seen: set = set()
-    for entry in edital.get("cronograma") or []:
-        if not isinstance(entry, dict):
+def _period(ano_inicio: Optional[int], ano_fim: Optional[int]) -> str:
+    if ano_inicio and ano_fim:
+        return f"{ano_inicio}–{ano_fim}" if ano_inicio != ano_fim else str(ano_inicio)
+    if ano_inicio:
+        return f"desde {ano_inicio}"
+    return str(ano_fim) if ano_fim else ""
+
+
+def evidence_lines(ind: Indicacao) -> List[str]:
+    """As evidências da pessoa como são entregues à IA (projetos, artigos, áreas)."""
+    lines = []
+    for proj in ind.projetos_relevantes:
+        details = ", ".join(x for x in (proj.papel, _period(proj.ano_inicio, proj.ano_fim)) if x)
+        lines.append(f'projeto "{proj.titulo}"' + (f" ({details})" if details else ""))
+    lines.extend(f'artigo "{titulo}"' for titulo in ind.artigos_relevantes)
+    lines.extend(f'área "{tema}"' for tema in ind.temas_em_comum)
+    return lines
+
+
+def _evidence_keys(ind: Indicacao) -> List[str]:
+    """Formas normalizadas que contam como citação de uma evidência."""
+    keys = [_normalized(t) for t in ind.temas_em_comum]
+    titles = [p.titulo for p in ind.projetos_relevantes] + list(ind.artigos_relevantes)
+    for title in titles:
+        words = _normalized(title).split()
+        if not words:
             continue
-        data_fmt = _format_schedule_date(entry.get("data"))
-        evento = _clean_line(entry.get("evento"))
-        if not data_fmt or not evento:
-            continue
-        key = (data_fmt.lower(), evento.lower())
-        if key not in seen:
-            seen.add(key)
-            items.append(DeadlineItem(data_hora=data_fmt, evento=evento))
-    if not items:
-        closing = closing_date(edital)
-        if closing:
-            items.append(
-                DeadlineItem(
-                    data_hora=closing.strftime("%d/%m/%Y"),
-                    evento="submissão das propostas",
-                )
+        keys.append(" ".join(words))
+        if len(words) > MIN_TITLE_WINDOW_WORDS:
+            keys.extend(
+                " ".join(words[i : i + MIN_TITLE_WINDOW_WORDS])
+                for i in range(len(words) - MIN_TITLE_WINDOW_WORDS + 1)
             )
-    return items
+    return [k for k in keys if k]
 
 
-def _short_summary(text: str, limit: int = _SUMMARY_MAX_CHARS) -> str:
-    clean = _clean_line(text)
-    if len(clean) <= limit:
-        return clean
-    cut = clean[: limit - 1]
-    period = cut.rfind(". ")
-    if period > limit // 2:
-        return cut[: period + 1]
-    space = cut.rfind(" ")
-    return (cut[:space] if space > limit // 2 else cut).rstrip(" ,;:-") + "…"
+def accept_reason(frase: str, ind: Indicacao) -> bool:
+    """
+    A frase da IA vale se tiver de 1 a 2 frases, até 320 caracteres, e citar uma
+    evidência da própria pessoa: um tema inteiro, um título inteiro ou um trecho de
+    5 ou mais palavras seguidas de um título (spec 020, FR-018).
+    """
+    clean = _clean_line(frase)
+    if not clean or len(clean) > REASON_MAX_CHARS or count_sentences(clean) > REASON_MAX_SENTENCES:
+        return False
+    haystack = f" {_normalized(clean)} "
+    return any(f" {key} " in haystack for key in _evidence_keys(ind))
+
+
+# ---- compositores -----------------------------------------------------------------------------
+
+
+def _subject(rec: Recomendacao) -> str:
+    edital = rec.edital
+    nome = _clean_line(edital.get("nome")) or "Chamada pública aberta"
+    orgao = _clean_line(edital.get("orgão_fomento") or edital.get("orgao_fomento"))
+    subject = f"Oportunidade {orgao}: {nome}" if orgao and orgao.lower() not in nome.lower() else f"Oportunidade: {nome}"
+    return f"{HORIZON_SUBJECT_PREFIX} {subject}" if rec.is_horizon else subject
 
 
 class DeterministicEditorialComposer:
-    """Composição 100% offline e determinística a partir dos dados já coletados do edital."""
+    """Contingência offline: assunto fixo, explicação tirada da descrição, sem valor nem porquês."""
 
     def compose(
         self,
@@ -208,63 +251,37 @@ class DeterministicEditorialComposer:
         document_text: str = "",
     ) -> EditorialBrief:
         edital = rec.edital
-        nome = _clean_line(edital.get("nome")) or "Chamada pública aberta"
-        orgao = _clean_line(edital.get("orgão_fomento") or edital.get("orgao_fomento"))
-        subject = f"Oportunidade {orgao}: {nome}" if orgao and orgao.lower() not in nome.lower() else f"Oportunidade: {nome}"
-
         descricao = _clean_line(edital.get("descrição"))
         if descricao:
-            resumo = _short_summary(descricao)
+            explicacao = first_sentences(descricao, 2, EXPLANATION_MAX_CHARS)
         else:
-            prefix = f"O órgão {orgao} abriu" if orgao else "Foi aberta"
-            resumo = f'{prefix} a chamada "{nome}".'
-
-        fluxo_continuo = (edital.get("modalidade") or "") == CONTINUOUS_FLOW
-        prazos = [] if fluxo_continuo else _extract_deadlines(edital)
-        corpus = _source_corpus(edital, document_text)
-        email_duvidas = extract_verified_email(corpus)
-        areas = _derive_related_areas(edital)
-
-        aderencia = f"Avaliamos que esta chamada representa uma oportunidade relevante para o Campus {campus}."
-        requisitos = _clean_line((edital.get("elegibilidade") or {}).get("requisitos_resumo"))
-        direcionamento = f"Requisitos destacados no edital: {requisitos}" if requisitos else ""
-
+            orgao = _clean_line(edital.get("orgão_fomento") or edital.get("orgao_fomento"))
+            nome = _clean_line(edital.get("nome")) or "chamada pública"
+            explicacao = f'{"O órgão " + orgao + " abriu" if orgao else "Foi aberta"} a chamada "{nome}".'
         return EditorialBrief(
-            subject=subject,
-            resumo_executivo=resumo,
-            linhas=[],
-            aderencia_campus=aderencia,
-            direcionamento_pratico=direcionamento,
-            prazos=prazos,
-            fluxo_continuo=fluxo_continuo,
-            email_duvidas=email_duvidas,
-            areas_relacionadas=areas,
+            assunto=_subject(rec),
+            explicacao=explicacao,
+            email_duvidas=extract_verified_email(_source_corpus(edital, document_text)),
             origem_sintese=ORIGIN_FALLBACK,
         )
 
 
 SYSTEM_EDITORIAL = (
-    "Você redige resumos editoriais factuais de editais de fomento em português do Brasil "
-    "para a Diretoria de Pesquisa de um campus do IFES enviar aos professores. "
-    "REGRA ABSOLUTA: use APENAS fatos presentes no texto do edital e nos perfis fornecidos. "
-    "NUNCA invente valores financeiros, datas, horários, linhas/grupos, exigências de parceria "
-    "ou e-mails de contato. Se uma informação não constar na fonte, deixe o campo vazio."
+    "Você escreve, em português do Brasil, o rascunho de um e-mail que a Diretoria de Pesquisa de "
+    "um campus do IFES envia aos professores sobre um edital de fomento. "
+    "REGRA ABSOLUTA: use APENAS fatos presentes no texto do edital e nas evidências de cada pessoa. "
+    "NUNCA invente valores, datas, exigências, contatos, projetos, artigos ou áreas. "
+    "Se uma informação não constar na fonte, deixe o campo vazio."
 )
-
-_JSON_BLOCK_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
-DEFAULT_GEMINI_EDITORIAL_MODEL = "gemini-3.5-flash-lite"
 
 
 def _build_editorial_prompt(
     rec: Recomendacao, campus: str, today: date, document_text: str = ""
 ) -> str:
     edital = rec.edital
-    profs_summary = [
-        f"- {ind.professor.nome}: projetos={[p.titulo for p in ind.projetos_relevantes]}, temas={ind.temas_em_comum[:3]}"
-        for ind in rec.indicacoes
-    ]
-    groups_summary = [
-        f"- {g.grupo.sigla or g.grupo.nome}: {g.evidencia}" for g in rec.grupos
+    pessoas = [
+        {"id": index + 1, "nome": ind.professor.nome, "evidencias": evidence_lines(ind)}
+        for index, ind in enumerate(rec.indicacoes)
     ]
     payload = {
         "data_referencia": today.isoformat(),
@@ -273,30 +290,27 @@ def _build_editorial_prompt(
             "nome": edital.get("nome") or "",
             "orgao_fomento": edital.get("orgão_fomento") or edital.get("orgao_fomento") or "",
             "modalidade": edital.get("modalidade") or "",
-            "data_abertura": edital.get("data_abertura") or "",
             "data_encerramento": edital.get("data_encerramento") or "",
-            "cronograma": edital.get("cronograma") or [],
             "tags": edital.get("tags") or [],
             "elegibilidade": edital.get("elegibilidade") or {},
-            "descricao": (edital.get("descrição") or "")[:6000],
+            "descricao": (edital.get("descrição") or "")[:DESCRIPTION_PROMPT_CHARS],
         },
-        "texto_documento_principal": (document_text or "")[:18000],
-        "docentes_aderentes": profs_summary,
-        "grupos_aderentes": groups_summary,
+        "texto_documento_principal": (document_text or "")[:DOCUMENT_PROMPT_CHARS],
+        "pessoas": pessoas,
     }
     return (
-        "Gere APENAS um objeto JSON válido (sem markdown extra) com as chaves:\n"
-        '{\n'
-        '  "subject": "Oportunidade <Órgão>: <resumo curto com valores se existirem na fonte>",\n'
-        '  "resumo_executivo": "1 parágrafo claro com órgãos/parceiros, título, valor global, tipo de recurso, elegibilidade e duração (somente o que constar na fonte)",\n'
-        '  "linhas": [{"titulo": "Grupo/Linha ...", "detalhes": "valor global e faixa por proposta se houver"}],\n'
-        '  "aderencia_campus": "1 frase situando qual linha ou tema do edital representa oportunidade para o Campus <campus>",\n'
-        '  "direcionamento_pratico": "1 parágrafo conectando as competências do campus ao edital e destacando exigências reais de parceria/porte presentes no edital (ou vazio se não houver)",\n'
-        '  "prazos": [{"data_hora": "dd/mm/aaaa ou dd/mm/aaaa, às HHh", "evento": "descrição do marco"}],\n'
-        '  "fluxo_continuo": true/false,\n'
+        "Gere APENAS um objeto JSON válido (sem markdown) com as chaves:\n"
+        "{\n"
+        '  "explicacao": "2 a 3 frases simples: o que o edital financia e para quem ele serve",\n'
+        '  "valor": "valor global ou por proposta, copiado do texto (ex.: R$ 2.500.000,00), ou vazio",\n'
         '  "email_duvidas": "e-mail oficial de dúvidas APENAS se aparecer literalmente no texto, senão vazio",\n'
-        '  "areas_relacionadas": ["área 1", "área 2"]\n'
-        '}\n\n'
+        '  "porques": [{"id": 1, "frase": "1 a 2 frases dizendo por que a pessoa combina com o edital"}]\n'
+        "}\n"
+        "Cada frase de porquê DEVE citar literalmente pelo menos uma das evidências daquela pessoa "
+        "(o título do projeto ou do artigo, ou o nome da área, entre aspas como foi dado) e ligá-la "
+        "ao tema do edital. Escreva na terceira pessoa, sem repetir o nome (ex.: 'Coordena o projeto "
+        "\"...\", ligado à linha X do edital.'), nunca 'você'. Não cite nada que não esteja nas "
+        "evidências nem atribua papel diferente do informado.\n\n"
         f"Dados de entrada:\n{json.dumps(payload, ensure_ascii=False)}"
     )
 
@@ -314,69 +328,50 @@ def _parse_json_object(raw_text: str) -> Dict[str, Any]:
     return data
 
 
+def _accepted_reasons(data: Dict[str, Any], rec: Recomendacao) -> Dict[int, str]:
+    reasons: Dict[int, str] = {}
+    for item in data.get("porques") or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            index = int(item.get("id")) - 1
+        except (TypeError, ValueError):
+            continue
+        frase = _clean_line(item.get("frase"))
+        if 0 <= index < len(rec.indicacoes) and accept_reason(frase, rec.indicacoes[index]):
+            reasons[index] = frase
+        elif frase:
+            logger.info("Porquê da IA recusado (sem evidência da pessoa): id %s.", item.get("id"))
+    return reasons
+
+
 def _sanitize_brief(
     data: Dict[str, Any],
+    rec: Recomendacao,
     fallback: EditorialBrief,
     source_text: str,
 ) -> EditorialBrief:
-    subject = _clean_line(data.get("subject"))
-    if subject.lower().startswith("subject:"):
-        subject = subject[len("subject:") :].strip()
-    subject = subject or fallback.subject
-
-    resumo = _clean_line(data.get("resumo_executivo")) or fallback.resumo_executivo
-    aderencia = _clean_line(data.get("aderencia_campus")) or fallback.aderencia_campus
-    direcionamento = _clean_line(data.get("direcionamento_pratico"))
-
-    linhas: List[ThematicLine] = []
-    for item in data.get("linhas") or []:
-        if isinstance(item, dict):
-            titulo = _clean_line(item.get("titulo"))
-            detalhes = _clean_line(item.get("detalhes"))
-            if titulo:
-                linhas.append(ThematicLine(titulo=titulo, detalhes=detalhes))
-
-    fluxo_continuo = bool(data.get("fluxo_continuo")) or fallback.fluxo_continuo
-    prazos: List[DeadlineItem] = []
-    if not fluxo_continuo:
-        for item in data.get("prazos") or []:
-            if isinstance(item, dict):
-                dh = _format_schedule_date(item.get("data_hora"))
-                ev = _clean_line(item.get("evento"))
-                if dh and ev:
-                    prazos.append(DeadlineItem(data_hora=dh, evento=ev))
-        if not prazos:
-            prazos = fallback.prazos
-
-    # Rigor factual (FR-012 / FR-014): e-mail só entra se existir literalmente no texto de origem.
-    candidate_email = _clean_line(data.get("email_duvidas"))
-    email_duvidas = extract_verified_email(source_text, candidate_email)
-
-    areas = [
-        _clean_line(a)
-        for a in (data.get("areas_relacionadas") or [])
-        if _clean_line(a)
-    ][:4] or fallback.areas_relacionadas
-
+    explicacao = _clean_line(data.get("explicacao"))
+    if (
+        not explicacao
+        or len(explicacao) > EXPLANATION_MAX_CHARS
+        or count_sentences(explicacao) > EXPLANATION_MAX_SENTENCES
+    ):
+        explicacao = fallback.explicacao
     return EditorialBrief(
-        subject=subject,
-        resumo_executivo=resumo,
-        linhas=linhas,
-        aderencia_campus=aderencia,
-        direcionamento_pratico=direcionamento,
-        prazos=prazos,
-        fluxo_continuo=fluxo_continuo,
-        email_duvidas=email_duvidas,
-        areas_relacionadas=areas,
+        assunto=fallback.assunto,
+        explicacao=explicacao,
+        valor=extract_verified_value(source_text, data.get("valor")),
+        email_duvidas=extract_verified_email(source_text, _clean_line(data.get("email_duvidas"))),
+        porques=_accepted_reasons(data, rec),
         origem_sintese=ORIGIN_AI,
     )
 
 
 class LLMEditorialComposer:
     """
-    Síntese editorial estruturada via LLM (Gemini por padrão; Mistral opcional),
-    com validação factual e delegação automática para `DeterministicEditorialComposer`
-    em caso de ausência de chave, erro de rede, cota ou JSON inválido (FR-018).
+    Um pedido por edital à IA, com validação factual e delegação automática para a
+    contingência quando falta chave ou há erro de rede, de cota ou JSON inválido.
     """
 
     def __init__(
@@ -385,11 +380,25 @@ class LLMEditorialComposer:
         model: Optional[str] = None,
         fallback: Optional[IEditorialComposer] = None,
         llm_call=None,
+        sleep=time.sleep,
     ):
         self.api_key = api_key if api_key is not None else (os.getenv("GEMINI_API_KEY") or "").strip()
         self.model = model or (os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_EDITORIAL_MODEL).strip()
         self.fallback = fallback or DeterministicEditorialComposer()
         self._llm_call = llm_call
+        self._sleep = sleep
+
+    def _call_with_retry(self, prompt: str) -> str:
+        for attempt in range(TRANSIENT_RETRIES + 1):
+            try:
+                return self._call_provider(prompt)
+            except Exception as exc:  # noqa: BLE001 - só o erro passageiro é repetido
+                if attempt == TRANSIENT_RETRIES or not _is_transient(exc):
+                    raise
+                logger.info("IA sobrecarregada (%s); nova tentativa em %.0f s.", type(exc).__name__,
+                            TRANSIENT_WAIT_S * (attempt + 1))
+                self._sleep(TRANSIENT_WAIT_S * (attempt + 1))
+        raise RuntimeError("inalcançável")
 
     def _call_provider(self, prompt: str) -> str:
         if self._llm_call is not None:
@@ -439,14 +448,12 @@ class LLMEditorialComposer:
     ) -> EditorialBrief:
         fallback_brief = self.fallback.compose(rec, campus, today, document_text)
         try:
-            prompt = _build_editorial_prompt(rec, campus, today, document_text)
-            raw = self._call_provider(prompt)
+            raw = self._call_with_retry(_build_editorial_prompt(rec, campus, today, document_text))
             parsed = _parse_json_object(raw)
-            corpus = _source_corpus(rec.edital, document_text)
-            return _sanitize_brief(parsed, fallback_brief, corpus)
-        except Exception as exc:  # noqa: BLE001 - qualquer falha ativa contingência (FR-018)
+            return _sanitize_brief(parsed, rec, fallback_brief, _source_corpus(rec.edital, document_text))
+        except Exception as exc:  # noqa: BLE001 - qualquer falha ativa a contingência, com log
             logger.warning(
-                "Síntese editorial por IA indisponível para %s (%s): usando contingência determinística.",
+                "Explicação e porquês por IA indisponíveis para %s (%s): usando a contingência.",
                 rec.edital.get("nome") or rec.edital.get("link"),
                 type(exc).__name__,
             )

@@ -79,10 +79,13 @@ grandes áreas do CNPq e um resumo dos requisitos, e `publico_alvo` no vocabulá
 da recomendação pelo Lattes. A releitura diária completa os abertos que ainda não têm elegibilidade
 (`RELEITURA_ELEGIBILIDADE_MAX`).
 
-**Recomendação semanal no Telegram (spec 012)**: toda segunda, o workflow `run_recomendacao_weekly.yml`
-manda a um grupo do Telegram os editais abertos ainda não recomendados, cada um com até 5 professores do
-campus Serra (dados do Horizon ETL) e o motivo. Sem `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, só mostra a
-prévia no log. Ver [docs/recomendacao_telegram.md](docs/recomendacao_telegram.md).
+**Recomendação semanal no Slack (specs 012 e 020)**: toda segunda, o workflow
+`run_recomendacao_weekly.yml` posta num canal do Slack, por Incoming Webhook
+(`RECOMENDACAO_SLACK_WEBHOOK_URL`), um rascunho de e-mail por edital aberto ainda não recomendado. Cada
+rascunho tem uma explicação do edital e até 8 pessoas do campus Serra com Lattes no Horizon ETL, cada
+uma com o porquê, que cita um projeto, artigo ou área dela. Grupos de pesquisa não entram. Só envia a
+partir da `main`; sem o segredo ou em outro branch, só mostra a prévia no log. Ver
+[docs/recomendacao_slack.md](docs/recomendacao_slack.md).
 
 Variável opcional para FINEP: **`REFERENCE_YEAR`** (ano de referência para filtrar por prazo de envio). Ver [docs/finep_source.md](docs/finep_source.md) e `.env.example`.
 
