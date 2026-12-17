@@ -1,12 +1,12 @@
 {
     "nome": "EDITAL FAPES Nº 10/2026 - DR. EMPREENDEDOR CAPIXABA",
-    "descrição": "Fomentar projetos de pesquisa e desenvolvimento de produtos ou processos inovadores, conduzidos por doutores apoiados por Instituições de Ensino Superior ou Pesquisa ou Instituições Científicas, Tecnológicas e de Inovação sediadas no Espírito Santo, visando transformar ideias inovadoras em empreendimentos potencialmente sustentáveis e fortalecer micro e pequenas empresas de base tecnológica.",
+    "descrição": "Fomentar projetos de pesquisa e desenvolvimento de produtos (bens e serviços) ou processos inovadores, conduzidos por doutores apoiados por Instituições de Ensino Superior ou Pesquisa ou Instituições Científicas, Tecnológicas e de Inovação, públicas ou privadas, sediadas no Espírito Santo, que transformem ideias inovadoras em empreendimentos potencialmente sustentáveis, promovendo a transferência de conhecimento e tecnologias geradas nas universidades e centros de pesquisa para o mercado, impulsionando a criação ou o fortalecimento de micro e pequenas empresas de base tecnológica.",
     "orgão_fomento": "FAPES",
     "categoria": "inovação",
     "status": "encerrado",
     "data_abertura": "2026-10-14",
     "data_encerramento": "2026-12-15",
-    "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_102026_dr-_empreendedor_capixaba_-_corrigido.pdf?v=1791989793000",
+    "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_102026_dr-_empreendedor_capixaba_-_corrigido.pdf?v=1791989793398",
     "cronograma": [
         {
             "evento": "Data publicação do edital",
@@ -14,12 +14,12 @@
             "chamada": "1ª chamada"
         },
         {
-            "evento": "Início do período de submissão no Sigfapes",
+            "evento": "Início da submissão no Sigfapes",
             "data": "2026-05-04",
             "chamada": "1ª chamada"
         },
         {
-            "evento": "Encerramento do período de submissão no Sigfapes",
+            "evento": "Encerramento da submissão no Sigfapes",
             "data": "2026-07-07",
             "chamada": "1ª chamada"
         },
@@ -59,17 +59,22 @@
             "chamada": "1ª chamada"
         },
         {
+            "evento": "Processo de contratação",
+            "data": "Até 5 (cinco) dias úteis da publicação do resultado homologado, com as datas previstas na instrução de contratação",
+            "chamada": "1ª chamada"
+        },
+        {
             "evento": "Data publicação do edital",
             "data": "2026-04-30",
             "chamada": "2ª chamada"
         },
         {
-            "evento": "Início do período de submissão no Sigfapes",
+            "evento": "Início da submissão no Sigfapes",
             "data": "2026-10-14",
             "chamada": "2ª chamada"
         },
         {
-            "evento": "Encerramento do período de submissão no Sigfapes",
+            "evento": "Encerramento da submissão no Sigfapes",
             "data": "2026-12-15",
             "chamada": "2ª chamada"
         },
@@ -107,19 +112,29 @@
             "evento": "Publicação do resultado preliminar da avaliação de mérito e apresentação oral",
             "data": "2027-03-19",
             "chamada": "2ª chamada"
+        },
+        {
+            "evento": "Processo de contratação",
+            "data": "Até 5 (cinco) dias úteis da publicação do resultado homologado, com as datas previstas na instrução de contratação",
+            "chamada": "2ª chamada"
         }
     ],
     "tags": [
-        "empreendedorismo",
-        "inovação",
-        "doutor",
-        "startups",
-        "tecnologia"
+        "empreendedorismo inovador",
+        "doutor empreendedor",
+        "subvenção econômica",
+        "FAPES",
+        "inovação tecnológica"
     ],
     "anexos": [
         {
+            "titulo": "EDITAL FAPES Nº 10/2026 - DR. EMPREENDEDOR CAPIXABA (2ª ALTERAÇÃO)",
+            "link": "https://fapes.es.gov.br/media/Editais/edital.pdf?v=1796407840504",
+            "tipo": "alteração"
+        },
+        {
             "titulo": "EDITAL FAPES Nº 10/2026 - DR. EMPREENDEDOR CAPIXABA (1ª ALTERAÇÃO)",
-            "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_10-2026_-_dr-_empreendedor_capixaba_-_1a_alteracao_.pdf?v=1791989790000",
+            "link": "https://fapes.es.gov.br/media/Portif%C3%B3lios/edital_fapes_no_10-2026_-_dr-_empreendedor_capixaba_-_1a_alteracao_.pdf?v=1791989790747",
             "tipo": "alteração"
         }
     ],
@@ -146,8 +161,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Avaliação da documentação",
-        "data": "2026-12-16"
+        "evento": "Publicação do resultado preliminar de habilitação",
+        "data": "2027-01-08"
     },
     "elegibilidade": {
         "titulacao_minima": "doutorado",
@@ -162,6 +177,7 @@
             "Linguística, Letras e Artes",
             "Multidisciplinar"
         ],
-        "requisitos_resumo": "Possuir título de doutor ou atestado de previsão de conclusão até a contratação, atuar no Espírito Santo e ser residente no estado."
-    }
+        "requisitos_resumo": "Possuir título de doutor, atuar no Estado do Espírito Santo e apresentar projeto de inovação."
+    },
+    "fonte_comunidade": null
 }
