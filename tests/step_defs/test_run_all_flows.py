@@ -13,7 +13,7 @@ from src.flow_health import FlowStats
 scenarios("../../docs/features/run_all_flows.feature")
 
 DAILY_FLOWS = [
-    "FAPES", "FINEP", "CONIF", "PRPPG_IFES", "PROEX_IFES", "CAPES", "CNPQ", "COMUNIDADE", "FONTES_COMUNIDADE",
+    "FAPES", "FINEP", "CONIF", "PRPPG_IFES", "PROEX_IFES", "CAPES", "CNPQ", "MCTI", "COMUNIDADE", "FONTES_COMUNIDADE",
 ]
 
 
@@ -173,6 +173,7 @@ def test_flow_commands_include_capes_and_cnpq_in_expected_order():
         "PROEX_IFES",
         "CAPES",
         "CNPQ",
+        "MCTI",
         "COMUNIDADE",
         "FONTES_COMUNIDADE",
     ]
@@ -187,6 +188,7 @@ def test_registry_keys_include_new_integrated_flows():
         "PROEX_IFES": "proex_ifes",
         "CAPES": "capes",
         "CNPQ": "cnpq",
+        "MCTI": "mcti",
         "COMUNIDADE": "comunidade",
         "FONTES_COMUNIDADE": "fontes_comunidade",
         "HORIZON": "horizon",
@@ -220,6 +222,7 @@ def test_main_runs_all_flows_in_sequence(monkeypatch, tmp_path):
         ("PROEX_IFES", "src.flows.ingest_proex_ifes_flow"),
         ("CAPES", "src.flows.ingest_capes_flow"),
         ("CNPQ", "src.flows.ingest_cnpq_flow"),
+        ("MCTI", "src.flows.ingest_mcti_flow"),
         ("COMUNIDADE", "src.flows.ingest_comunidade_flow"),
         ("FONTES_COMUNIDADE", "src.flows.ingest_fontes_comunidade_flow"),
     ]

@@ -73,7 +73,8 @@ def test_canonical_page(url, expected):
         ("https://www.finep.gov.br/chamadas-publicas", True),
         ("https://www.gov.br/cnpq/pt-br/chamadas", True),
         ("https://www.gov.br/capes/pt-br/editais", True),
-        ("https://www.gov.br/mcti/pt-br/editais", False),
+        ("https://www.gov.br/mcti/pt-br/editais", True),  # fonte própria desde a spec 021
+        ("https://www.gov.br/mme/pt-br/editais", False),
         ("https://prppg.ifes.edu.br/editais", True),
         ("https://ec.europa.eu/info/funding", True),
         ("https://prppg.ufes.br/editais", False),

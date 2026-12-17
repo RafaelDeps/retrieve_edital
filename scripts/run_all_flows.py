@@ -30,6 +30,8 @@ FLOW_COMMANDS = (
     ("PROEX_IFES", [sys.executable, "-m", "src.flows.ingest_proex_ifes_flow"]),
     ("CAPES", [sys.executable, "-m", "src.flows.ingest_capes_flow"]),
     ("CNPQ", [sys.executable, "-m", "src.flows.ingest_cnpq_flow"]),
+    # Depois do CNPq (spec 021): as notícias do MCTI pulam as chamadas do CNPq e da Finep.
+    ("MCTI", [sys.executable, "-m", "src.flows.ingest_mcti_flow"]),
     ("COMUNIDADE", [sys.executable, "-m", "src.flows.ingest_comunidade_flow"]),
     # Depois da COMUNIDADE: a fonte criada por uma indicação hoje já é lida hoje (spec 015).
     ("FONTES_COMUNIDADE", [sys.executable, "-m", "src.flows.ingest_fontes_comunidade_flow"]),
@@ -48,6 +50,7 @@ REGISTRY_KEYS = {
     "PROEX_IFES": "proex_ifes",
     "CAPES": "capes",
     "CNPQ": "cnpq",
+    "MCTI": "mcti",
     "HORIZON": "horizon",
     "COMUNIDADE": "comunidade",
     "FONTES_COMUNIDADE": "fontes_comunidade",
@@ -525,7 +528,7 @@ def resolve_flow_timeout(cli_value: Optional[int], environ=os.environ) -> int:
 
 # Fontes cujos editais passam por leitura de PDF com IA (OCR). Só eles ganham com
 # a reextração quando o prompt muda; FINEP e Horizon vêm de dados estruturados.
-OCR_SOURCES = frozenset({"fapes", "capes", "cnpq", "prppg_ifes", "proex_ifes", "conif"})
+OCR_SOURCES = frozenset({"fapes", "capes", "cnpq", "prppg_ifes", "proex_ifes", "conif", "mcti"})
 
 
 def select_reextraction_targets(output_dir: Path) -> dict[str, list[str]]:

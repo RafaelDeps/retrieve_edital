@@ -58,6 +58,7 @@ COVERED_PREFIXES = (
     "finep.gov.br",
     "www.gov.br/cnpq",
     "www.gov.br/capes",
+    "www.gov.br/mcti",
     "portal.conif.org.br",
     "sigpesq.ifes.edu.br",
     "proex.ifes.edu.br",

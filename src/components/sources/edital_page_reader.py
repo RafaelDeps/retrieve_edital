@@ -101,7 +101,9 @@ def _fetch_once(url: str, govbr_fetcher=None) -> Tuple[FetchedLink, Optional[str
         response = requests.get(url, timeout=FETCH_TIMEOUT_SEC, headers={"User-Agent": USER_AGENT})
         response.raise_for_status()
         content, content_type = response.content, (response.headers.get("content-type") or "").lower()
-    if "pdf" in (content_type or "") or url.lower().split("?")[0].endswith(".pdf"):
+    # O Google Drive serve o PDF como application/octet-stream (spec 021): vale a assinatura.
+    is_pdf_bytes = isinstance(content, bytes) and content[:5] == b"%PDF-"
+    if "pdf" in (content_type or "") or url.lower().split("?")[0].endswith(".pdf") or is_pdf_bytes:
         return FetchedLink(content=content, final_url=url), None
     html = (content or b"").decode("utf-8", errors="replace") if isinstance(content, bytes) else (content or "")
     soup = BeautifulSoup(html, "html.parser")
@@ -148,6 +150,9 @@ def as_fetched_link(value: Union[FetchedLink, LegacyFetch], url: str) -> Fetched
 
 def _document_kind(url: str) -> Optional[str]:
     path = urlparse(url).path.lower()
+    # O gov.br (Plone) serve o arquivo em ".../edital.pdf/@@display-file/file" (spec 021).
+    if "/@@display-file/" in path:
+        path = path.split("/@@display-file/", 1)[0]
     for extension, kind in PAGE_DOCUMENT_EXTENSIONS.items():
         if path.endswith(extension):
             return kind

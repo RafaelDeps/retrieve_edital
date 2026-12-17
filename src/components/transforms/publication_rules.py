@@ -81,6 +81,7 @@ SOURCE_PROFILES = {
     "PRPPG/IFES": ("estadual-ES", "prppg_ifes"),
     "PROEX/IFES": ("estadual-ES", "proex_ifes"),
     "HORIZON EUROPE": ("internacional", "horizon"),
+    "MCTI": ("nacional", "mcti"),
 }
 
 # Valores canônicos de `publico_alvo` (spec 011, issue #12): o vocabulário que
