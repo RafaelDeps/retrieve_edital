@@ -145,9 +145,9 @@ class Env:
             sink=LocalJSONSink(str(self.output)),
             client=self.client,
             processed_index_path=self.index,
-            # Spec 015: cadastro de fontes em tmp_path e nenhuma página de listagem
-            # (a promoção a fonte tem cenários próprios em fontes_comunidade.feature).
-            store_path=str(self.tmp / "fontes_comunidade.json"),
+            # Spec 022: registro dos pedidos em tmp_path e nenhuma página de listagem
+            # (o pedido de geração tem cenários próprios em geracao_fontes.feature).
+            registry_path=str(self.tmp / "fontes_indicadas.json"),
             fetch_html=self.no_listing,
             today=TODAY,
         )

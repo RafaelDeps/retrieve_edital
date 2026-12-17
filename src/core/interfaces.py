@@ -108,6 +108,14 @@ class IExtractionService(ABC):
         """
         raise NotImplementedError
 
+    def generate_text(self, prompt: str, system: str = "") -> str:
+        """
+        Texto livre da IA para um pedido (spec 022: gera o scraper de uma página indicada).
+        Devolve o texto cru da resposta, que pode ser JSON `{"codigo": "..."}` ou um bloco de código.
+        Levanta `AIUnavailableError` quando a IA não está disponível nesta execução.
+        """
+        raise NotImplementedError
+
     @abstractmethod
     def classify_document_titles(self, titles: List[str]) -> Dict[str, str]:
         """Maps each title to "edital", "anexo" or "alteração". Never raises."""

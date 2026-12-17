@@ -21,7 +21,7 @@ Documentação detalhada: [docs/etl_architecture.md](docs/etl_architecture.md).
 | **CONIF** | `ConifSource` | Editais do portal CONIF, restritos ao ano corrente, com deduplicação por `registry/processed_editais.json` e leitura do PDF principal por IA | `data/output/*.json` |
 | **MCTI** | `MctiSource` | Notícias do MCTI (a página oficial de editais pede login): só as de edital, sem IA; pula as chamadas do CNPq e da Finep; lê o documento do edital (PDF, Google Drive ou página) e passa pela checagem contra o acervo. Ver [docs/mcti_source.md](docs/mcti_source.md) | `data/output/*.json` |
 | **Comunidade** | `ComunidadeSource` | Editais indicados pelo formulário "Contribua" do portal (issues `[Indicação]`); filtro de tema sem IA e pela IA, resposta na própria issue com `PORTAL_ISSUES_TOKEN`. Ver [docs/comunidade_source.md](docs/comunidade_source.md) | `data/output/*.json` |
-| **Fontes da comunidade** | `FontesComunidadeSource` | A página de editais de cada instituição indicada vira fonte diária (`registry/fontes_comunidade.json`), com tetos de custo e desativação automática. Ver [docs/fontes_comunidade.md](docs/fontes_comunidade.md) | `data/output/*.json` |
+| **Fontes indicadas** | `IndicadaSource` | Cada página de editais indicada pela comunidade vira um **scraper gerado por IA e aprovado em PR** (`src/components/sources/indicadas/`), lido todo dia com as regras comuns, com saúde de 14 dias e PR de correção. Ver [docs/indicadas_source.md](docs/indicadas_source.md) | `data/output/*.json` |
 
 ### Como rodar
 

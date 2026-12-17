@@ -393,6 +393,22 @@ class MistralExtractionService(IExtractionService):
             data = None
         return extraction_prompts.parse_listing_response(data)
 
+    def generate_text(self, prompt: str, system: str = "") -> str:
+        """Texto livre para a geração de scrapers (spec 022). Cota zerada vira `AIUnavailableError`."""
+        from src.components.transforms.extraction_service import AIUnavailableError
+
+        messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+        try:
+            response = _call_with_rate_limit_retry(
+                lambda: self.client.chat.complete(model=self.llm_model, messages=messages),
+                context="generate_text",
+            )
+        except Exception as e:
+            if _is_non_retryable_quota_or_tier_error(e):
+                raise AIUnavailableError(f"cota da Mistral: {e}") from e
+            raise
+        return response.choices[0].message.content or ""
+
     def categorize_finep_by_description(self, description: str) -> str:
         """
         Classifica um edital FINEP em uma das categorias, com base na descrição.

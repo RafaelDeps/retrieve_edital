@@ -63,6 +63,17 @@ class IndicacoesClient:
         if response.status_code not in (200, 201):
             raise requests.HTTPError(f"comentário na indicação #{number}: HTTP {response.status_code}")
 
+    def add_labels(self, number: int, labels: List[str]) -> None:
+        """Rótulos na issue (spec 022: estado da indicação). Falha aqui não impede a resposta."""
+        response = self.session.post(
+            f"{GITHUB_API}/repos/{self.repo}/issues/{number}/labels",
+            json={"labels": list(labels)},
+            headers=self._headers(self._reply_token),
+            timeout=TIMEOUT_SEC,
+        )
+        if response.status_code not in (200, 201):
+            raise requests.HTTPError(f"rótulo na indicação #{number}: HTTP {response.status_code}")
+
     def close(self, number: int) -> None:
         response = self.session.patch(
             f"{GITHUB_API}/repos/{self.repo}/issues/{number}",

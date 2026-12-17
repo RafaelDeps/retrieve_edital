@@ -28,3 +28,6 @@ venv*.bak/
 # Project specifics
 .gemini/
 .env
+
+# Pasta de trabalho da geração de scrapers (spec 022)
+work/

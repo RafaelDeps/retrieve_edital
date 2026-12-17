@@ -27,11 +27,12 @@ RafaelDeps/portal_edital#11.
 indicados pelo formulário do portal e aceitos pelo coletor. Estes também trazem a tag
 `indicação da comunidade`. Ver `docs/comunidade_source.md`.
 
-### `fonte_comunidade` (spec 015)
+### `fonte_comunidade` (spec 015) e `fonte_key` dos scrapers indicados (spec 022)
 
-Desde a spec 015, a página de editais de uma instituição indicada pode virar fonte lida todo dia
-(`docs/fontes_comunidade.md`). Os editais achados assim continuam com `fonte_key: "comunidade"` e a
-tag `indicação da comunidade`, e ganham o campo aditivo:
+Desde a spec 022, a página de editais de uma instituição indicada vira um scraper aprovado em PR e lido
+todo dia (`docs/indicadas_source.md`). **Ponto de contato com o portal:** os editais achados assim
+trazem a **`fonte_key` do próprio scraper** (um valor novo por scraper aprovado, ex.: `ufmg_prpq`, antes
+`comunidade`), a tag `indicação da comunidade` e o campo aditivo (inalterado):
 
 ```json
 "fonte_comunidade": {
@@ -41,7 +42,7 @@ tag `indicação da comunidade`, e ganham o campo aditivo:
 }
 ```
 
-- Objeto só nos editais da leitura diária de uma fonte da comunidade; `null` em todos os outros,
+- Objeto só nos editais da leitura diária de um scraper indicado; `null` em todos os outros,
   inclusive na indicação avulsa.
 - Arquivos gravados antes da spec 015 não têm a chave até serem regravados: **ausente = `null`**.
 - Nenhum outro campo muda.

@@ -86,3 +86,93 @@ jobs:
         git commit -m "chore: atualiza dados raspados dos editais [skip ci]"
         git pull --rebase origin "$GITHUB_REF_NAME"
         git push origin "HEAD:$GITHUB_REF_NAME"
+
+  # Spec 022: gera o scraper de cada indicação e abre PR para o mantenedor aprovar. O código gerado só roda
+  # num subprocesso sem ambiente (src/indicadas/sandbox.py); a chave da IA fica só no passo "Gerar", o token
+  # de PR só no passo "Abrir PRs" e o token das issues só no passo "Responder". Nenhum passo recebe segredo
+  # que não use.
+  gerar-fontes:
+    needs: scrape-editais
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ github.ref_name }}
+        fetch-depth: 0
+        # O código gerado nunca vê credencial: nada de token em .git/config.
+        persist-credentials: false
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Install Playwright browsers
+      run: playwright install chromium --with-deps
+
+    - name: Gerar scrapers das indicações
+      env:
+        LLM_PROVIDER: gemini
+        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: python scripts/gerar_fontes.py
+
+    - name: Registrar o estado dos pedidos
+      if: ${{ !cancelled() }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add -- registry
+        if git diff --staged --quiet; then
+          echo "Nada a commitar."
+          exit 0
+        fi
+        git commit -m "chore: atualiza o estado das indicações [skip ci]"
+        git pull --rebase origin "$GITHUB_REF_NAME"
+        git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$GITHUB_REF_NAME"
+
+    - name: Abrir os PRs
+      if: ${{ !cancelled() }}
+      env:
+        GERACAO_PR_TOKEN: ${{ secrets.GERACAO_PR_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: python scripts/abrir_prs_fontes.py
+
+    - name: Responder as indicações
+      if: ${{ !cancelled() }}
+      env:
+        PORTAL_ISSUES_TOKEN: ${{ secrets.PORTAL_ISSUES_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: python scripts/responder_indicacoes.py
+
+    - name: Registrar os PRs e as respostas
+      if: ${{ !cancelled() }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add -- registry
+        if git diff --staged --quiet; then
+          echo "Nada a commitar."
+          exit 0
+        fi
+        git commit -m "chore: registra os PRs e as respostas das indicações [skip ci]"
+        git pull --rebase origin "$GITHUB_REF_NAME"
+        git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$GITHUB_REF_NAME"

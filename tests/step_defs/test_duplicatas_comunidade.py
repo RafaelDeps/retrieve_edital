@@ -20,13 +20,14 @@ import requests
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from src import community_complements_store as complements
-from src import community_sources_store as store
+from src import indicadas_store as store
 from src import rejection_store
 from src.components.sinks.json_sink import LocalJSONSink
 from src.components.sources.edital_page_reader import FetchedLink
 from src.components.transforms.edital_normalizer import EditalNormalizer
 from src.components.transforms.extraction_prompts import map_to_domain
-from src.flows import ingest_fontes_comunidade_flow as flow
+from tests.fakes.scraper_factory import write_scraper
+from src.flows import ingest_indicadas_flow as flow
 
 scenarios("../../docs/features/duplicatas_comunidade.feature")
 
@@ -95,7 +96,9 @@ class Env:
         self.archive = tmp_path / "data" / "arquivo"
         self.registry_dir = tmp_path / "registry"
         self.registry_dir.mkdir()
-        self.store_path = str(self.registry_dir / "fontes_comunidade.json")
+        self.store_path = str(self.registry_dir / "fontes_indicadas.json")
+        self.scrapers = tmp_path / "indicadas"
+        self.scrapers.mkdir()
         self.index = str(self.registry_dir / "processed_editais.json")
         self.rejected = str(self.registry_dir / "rejected_editais.json")
         self.complements_path = complements.path_next_to(self.index)
@@ -158,16 +161,16 @@ class Env:
         return LocalJSONSink(str(self.output), archive_dir=str(self.archive))
 
     def run(self, day):
-        if not self.registry:
-            store.add(self.registry, LISTING, "UNIVERSIDADE EXEMPLO", 30, LISTING, store.DISCOVERY_FORM, date(2026, 12, 1))
-        if not Path(self.store_path).exists():
-            store.save(self.registry, self.store_path)
+        if not list(self.scrapers.glob("*.py")):
+            write_scraper(self.scrapers, LISTING, "UNIVERSIDADE EXEMPLO")
         self.use_day(day)
         before = len(self.ai.calls)
         flow.run_pipeline(
             transform=EditalNormalizer(extraction_service=self.ai, today=day),
             sink=self.sink(),
-            store_path=self.store_path,
+            registry_path=self.store_path,
+            scrapers_dir=str(self.scrapers),
+            alerts_client=SimpleNamespace(can_write=False),
             processed_index_path=self.index,
             today=day,
             source_options={
@@ -382,7 +385,7 @@ def community_runs(env, day):
         sink=env.sink(),
         client=env.client,
         processed_index_path=env.index,
-        store_path=env.store_path,
+        registry_path=env.store_path,
         fetch_html=lambda url: (_ for _ in ()).throw(requests.ConnectionError("sem rede")),
         today=today,
         source_options={"fetch": env.fetch, "known_links": lambda: set()},

@@ -23,9 +23,9 @@ SOURCES = (
     "horizon",
     # Notícias do MCTI (spec 021): o índice guarda o documento do edital.
     "mcti",
-    # Leitura diária das fontes da comunidade (spec 015). O JSON do edital
-    # continua com fonte_key "comunidade"; só o índice tem chave própria.
-    "fontes_comunidade",
+    # Leitura diária dos scrapers indicados e aprovados (spec 022). O JSON do edital leva a `fonte_key` do
+    # próprio scraper; só o índice tem esta chave.
+    "indicadas",
 )
 
 

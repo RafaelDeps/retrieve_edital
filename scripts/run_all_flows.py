@@ -33,8 +33,8 @@ FLOW_COMMANDS = (
     # Depois do CNPq (spec 021): as notícias do MCTI pulam as chamadas do CNPq e da Finep.
     ("MCTI", [sys.executable, "-m", "src.flows.ingest_mcti_flow"]),
     ("COMUNIDADE", [sys.executable, "-m", "src.flows.ingest_comunidade_flow"]),
-    # Depois da COMUNIDADE: a fonte criada por uma indicação hoje já é lida hoje (spec 015).
-    ("FONTES_COMUNIDADE", [sys.executable, "-m", "src.flows.ingest_fontes_comunidade_flow"]),
+    # Depois da COMUNIDADE: um scraper aprovado ontem já é lido hoje, e a saúde dele decide a correção (spec 022).
+    ("INDICADAS", [sys.executable, "-m", "src.flows.ingest_indicadas_flow"]),
 )
 # Fontes que só rodam quando citadas em --only. O Horizon Europe tem cadência
 # semanal (dataset de ~126 MB que muda pouco) e roda no workflow próprio com
@@ -53,14 +53,14 @@ REGISTRY_KEYS = {
     "MCTI": "mcti",
     "HORIZON": "horizon",
     "COMUNIDADE": "comunidade",
-    "FONTES_COMUNIDADE": "fontes_comunidade",
+    "INDICADAS": "indicadas",
 }
 # Fontes em que zero itens na origem é o normal, não sinal de quebra: sem
 # indicações abertas no portal, a fonte da comunidade não tem o que ler (spec 009);
-# sem fontes da comunidade cadastradas, a leitura diária também não (spec 015).
+# sem scrapers indicados aprovados, a leitura diária também não (spec 022).
 EMPTY_SOURCE_MESSAGES = {
     "comunidade": "Nenhuma indicação aberta.",
-    "fontes_comunidade": "Nenhuma fonte da comunidade ativa.",
+    "indicadas": "Nenhum scraper indicado ativo.",
 }
 EMPTY_SOURCE_IS_NORMAL = frozenset(EMPTY_SOURCE_MESSAGES)
 LOG_PATH = Path("docs/flow_processing_log.md")

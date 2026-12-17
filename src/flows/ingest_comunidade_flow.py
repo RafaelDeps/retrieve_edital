@@ -11,14 +11,14 @@ from src.components.sources.comunidade_source import (
     ComunidadeSource,
 )
 from src.components.sources.github_issues import IndicacoesClient
-from src.components.sources.listing_discovery import discover_listing
 from src.components.transforms.collection_guard import JOINED_REPLY
 from src import community_complements_store as complements
-from src import community_sources_store as store
+from src import indicadas_store as store
 from src.core.interfaces import ISink, ISource, ITransform
 from src.domain.models import EditalDomain, RawEdital
 from src.flows.common import FlowSpec, PipelineResult, run_standard_pipeline, transform_error_ttl_days
 from src import rejection_store  # noqa: F401  (os testes trocam funções deste módulo)
+from src.indicadas import enqueue, replies as indicadas_replies
 from src.processed_store import DEFAULT_PATH
 
 load_dotenv()
@@ -27,7 +27,8 @@ logger = logging.getLogger(__name__)
 
 SPEC = FlowSpec("comunidade", "Indicações da comunidade", check_collection=True)
 SIGNATURE = "\n\n— coletor do Portal de Editais (resposta automática)"
-MONITORING_PHRASE = "📡 A partir de agora o portal acompanha os editais de {instituicao} em {pagina}."
+# Spec 022: a página de editais da instituição vira um pedido de geração de scraper (PR aprovado depois).
+GENERATION_PHRASE = indicadas_replies.RECEIVED
 # Spec 017: respostas da checagem contra o acervo.
 DUPLICATE_REPLY = "✅ Já está no portal por {fonte}: {link}"
 PENDING_REPLY = (
@@ -42,7 +43,7 @@ def run_pipeline(
     sink: Optional[ISink[EditalDomain]] = None,
     client: Optional[IndicacoesClient] = None,
     processed_index_path: str = DEFAULT_PATH,
-    store_path: str = store.DEFAULT_PATH,
+    registry_path: str = store.DEFAULT_PATH,
     fetch_html: Optional[Callable[[str], str]] = None,
     today: Optional[date] = None,
     source_options: Optional[Dict] = None,
@@ -53,9 +54,9 @@ def run_pipeline(
     O roteiro comum lê, filtra, publica e registra; depois, cada indicação lida
     recebe a resposta na própria issue (só com PORTAL_ISSUES_TOKEN).
 
-    Spec 015: a indicação publicada nesta execução promove a página de editais
-    da instituição a fonte da comunidade (`promote_published`), e as fontes
-    pendentes da semana anterior são ativadas no começo (`activate_pending`).
+    Spec 022: a indicação publicada nesta execução vira um pedido de geração do scraper da página de
+    editais da instituição (`promote_published`), e as issues "[Fonte]" do formulário também
+    (`enqueue.from_source_forms`). O scraper chega como PR e só depois de aprovado a página é lida.
     """
     from src.components.transforms.edital_normalizer import EditalNormalizer
 
@@ -64,13 +65,12 @@ def run_pipeline(
     extraction_service = getattr(transform, "extraction_service", None)
     today = today or date.today()
     if fetch_html is None:
-        from src.components.sources.fontes_comunidade_source import ListingFetcher
+        from src.components.sources.listing_fetcher import ListingFetcher
 
         fetch_html = ListingFetcher(source_name="Comunidade")
     built = {}
-    activate_pending(client, today, store_path, extraction_service, fetch_html)
-    # Spec 018: issues "[Fonte]" do formulário "Indicar fonte de editais".
-    handle_source_forms(client, today, store_path, extraction_service, fetch_html)
+    # Spec 018: issues "[Fonte]" do formulário "Indicar fonte de editais" viram pedidos de geração.
+    handle_source_forms(client, today, registry_path, extraction_service, fetch_html)
 
     def make_source(seen):
         reasons = rejection_store.get_active_reasons(SPEC.fonte_key)
@@ -93,7 +93,7 @@ def run_pipeline(
         today=today,
     )
     read_source = source or built.get("source")
-    monitoring = promote_published(read_source, result, extraction_service, today, store_path, fetch_html)
+    monitoring = promote_published(read_source, result, extraction_service, today, registry_path, fetch_html)
     reply_all(read_source, result, client, monitoring)
     send_queued_replies(client, processed_index_path)
     return result
@@ -137,67 +137,18 @@ def send_queued_replies(client, processed_index_path: str) -> int:
     return sent
 
 
-def handle_source_forms(client, today: date, store_path: str, extraction_service, fetch_html) -> int:
+def handle_source_forms(client, today: date, registry_path: str, extraction_service, fetch_html) -> int:
     """
-    Cadastra as fontes indicadas pelo formulário do portal e responde as issues
-    (spec 018). Uma falha aqui só vai para o log: as indicações de edital seguem.
+    Pedidos de geração a partir das issues "[Fonte]" do formulário do portal (spec 018 e 022). Uma falha aqui
+    só vai para o log: as indicações de edital seguem.
     """
-    from src.flows.source_suggestions import register_suggested_sources
-
     if extraction_service is None or fetch_html is None:
         return 0
     try:
-        outcome = register_suggested_sources(client, today, store_path, extraction_service, fetch_html)
-    except store.CommunitySourcesError as exc:
+        return enqueue.from_source_forms(client, today, registry_path, extraction_service, fetch_html)
+    except store.IndicadasStoreError as exc:
         logger.error("Formulários de fonte não tratados: %s", exc)
         return 0
-    if not outcome.replies:
-        return 0
-    if not getattr(client, "can_reply", False):
-        logger.info("Respostas de fonte puladas (sem PORTAL_ISSUES_TOKEN): %s.", len(outcome.replies))
-        return 0
-    sent = 0
-    for number, text, close in outcome.replies:
-        try:
-            client.comment(number, text + SIGNATURE)
-            if close:
-                client.close(number)
-            sent += 1
-        except Exception as exc:
-            logger.error("Falha ao responder o formulário de fonte #%s: %s", number, exc)
-    return sent
-
-
-def monitoring_phrase(entry: Dict) -> str:
-    return MONITORING_PHRASE.format(
-        instituicao=entry.get("instituicao") or entry.get("dominio") or "", pagina=entry["pagina"]
-    )
-
-
-def _promote_one(data, link, fields, issue, agency, extraction_service, fetch_html, today) -> Optional[Dict]:
-    """A fonte cadastrada a partir de uma indicação publicada, ou None (com o motivo no log)."""
-    if store.is_covered(link):
-        logger.info("Indicação #%s: edital de fonte própria; sem fonte nova.", issue)
-        return None
-    found = discover_listing(
-        link,
-        fields.get("pagina_editais", ""),
-        fetch_html,
-        extraction_service,
-        blocked=lambda page: store.creation_block(data, page, today, check_weekly=False),
-    )
-    if found.page is None:
-        logger.info("Indicação #%s: sem fonte nova (%s).", issue, found.motivo)
-        return None
-    pending_reason = ""
-    if found.pendente:
-        pending_reason = store.PENDING_AI
-    elif store.weekly_cap_reached(data, today):
-        pending_reason = store.BLOCK_WEEKLY_CAP
-    # Quem publica a lista é a instituição do formulário; o órgão lido do edital
-    # pode ser só o financiador (PIC Jr da UFMG saiu como "FAPEMIG", 10/12/2026).
-    institution = (fields.get("orgao") or agency or "").strip()
-    return store.add(data, found.page, institution, issue, link, found.descoberta, today, pending_reason)
 
 
 def promote_published(
@@ -205,105 +156,44 @@ def promote_published(
     result: PipelineResult,
     extraction_service,
     today: date,
-    store_path: str = store.DEFAULT_PATH,
+    registry_path: str = store.DEFAULT_PATH,
     fetch_html: Optional[Callable[[str], str]] = None,
 ) -> Dict[str, str]:
     """
-    Cada indicação publicada nesta execução tenta virar fonte da comunidade
-    (spec 015). Devolve `{link: frase 📡}` das fontes que nasceram ativas; uma
-    falha aqui só vai para o log, nunca impede a resposta na issue.
+    Cada indicação publicada nesta execução vira um pedido de geração do scraper da página de editais da
+    instituição (spec 022). Devolve `{link: frase}` dos pedidos criados, que a resposta da indicação repete;
+    uma falha aqui só vai para o log, nunca impede a resposta na issue.
     """
     issues = getattr(source, "issues_by_link", None) or {}
     published = [link for link in result.persisted if link in issues]
     if not published or extraction_service is None or fetch_html is None:
         return {}
     try:
-        data = store.load(store_path)
-    except store.CommunitySourcesError as exc:
-        logger.error("Promoção a fonte da comunidade pulada: %s", exc)
+        data = store.load(registry_path)
+    except store.IndicadasStoreError as exc:
+        logger.error("Pedido de geração pulado: %s", exc)
         return {}
     fields_by_link = getattr(source, "fields_by_link", None) or {}
     phrases: Dict[str, str] = {}
     changed = False
     for link in published:
         try:
-            entry = _promote_one(
-                data, link, fields_by_link.get(link, {}), issues[link],
-                result.agencies.get(link, ""), extraction_service, fetch_html, today,
+            pedido = enqueue.from_published(
+                data, link, fields_by_link.get(link, {}), issues[link], result.agencies.get(link, ""),
+                extraction_service, fetch_html, today,
             )
         except Exception as exc:
-            logger.error("Promoção da indicação #%s falhou (%s): %s", issues[link], type(exc).__name__, exc)
+            logger.error("Pedido da indicação #%s falhou (%s): %s", issues[link], type(exc).__name__, exc)
             continue
-        if entry is None:
+        if pedido is None:
             continue
         changed = True
-        if entry["estado"] == store.STATE_ACTIVE:
-            phrases[link] = monitoring_phrase(entry)
+        # A frase vai junto com a resposta de "publicado": o passo de respostas não a repete.
+        pedido["resposta_enviada"] = "pendente"
+        phrases[link] = GENERATION_PHRASE
     if changed:
-        store.save(data, store_path)
+        store.save(data, registry_path)
     return phrases
-
-
-def activate_pending(
-    client,
-    today: date,
-    store_path: str = store.DEFAULT_PATH,
-    extraction_service=None,
-    fetch_html: Optional[Callable[[str], str]] = None,
-) -> int:
-    """
-    Ativa as fontes pendentes dentro do teto semanal e avisa na issue de origem.
-    As pendentes por "IA indisponível" refazem a confirmação primeiro.
-    """
-    try:
-        data = store.load(store_path)
-    except store.CommunitySourcesError as exc:
-        logger.error("Fontes pendentes não verificadas: %s", exc)
-        return 0
-    activated, changed = [], False
-    for entry in store.pending(data):
-        page = entry["pagina"]
-        if store.is_covered(page):
-            store.disable(data, page, store.BLOCK_COVERED, today)
-            changed = True
-            continue
-        if store.weekly_cap_reached(data, today):
-            break
-        if entry.get("motivo_pendencia") == store.PENDING_AI:
-            if extraction_service is None or fetch_html is None:
-                continue
-            found = discover_listing(entry.get("edital_origem") or page, page, fetch_html, extraction_service)
-            if found.pendente:
-                continue
-            if found.page is None:
-                store.disable(data, page, f"página não confirmada ({found.motivo})", today)
-                changed = True
-                continue
-        store.activate(data, page, today)
-        activated.append(entry)
-        changed = True
-    if changed:
-        store.save(data, store_path)
-    for entry in activated:
-        _announce(client, entry)
-    return len(activated)
-
-
-def _announce(client, entry: Dict) -> None:
-    number = entry.get("issue")
-    if not number:
-        return
-    if not getattr(client, "can_reply", False):
-        logger.info("Aviso de fonte ativada pulado (sem PORTAL_ISSUES_TOKEN): #%s.", number)
-        return
-    try:
-        client.comment(number, monitoring_phrase(entry) + SIGNATURE)
-        # Fonte pedida pelo formulário (spec 018): a issue ficou aberta à espera da
-        # ativação; agora está resolvida.
-        if entry.get("origem") == store.ORIGIN_FORM_SOURCE:
-            client.close(number)
-    except Exception as exc:
-        logger.error("Falha ao avisar a indicação #%s da fonte ativada: %s", number, exc)
 
 
 def build_replies(source, result: PipelineResult, monitoring: Optional[Dict[str, str]] = None) -> list:

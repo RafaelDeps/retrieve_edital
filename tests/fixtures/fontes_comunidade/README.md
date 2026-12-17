@@ -1,4 +1,4 @@
-# Fixtures da spec 015 (fontes da comunidade)
+# Fixtures da spec 015 (fontes da comunidade), hoje usadas pela descoberta da página (spec 022)
 
 Páginas reais baixadas em 10/12/2026 e reduzidas ao essencial: os `<a>` são os
 originais (texto e `href`), a estrutura de menu (`nav`, `header`, `footer`) foi
