@@ -197,3 +197,58 @@ def test_amendment_limit(limit, expected):
     })
     read_from_page(page("pagina_com_retificacao.html", EXEMPLO), documents, max_alteracoes=limit)
     assert len(documents.calls) == expected
+
+
+# ---- desvio pelo Jina fora do gov.br (teste real de 18/12/2026) -----------------------------------------
+
+
+class _JinaOnly:
+    """Fetcher do desvio: devolve o texto como o Jina Reader devolveria um PDF."""
+
+    def __init__(self):
+        self.urls = []
+
+    def get_document(self, url):
+        self.urls.append(url)
+        return SimpleNamespace(text="EDITAL PRPq 09/2026 - PIC-JR. Inscrições até 10/02/2027.", content=None, content_type="")
+
+
+def _refused(url, timeout, headers):
+    import requests as _requests
+
+    raise _requests.ConnectionError("Connection refused")
+
+
+def test_a_document_outside_gov_br_refused_by_the_host_goes_through_the_jina(monkeypatch):
+    # Caso real: a UFMG recusa conexões dos servidores do GitHub; o PDF do PIC Jr 09/2026 não abria.
+    url = "https://www.ufmg.br/prpq/wp-content/uploads/2026/09/Edital-09_2026-PIC-JR-FAPEMIG.docx.pdf"
+    jina = _JinaOnly()
+    monkeypatch.setattr(reader.requests, "get", _refused)
+    monkeypatch.setattr(reader, "_detour_fetcher", lambda host: jina)
+    found = fetch_link(url)
+    assert jina.urls == [url]
+    assert found.text.startswith("EDITAL PRPq 09/2026") and not found.is_page and found.final_url == url
+
+
+def test_an_http_error_outside_gov_br_is_not_sent_to_the_jina(monkeypatch):
+    import requests as _requests
+
+    def not_found(url, timeout, headers):
+        return SimpleNamespace(content=b"", headers={}, raise_for_status=lambda: (_ for _ in ()).throw(_requests.HTTPError("404")))
+
+    jina = _JinaOnly()
+    monkeypatch.setattr(reader.requests, "get", not_found)
+    monkeypatch.setattr(reader, "_detour_fetcher", lambda host: jina)
+    with pytest.raises(_requests.HTTPError):
+        fetch_link("https://www.ufmg.br/prpq/nao-existe.pdf")
+    assert jina.urls == []
+
+
+def test_the_detour_fetcher_is_one_per_host_and_starts_in_jina_mode():
+    reader._DETOUR_FETCHERS.clear()
+    first = reader._detour_fetcher("www.ufmg.br")
+    assert reader._detour_fetcher("www.ufmg.br") is first and reader._detour_fetcher("fapemig.br") is not first
+    from src.components.sources.govbr_fetcher import MODE_JINA
+
+    assert first.mode == MODE_JINA
+    reader._DETOUR_FETCHERS.clear()

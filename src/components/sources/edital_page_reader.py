@@ -88,6 +88,24 @@ class PageReading:
 # ---- download ------------------------------------------------------------------------
 
 
+_DETOUR_FETCHERS: Dict[str, Any] = {}
+
+
+def _detour_fetcher(host: str):
+    """
+    O acesso pelo Jina Reader para um host fora do gov.br que recusou a conexão direta: um por host
+    na execução, já no modo Jina (o acesso direto acabou de falhar).
+    """
+    fetcher = _DETOUR_FETCHERS.get(host)
+    if fetcher is None:
+        from src.components.sources.govbr_fetcher import MODE_JINA, GovBrFetcher
+
+        fetcher = GovBrFetcher(source_name=f"Documentos ({host})")
+        fetcher.mode = MODE_JINA
+        _DETOUR_FETCHERS[host] = fetcher
+    return fetcher
+
+
 def _fetch_once(url: str, govbr_fetcher=None) -> Tuple[FetchedLink, Optional[str]]:
     """Um acesso: (o que veio, destino do meta refresh ou None)."""
     host = urlparse(url).netloc.lower()
@@ -98,9 +116,19 @@ def _fetch_once(url: str, govbr_fetcher=None) -> Tuple[FetchedLink, Optional[str
             return FetchedLink(text=document.text, final_url=url), None
         content, content_type = document.content, document.content_type
     else:
-        response = requests.get(url, timeout=FETCH_TIMEOUT_SEC, headers={"User-Agent": USER_AGENT})
-        response.raise_for_status()
-        content, content_type = response.content, (response.headers.get("content-type") or "").lower()
+        try:
+            response = requests.get(url, timeout=FETCH_TIMEOUT_SEC, headers={"User-Agent": USER_AGENT})
+            response.raise_for_status()
+            content, content_type = response.content, (response.headers.get("content-type") or "").lower()
+        except (requests.ConnectionError, requests.ConnectTimeout) as exc:
+            # Sites que recusam os servidores do GitHub (a UFMG, no teste real de 18/12/2026): o documento
+            # vai pelo mesmo desvio do Jina Reader que a página de listagem já usava. Erro HTTP não desvia.
+            logger.warning("%s recusou a conexão direta (%s); documento pelo Jina Reader: %s",
+                           host, type(exc).__name__, url)
+            document = _detour_fetcher(host).get_document(url)
+            if document.text is not None:
+                return FetchedLink(text=document.text, final_url=url), None
+            content, content_type = document.content, document.content_type
     # O Google Drive serve o PDF como application/octet-stream (spec 021): vale a assinatura.
     is_pdf_bytes = isinstance(content, bytes) and content[:5] == b"%PDF-"
     if "pdf" in (content_type or "") or url.lower().split("?")[0].endswith(".pdf") or is_pdf_bytes:
