@@ -168,8 +168,13 @@ def extract_code(text: str) -> Optional[str]:
             data = json.loads(text)
         except ValueError:
             data = None
-        if isinstance(data, dict) and isinstance(data.get("codigo"), str) and "extrair_links" in data["codigo"]:
-            return data["codigo"]
+        # Em modo JSON a IA pode devolver o arquivo em "codigo" (ou outra chave), às vezes ainda com o bloco
+        # ```python dentro da string (execução real de 18/12/2026): o bloco é desembrulhado.
+        values = [data.get("codigo")] + list(data.values()) if isinstance(data, dict) else []
+        for value in values:
+            if isinstance(value, str) and "extrair_links" in value:
+                inner = _FENCE.findall(value + ("\n```" if value.count("```") % 2 else ""))
+                return next((block for block in inner if "extrair_links" in block), value)
     for block in _FENCE.findall(text):
         if "extrair_links" in block:
             return block
@@ -248,6 +253,8 @@ def attempt(
     Uma tentativa de gerar o scraper. `AIUnavailableError` sobe (não é tentativa); qualquer outra falha vira
     `Attempt(ok=False, falha=…)` e não deixa arquivo para trás.
     """
+    # O isolamento roda o scraper noutra pasta: um caminho relativo ("work/i27", como no CI) não seria achado.
+    staging_root = os.path.abspath(staging_root)
     prompt = build_prompt(request, reduce_html(html), example_code, previous_failure)
     code = extract_code(ai.generate_text(prompt, SYSTEM_PROMPT))
     if code is None:

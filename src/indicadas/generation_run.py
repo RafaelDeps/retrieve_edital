@@ -121,6 +121,7 @@ def run(
 ) -> RunSummary:
     """O passo inteiro; grava o registro e `resultado.json`, e devolve o resumo."""
     summary = RunSummary()
+    work_dir = os.path.abspath(work_dir)  # o passo de PR lê `staging` do resultado: sempre absoluto
     data = store.load(registry_path)
     _release_stale(data, today)
     waiting = store.pending(data)

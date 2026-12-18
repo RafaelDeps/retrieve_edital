@@ -166,3 +166,19 @@ def test_the_hostile_code_is_never_executed(tmp_path):
     hostil = EXEMPLO.replace("NOME =", f'open({str(marcador)!r}, "w").write("x")\nNOME =', 1)
     result = _attempt(tmp_path, FakeScraperAI([_bloco(hostil)]))
     assert not result.ok and not marcador.exists()
+
+
+def test_a_relative_work_folder_works_like_in_the_ci(tmp_path, monkeypatch):
+    # Real case (18/12/2026, RafaelDeps/portal_edital#27): the CI passes "work" (relative); the sandbox runs in a
+    # temporary folder, so the scraper path must be absolute or the file is not found.
+    monkeypatch.chdir(tmp_path)
+    result = generator.attempt(FakeScraperAI([_bloco(EXEMPLO)]), _request(), HTML, "work/i27", example_code=EXEMPLO)
+    assert result.ok, result.falha
+    assert all(Path(path).is_absolute() for path in result.arquivos)
+
+
+@pytest.mark.parametrize("key", ["codigo", "code", "arquivo"])
+def test_a_fenced_block_inside_the_json_answer_is_unwrapped(key):
+    # Gemini in JSON mode puts the ```python block inside the JSON string (real run, 18/12/2026).
+    answer = json.dumps({key: "```python\ndef extrair_links(html, url):\n    return []\n```"})
+    assert generator.extract_code(answer).strip() == "def extrair_links(html, url):\n    return []"
