@@ -12,6 +12,7 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-18 15:03:07 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 395 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-18 14:47:15 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 395 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-18 06:20:55 -03:00 | `FONTES_COMUNIDADE` | Sucesso | Registry `fontes_comunidade`: 0 -> 0 (delta 0); `data/output/` com 401 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma fonte da comunidade ativa. |
 | 2026-12-18 06:20:54 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 401 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |

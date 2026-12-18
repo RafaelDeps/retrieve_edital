@@ -1,5 +1,25 @@
 {
  "fontes": {},
- "pedidos": {},
+ "pedidos": {
+  "i27": {
+   "atualizado_em": "2026-12-18",
+   "codigo_hash": null,
+   "criado_em": "2026-12-18",
+   "estado": "pendente",
+   "fonte_key": null,
+   "id": "i27",
+   "identidade": "https://ufmg.br/prpq/editais",
+   "instituicao": "UFMG – Pró-Reitoria de Pesquisa",
+   "issue": 27,
+   "motivo": "",
+   "origem": "formulario_fonte",
+   "pagina": "https://www.ufmg.br/prpq/editais/",
+   "pr": null,
+   "pr_url": null,
+   "resposta_enviada": null,
+   "tentativas": [],
+   "tipo": "nova"
+  }
+ },
  "versao": 1
 }
