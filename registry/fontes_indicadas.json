@@ -3,10 +3,10 @@
  "pedidos": {
   "i27": {
    "atualizado_em": "2026-12-18",
-   "codigo_hash": null,
+   "codigo_hash": "3e5c8b731c8d0da22a521134d1a08e67d87a5cd58024faf5263952f9db24db9b",
    "criado_em": "2026-12-18",
-   "estado": "pendente",
-   "fonte_key": null,
+   "estado": "gerando",
+   "fonte_key": "ufmg_prpq_editais",
    "id": "i27",
    "identidade": "https://ufmg.br/prpq/editais",
    "instituicao": "UFMG – Pró-Reitoria de Pesquisa",
