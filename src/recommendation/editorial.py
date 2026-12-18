@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Dict, List, Optional, Protocol
 
-from src.recommendation.horizon_terms import english_terms, translate_areas
+from src.recommendation.horizon_terms import english_terms, translate_areas, translate_terms
 from src.recommendation.matcher import Indicacao, Recomendacao
 
 logger = logging.getLogger(__name__)
@@ -58,6 +58,13 @@ _EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b
 _SENTENCE_END = re.compile(r"[.!?]+(?=\s|$)")
 _NUMBER_PATTERN = re.compile(r"\d[\d.,]*\d|\d")
 _JSON_BLOCK_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
+# Trecho entre aspas no porquê: tem de ser copiado de uma evidência da pessoa, sem alteração.
+_QUOTED_PATTERN = re.compile(r'["“”«»]([^"“”«»]{3,})["“”«»]')
+# Artigo se publica; não se coordena (ajuste de 18/12/2026).
+_ARTICLE_WRONG_VERB = re.compile(r"\b(coordena|coordenou|coordenava|dirige|dirigiu)\s+(?:(?:o|um|do|de)\s+)?artigo", re.IGNORECASE)
+REASON_NO_EVIDENCE = "sem evidência da pessoa"
+REASON_ALTERED_QUOTE = "título entre aspas diferente da evidência"
+REASON_WRONG_VERB = "verbo errado para artigo"
 DEFAULT_GEMINI_EDITORIAL_MODEL = "gemini-3.5-flash-lite"
 # Sobrecarga momentânea do provedor (HTTP 503 / ServerError): tenta de novo, com teto.
 TRANSIENT_RETRIES = 2
@@ -222,17 +229,34 @@ def _evidence_keys(ind: Indicacao) -> List[str]:
     return [k for k in keys if k]
 
 
-def accept_reason(frase: str, ind: Indicacao) -> bool:
+def reason_problem(frase: str, ind: Indicacao) -> str:
     """
-    A frase da IA vale se tiver de 1 a 2 frases, até 320 caracteres, e citar uma
-    evidência da própria pessoa: um tema inteiro, um título inteiro ou um trecho de
-    5 ou mais palavras seguidas de um título (spec 020, FR-018).
+    Por que a frase da IA não vale, ou "" quando vale. Ela precisa ter de 1 a 2 frases, até 320
+    caracteres, e citar uma evidência da própria pessoa: um tema inteiro, um título inteiro ou um
+    trecho de 5 ou mais palavras seguidas de um título (spec 020, FR-018). Desde 18/12/2026, também:
+    todo trecho entre aspas tem de estar numa evidência da pessoa sem alteração ("Baseada en ROS" no
+    lugar de "Baseada em ROS" não vale), e artigo não é "coordenado".
     """
     clean = _clean_line(frase)
     if not clean or len(clean) > REASON_MAX_CHARS or count_sentences(clean) > REASON_MAX_SENTENCES:
-        return False
+        return REASON_NO_EVIDENCE
     haystack = f" {_normalized(clean)} "
-    return any(f" {key} " in haystack for key in _evidence_keys(ind))
+    if not any(f" {key} " in haystack for key in _evidence_keys(ind)):
+        return REASON_NO_EVIDENCE
+    sources = [f" {_normalized(s)} " for s in
+               [p.titulo for p in ind.projetos_relevantes] + list(ind.artigos_relevantes) + list(ind.temas_em_comum)]
+    for quoted in _QUOTED_PATTERN.findall(clean):
+        key = _normalized(quoted)
+        if key and not any(f" {key} " in source for source in sources):
+            return REASON_ALTERED_QUOTE
+    if _ARTICLE_WRONG_VERB.search(clean):
+        return REASON_WRONG_VERB
+    return ""
+
+
+def accept_reason(frase: str, ind: Indicacao) -> bool:
+    """A frase da IA vale como porquê da pessoa (ver `reason_problem`)."""
+    return not reason_problem(frase, ind)
 
 
 # ---- compositores -----------------------------------------------------------------------------
@@ -312,9 +336,12 @@ def _build_editorial_prompt(
             "orgao_fomento": edital.get("orgão_fomento") or edital.get("orgao_fomento") or "",
             "modalidade": edital.get("modalidade") or "",
             "data_encerramento": edital.get("data_encerramento") or "",
-            "tags": edital.get("tags") or [],
+            # Horizon: as tags repetem a taxonomia em inglês; vão só as traduzidas pela tabela.
+            "tags": translate_terms(edital.get("tags") or []) if rec.is_horizon else (edital.get("tags") or []),
             "elegibilidade": edital.get("elegibilidade") or {},
-            "descricao": (edital.get("descrição") or "")[:DESCRIPTION_PROMPT_CHARS],
+            # Horizon: a descrição gravada é a taxonomia em inglês; vai o resumo já em português.
+            "descricao": (horizon_explanation(edital.get("descrição") or "") if rec.is_horizon
+                          else (edital.get("descrição") or "")[:DESCRIPTION_PROMPT_CHARS]),
         },
         "texto_documento_principal": (document_text or "")[:DOCUMENT_PROMPT_CHARS],
         "pessoas": pessoas,
@@ -334,7 +361,9 @@ def _build_editorial_prompt(
         "(o título do projeto ou do artigo, ou o nome da área, entre aspas como foi dado) e ligá-la "
         "ao tema do edital. Escreva na terceira pessoa, sem repetir o nome (ex.: 'Coordena o projeto "
         "\"...\", ligado à linha X do edital.'), nunca 'você'. Não cite nada que não esteja nas "
-        "evidências nem atribua papel diferente do informado.\n"
+        "evidências nem atribua papel diferente do informado. Copie os títulos entre aspas exatamente como "
+        "foram dados, sem trocar nenhuma letra. Para projeto, use o papel informado (coordena, participa); "
+        "para artigo, use 'publicou' ou 'é autor de', nunca 'coordena o artigo'.\n"
         "Tudo em português do Brasil: use os nomes de 'areas_em_portugues' quando existirem e nunca copie "
         "áreas ou termos em inglês (o nome do edital fica como está).\n\n"
         f"Dados de entrada:\n{json.dumps(payload, ensure_ascii=False)}"
@@ -367,10 +396,11 @@ def _accepted_reasons(data: Dict[str, Any], rec: Recomendacao) -> Dict[int, str]
         if frase and english_terms(frase):
             logger.info("Porquê da IA recusado (termos do Horizon em inglês): id %s.", item.get("id"))
             continue
-        if 0 <= index < len(rec.indicacoes) and accept_reason(frase, rec.indicacoes[index]):
+        problem = reason_problem(frase, rec.indicacoes[index]) if 0 <= index < len(rec.indicacoes) else REASON_NO_EVIDENCE
+        if not problem:
             reasons[index] = frase
         elif frase:
-            logger.info("Porquê da IA recusado (sem evidência da pessoa): id %s.", item.get("id"))
+            logger.info("Porquê da IA recusado (%s): id %s.", problem, item.get("id"))
     return reasons
 
 

@@ -132,8 +132,13 @@ def areas_of(descricao: str) -> List[str]:
 
 def translate_areas(descricao: str) -> List[str]:
     """As áreas em português, sem o nome do programa e sem as que a tabela não conhece."""
+    return translate_terms(areas_of(descricao))
+
+
+def translate_terms(terms: List[str]) -> List[str]:
+    """Os termos que a tabela conhece, em português (sem repetir); os outros ficam de fora."""
     translated: List[str] = []
-    for area in areas_of(descricao):
+    for area in terms:
         if area == PROGRAMME_NAME:
             continue
         pt = AREAS_PT.get(area)

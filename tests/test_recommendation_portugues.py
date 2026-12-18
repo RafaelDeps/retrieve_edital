@@ -148,3 +148,68 @@ def test_the_reminder_also_ends_with_the_portal_link(monkeypatch):
     monkeypatch.delenv(editorial.PORTAL_URL_ENV, raising=False)
     text = message.reminder_text([{"nome": "EDITAL Nº 2/2026", "data_encerramento": "2026-12-19", "link": "https://x"}], 7)
     assert text.splitlines()[-1] == f"Portal de Editais: {PORTAL}"
+
+
+# ---- porquê fiel à evidência e verbo de artigo (ajuste de 18/12/2026) -------------------------------------
+
+ROS = "Plataforma Robótica Autônoma com Braço Robótico e Identificação de Objetos Baseada em ROS"
+MICROGRID = "Management of an island and grid-connected microgrid using hybrid economic model predictive control with weather data"
+
+
+def _ind(projetos=(), artigos=(), temas=()):
+    pessoa = Professor(nome="X", campus="Serra", titulacao="doutorado", curso_titulacao="Engenharia", tem_lattes=True,
+                       temas=list(temas))
+    return matcher.Indicacao(pessoa, 0.9, projetos_relevantes=[ProjectRef(titulo=t, papel="coordena", ano_inicio=2025,
+                                                                          ano_fim=None) for t in projetos],
+                             artigos_relevantes=list(artigos), temas_em_comum=list(temas))
+
+
+def test_a_quoted_title_with_a_changed_letter_is_refused():
+    ind = _ind(projetos=[ROS])
+    altered = f'Coordena o projeto "{ROS.replace("Baseada em ROS", "Baseada en ROS")}", alinhando-se ao escopo de robótica.'
+    assert editorial.reason_problem(altered, ind) == editorial.REASON_ALTERED_QUOTE
+    assert editorial.reason_problem(f'Coordena o projeto "{ROS}", alinhando-se ao escopo de robótica.', ind) == ""
+
+
+def test_a_quoted_stretch_of_the_title_is_accepted():
+    ind = _ind(projetos=[ROS])
+    assert editorial.accept_reason('Coordena "Plataforma Robótica Autônoma com Braço Robótico", ligado à robótica do edital.', ind)
+
+
+def test_an_article_is_published_not_coordinated():
+    ind = _ind(artigos=[MICROGRID])
+    wrong = f'Coordena o artigo "{MICROGRID}", ligado à linha de sistemas e redes de energia do edital.'
+    assert editorial.reason_problem(wrong, ind) == editorial.REASON_WRONG_VERB
+    assert editorial.accept_reason(f'Publicou o artigo "{MICROGRID}", ligado à linha de sistemas e redes de energia.', ind)
+
+
+def test_a_quoted_area_of_the_person_is_accepted():
+    ind = _ind(temas=["SAÚDE MENTAL"])
+    assert editorial.accept_reason('Investiga a área "SAÚDE MENTAL", ligada às prioridades de saúde do edital.', ind)
+
+
+def test_the_horizon_prompt_carries_only_the_portuguese_summary():
+    edital = _edital("HERITAGE-08")
+    seen = {}
+
+    def call(system, user):
+        seen["user"] = user
+        return json.dumps({"explicacao": "Apoia o patrimônio cultural imaterial.", "porques": []})
+
+    editorial.LLMEditorialComposer(api_key="teste", llm_call=call).compose(_rec(edital), "Serra", TODAY)
+    assert "Global Challenges" not in seen["user"] and "Culture, creativity" not in seen["user"]
+    assert "Patrimônio Cultural" in seen["user"]
+    assert "Copie os títulos entre aspas exatamente" in seen["user"] and "nunca 'coordena o artigo'" in seen["user"]
+
+
+def test_a_brazilian_edital_still_sends_its_description_to_the_ai():
+    edital = {"nome": "EDITAL FAPES Nº 28/2026 – ELAS INOVAM", "descrição": "Apoia projetos de inovação liderados por mulheres.",
+              "fonte_key": "fapes", "link": "https://fapes.es.gov.br/e.pdf"}
+    seen = {}
+
+    def call(system, user):
+        seen["user"] = user
+        return json.dumps({"explicacao": "Apoia inovação.", "porques": []})
+
+    editorial.LLMEditorialComposer(api_key="teste", llm_call=call).compose(_rec(edital), "Serra", TODAY)
+    assert "Apoia projetos de inovação liderados por mulheres." in seen["user"]
