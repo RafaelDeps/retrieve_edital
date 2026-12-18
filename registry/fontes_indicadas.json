@@ -5,7 +5,7 @@
    "atualizado_em": "2026-12-18",
    "codigo_hash": "4bfcb28ebca9cea31c7754bc2edaa8ae4aec6ed87800ae8af3469680ad9ce48a",
    "criado_em": "2026-12-18",
-   "estado": "gerando",
+   "estado": "pr_aberto",
    "fonte_key": "ufmg_prpq_editais",
    "id": "i27",
    "identidade": "https://ufmg.br/prpq/editais",
@@ -14,9 +14,9 @@
    "motivo": "",
    "origem": "formulario_fonte",
    "pagina": "https://www.ufmg.br/prpq/editais/",
-   "pr": null,
-   "pr_url": null,
-   "resposta_enviada": null,
+   "pr": 19,
+   "pr_url": "https://github.com/RafaelDeps/retrieve_edital/pull/19",
+   "resposta_enviada": "pr_aberto",
    "tentativas": [],
    "tipo": "nova"
   }
