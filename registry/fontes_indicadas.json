@@ -1,41 +1,5 @@
 {
  "fontes": {},
- "pedidos": {
-  "i27": {
-   "atualizado_em": "2026-12-18",
-   "codigo_hash": null,
-   "criado_em": "2026-12-18",
-   "estado": "nao_suportado",
-   "fonte_key": null,
-   "id": "i27",
-   "identidade": "https://ufmg.br/prpq/editais",
-   "instituicao": "UFMG – Pró-Reitoria de Pesquisa",
-   "issue": 27,
-   "motivo": "o código gerado não passou nos testes",
-   "origem": "formulario_fonte",
-   "pagina": "https://www.ufmg.br/prpq/editais/",
-   "pr": null,
-   "pr_url": null,
-   "resposta_enviada": "nao_suportado",
-   "tentativas": [
-    {
-     "dia": "2026-12-18",
-     "falha": "o scraper falhou no isolamento: FileNotFoundError: [Errno 2] No such file or directory: 'work/i27/src/components/sources/indicadas/ufmg_prpq_editais.py'",
-     "n": 1
-    },
-    {
-     "dia": "2026-12-18",
-     "falha": "verificação estática: sintaxe inválida: invalid syntax",
-     "n": 2
-    },
-    {
-     "dia": "2026-12-18",
-     "falha": "o scraper falhou no isolamento: FileNotFoundError: [Errno 2] No such file or directory: 'work/i27/src/components/sources/indicadas/ufmg_prpq_editais.py'",
-     "n": 3
-    }
-   ],
-   "tipo": "nova"
-  }
- },
+ "pedidos": {},
  "versao": 1
 }
