@@ -16,7 +16,7 @@
    "pagina": "https://www.ufmg.br/prpq/editais/",
    "pr": null,
    "pr_url": null,
-   "resposta_enviada": null,
+   "resposta_enviada": "nao_suportado",
    "tentativas": [
     {
      "dia": "2026-12-18",
