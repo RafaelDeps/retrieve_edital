@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Dict, List, Optional, Protocol
 
+from src.recommendation.horizon_terms import english_terms, translate_areas
 from src.recommendation.matcher import Indicacao, Recomendacao
 
 logger = logging.getLogger(__name__)
@@ -31,11 +32,14 @@ SIGNATURE_NAME_ENV = "RECOMENDACAO_ASSINATURA_NOME"
 SIGNATURE_SECTOR_ENV = "RECOMENDACAO_ASSINATURA_SETOR"
 SIGNATURE_EMAIL_ENV = "RECOMENDACAO_ASSINATURA_EMAIL"
 HORIZON_URL_ENV = "RECOMENDACAO_HORIZON_URL"
+PORTAL_URL_ENV = "RECOMENDACAO_PORTAL_URL"
 
 DEFAULT_SIGNATURE_NAME = "Paulo Sérgio dos Santos Júnior"
 DEFAULT_SIGNATURE_SECTOR = "Diretoria de Pesquisa, Pós-Graduação e Extensão – Campus Serra"
 DEFAULT_SIGNATURE_EMAIL = "dppge.serra@ifes.edu.br"
 DEFAULT_HORIZON_URL = "https://ifesserra-lab.github.io/horizon/"
+# Site de editais da organização: vai no fim de toda mensagem (ajuste de 18/12/2026).
+DEFAULT_PORTAL_URL = "https://ifesserra-lab.github.io/portal_edital/"
 
 ORIGIN_AI = "ia"
 ORIGIN_FALLBACK = "contingencia"
@@ -81,6 +85,7 @@ class SignatureConfig:
     setor: str = DEFAULT_SIGNATURE_SECTOR
     email: str = DEFAULT_SIGNATURE_EMAIL
     horizon_url: str = DEFAULT_HORIZON_URL
+    portal_url: str = DEFAULT_PORTAL_URL
 
     @classmethod
     def from_env(cls) -> "SignatureConfig":
@@ -93,6 +98,7 @@ class SignatureConfig:
             setor=_read(SIGNATURE_SECTOR_ENV, DEFAULT_SIGNATURE_SECTOR),
             email=_read(SIGNATURE_EMAIL_ENV, DEFAULT_SIGNATURE_EMAIL),
             horizon_url=_read(HORIZON_URL_ENV, DEFAULT_HORIZON_URL) or DEFAULT_HORIZON_URL,
+            portal_url=_read(PORTAL_URL_ENV, DEFAULT_PORTAL_URL) or DEFAULT_PORTAL_URL,
         )
 
     @property
@@ -240,6 +246,15 @@ def _subject(rec: Recomendacao) -> str:
     return f"{HORIZON_SUBJECT_PREFIX} {subject}" if rec.is_horizon else subject
 
 
+def horizon_explanation(descricao: str) -> str:
+    """A explicação de contingência de uma chamada do Horizon Europe, toda em português."""
+    areas = translate_areas(descricao)
+    if not areas:
+        return "Chamada do programa Horizon Europe, da União Europeia."
+    text = f"Chamada do programa Horizon Europe, da União Europeia, nas áreas: {'; '.join(areas)}."
+    return text if len(text) <= EXPLANATION_MAX_CHARS else first_sentences(text, 1, EXPLANATION_MAX_CHARS)
+
+
 class DeterministicEditorialComposer:
     """Contingência offline: assunto fixo, explicação tirada da descrição, sem valor nem porquês."""
 
@@ -252,7 +267,11 @@ class DeterministicEditorialComposer:
     ) -> EditorialBrief:
         edital = rec.edital
         descricao = _clean_line(edital.get("descrição"))
-        if descricao:
+        if rec.is_horizon:
+            # A descrição do Horizon é a taxonomia em inglês: vira português pela tabela, e o que a tabela
+            # não conhece fica de fora (ajuste de 18/12/2026).
+            explicacao = horizon_explanation(descricao)
+        elif descricao:
             explicacao = first_sentences(descricao, 2, EXPLANATION_MAX_CHARS)
         else:
             orgao = _clean_line(edital.get("orgão_fomento") or edital.get("orgao_fomento"))
@@ -271,7 +290,9 @@ SYSTEM_EDITORIAL = (
     "um campus do IFES envia aos professores sobre um edital de fomento. "
     "REGRA ABSOLUTA: use APENAS fatos presentes no texto do edital e nas evidências de cada pessoa. "
     "NUNCA invente valores, datas, exigências, contatos, projetos, artigos ou áreas. "
-    "Se uma informação não constar na fonte, deixe o campo vazio."
+    "Se uma informação não constar na fonte, deixe o campo vazio. "
+    "Escreva TUDO em português do Brasil: traduza as áreas, os temas e os termos do programa que vierem "
+    "em inglês. Só ficam no original o nome do edital e nomes próprios (Horizon Europe, ERC, EIC, EIT, MSCA)."
 )
 
 
@@ -298,6 +319,9 @@ def _build_editorial_prompt(
         "texto_documento_principal": (document_text or "")[:DOCUMENT_PROMPT_CHARS],
         "pessoas": pessoas,
     }
+    if rec.is_horizon:
+        # As áreas já traduzidas pela tabela: a IA usa estes nomes em vez dos originais em inglês.
+        payload["edital"]["areas_em_portugues"] = translate_areas(edital.get("descrição") or "")
     return (
         "Gere APENAS um objeto JSON válido (sem markdown) com as chaves:\n"
         "{\n"
@@ -310,7 +334,9 @@ def _build_editorial_prompt(
         "(o título do projeto ou do artigo, ou o nome da área, entre aspas como foi dado) e ligá-la "
         "ao tema do edital. Escreva na terceira pessoa, sem repetir o nome (ex.: 'Coordena o projeto "
         "\"...\", ligado à linha X do edital.'), nunca 'você'. Não cite nada que não esteja nas "
-        "evidências nem atribua papel diferente do informado.\n\n"
+        "evidências nem atribua papel diferente do informado.\n"
+        "Tudo em português do Brasil: use os nomes de 'areas_em_portugues' quando existirem e nunca copie "
+        "áreas ou termos em inglês (o nome do edital fica como está).\n\n"
         f"Dados de entrada:\n{json.dumps(payload, ensure_ascii=False)}"
     )
 
@@ -338,6 +364,9 @@ def _accepted_reasons(data: Dict[str, Any], rec: Recomendacao) -> Dict[int, str]
         except (TypeError, ValueError):
             continue
         frase = _clean_line(item.get("frase"))
+        if frase and english_terms(frase):
+            logger.info("Porquê da IA recusado (termos do Horizon em inglês): id %s.", item.get("id"))
+            continue
         if 0 <= index < len(rec.indicacoes) and accept_reason(frase, rec.indicacoes[index]):
             reasons[index] = frase
         elif frase:
@@ -357,6 +386,12 @@ def _sanitize_brief(
         or len(explicacao) > EXPLANATION_MAX_CHARS
         or count_sentences(explicacao) > EXPLANATION_MAX_SENTENCES
     ):
+        explicacao = fallback.explicacao
+    elif english_terms(explicacao):
+        logger.info(
+            "Explicação da IA recusada (termos do Horizon em inglês: %s): usando a contingência.",
+            ", ".join(english_terms(explicacao)),
+        )
         explicacao = fallback.explicacao
     return EditorialBrief(
         assunto=fallback.assunto,

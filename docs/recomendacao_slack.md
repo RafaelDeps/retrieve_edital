@@ -142,6 +142,7 @@ O resumo da execução no GitHub mostra:
 | `RECOMENDACAO_PRAZO_MINIMO_DIAS` | `3` | prazo mínimo |
 | `RECOMENDACAO_LEMBRETE_DIAS` | `7` | janela do lembrete |
 | `RECOMENDACAO_SLACK_LIMITE_CARACTERES` | `3900` | tamanho máximo de cada mensagem |
+| `RECOMENDACAO_PORTAL_URL` | `https://ifesserra-lab.github.io/portal_edital/` | link do Portal de Editais no fim de toda mensagem e do lembrete |
 | `RECOMENDACAO_HORIZON_URL` | `https://ifesserra-lab.github.io/horizon/` | link público do observatório |
 | `RECOMENDACAO_ASSINATURA_NOME` | `Paulo Sérgio dos Santos Júnior` | nome na assinatura (vazio omite) |
 | `RECOMENDACAO_ASSINATURA_SETOR` | `Diretoria de Pesquisa, Pós-Graduação e Extensão – Campus Serra` | setor na assinatura (vazio omite) |
@@ -152,3 +153,20 @@ O resumo da execução no GitHub mostra:
 
 As mensagens levam só o nome, a titulação e títulos acadêmicos que já são públicos no Horizon ETL, e vão
 para um canal restrito. Nada é enviado a pessoas individualmente.
+
+
+## Tudo em português, menos o título (ajuste de 18/12/2026)
+
+A primeira execução real (18/12/2026) mostrou os editais do Horizon Europe com termos em inglês. Desde então:
+
+- **O título do edital fica no nome original**; todo o resto da mensagem é em português do Brasil.
+- **Pedido à IA**: exige português e traduz as áreas e os termos do programa; para o Horizon, o pedido já
+  leva as áreas traduzidas (`areas_em_portugues`). Ficam no original só nomes próprios (Horizon Europe, ERC,
+  EIC, EIT, MSCA).
+- **Checagem**: a explicação ou o porquê da IA que ainda tiver uma área do Horizon em inglês é recusado
+  (log `termos do Horizon em inglês`); vale a contingência, como nas outras recusas.
+- **Contingência sem IA**: a explicação do Horizon é montada pelas áreas traduzidas por uma tabela fixa
+  (`src/recommendation/horizon_terms.py`, as 69 áreas presentes no acervo em 18/12/2026). Área fora da
+  tabela fica de fora, nunca em inglês; o tipo da chamada ("DIGITAL", "ENERGY"…) não aparece.
+- **Link do portal**: toda mensagem (e o lembrete) termina com `Portal de Editais:
+  https://ifesserra-lab.github.io/portal_edital/`, junto de "Página da chamada" e "Horizon".

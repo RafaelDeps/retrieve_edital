@@ -175,6 +175,7 @@ def editorial_blocks(
     if url:
         links.append(f"Página da chamada: {escape(url)}")
     links.append(f"Horizon: {horizon_url}")
+    links.append(f"Portal de Editais: {escape(sig.portal_url)}")
     if brief.email_duvidas:
         orgao = escape(edital.get("orgão_fomento") or edital.get("orgao_fomento") or "órgão de fomento")
         links.append(f"Dúvidas ({orgao}): {escape(brief.email_duvidas)}")
@@ -238,12 +239,14 @@ def render_editorial_message(
     return _join(editorial_blocks(rec, brief, today, campus, signature))
 
 
-def reminder_text(editais: Sequence[dict], days: int) -> str:
+def reminder_text(editais: Sequence[dict], days: int, portal_url: Optional[str] = None) -> str:
     lines = [f"*Lembrete:* editais já recomendados que fecham nos próximos {days} dias:"]
     for edital in editais:
         line = f"• {escape(edital.get('nome'))} — prazo {deadline_label(edital)}"
         url = (edital.get("link") or "").strip()
         lines.append(f"{line} · {link(url, 'Ver edital')}" if url else line)
+    portal = portal_url or SignatureConfig.from_env().portal_url
+    lines.append(f"Portal de Editais: {escape(portal)}")
     return "\n".join(lines)
 
 
@@ -275,6 +278,6 @@ def build_delivery_units(
                 )
             )
     if reminder:
-        text = reminder_text(reminder, reminder_days)
+        text = reminder_text(reminder, reminder_days, sig.portal_url)
         units.append(DeliveryUnit(kind=KIND_REMINDER, parts=split_blocks(text.split("\n"), limit)))
     return units
