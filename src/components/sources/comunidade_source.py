@@ -30,6 +30,7 @@ from src.core.interfaces import ISource
 from src.domain.models import RawEdital
 from src.components.sources.github_issues import IndicacoesClient
 from src.components.sources.edital_page_reader import (
+    ORIGIN_DOCUMENT,
     FetchedLink,
     as_fetched_link,
     fetch_link,
@@ -224,6 +225,9 @@ def build_raw_from_link(
     else:
         text = None if fetched.content else (fetched.text or "")
         extra = {}
+    # Spec 023: uma página sem o PDF do edital é notícia ou resumo; só o PDF (direto ou achado na página)
+    # é o documento oficial que prova fluxo contínuo pela falta de prazo.
+    official = not fetched.is_page or (reading is not None and reading.origin == ORIGIN_DOCUMENT)
     return (
         RawEdital(
             title=fetched.title or orgao or link,
@@ -233,6 +237,7 @@ def build_raw_from_link(
             pdf_content=fetched.content,
             pdf_text=text,
             document_type="alteração" if amends else "edital",
+            official_document=official,
             amends=amends,
             raw_tags=[COMMUNITY_TAG],
             community={"orgao": orgao or "", "prazo": prazo or "", "issue": str(issue)},

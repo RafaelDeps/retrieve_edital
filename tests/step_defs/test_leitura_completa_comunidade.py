@@ -18,14 +18,15 @@ import pytest
 import requests
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from src import community_sources_store as store
+from src import indicadas_store as store
 from src import rejection_store
 from src.components.sinks.json_sink import LocalJSONSink
 from src.components.sources.edital_page_reader import FetchedLink
 from src.components.sources.listing_links import candidate_links
 from src.components.transforms.edital_normalizer import EditalNormalizer
+from tests.fakes.scraper_factory import write_scraper
 from src.components.transforms.extraction_prompts import map_to_domain
-from src.flows import ingest_fontes_comunidade_flow as flow
+from src.flows import ingest_indicadas_flow as flow
 from tests.pdf_builder import scanned_pdf, text_pdf
 
 scenarios("../../docs/features/leitura_completa_comunidade.feature")
@@ -82,7 +83,9 @@ class FakeAI:
 class Env:
     def __init__(self, tmp_path, monkeypatch, capsys, caplog):
         self.tmp, self.capsys, self.caplog = tmp_path, capsys, caplog
-        self.store_path = str(tmp_path / "registry" / "fontes_comunidade.json")
+        self.store_path = str(tmp_path / "registry" / "fontes_indicadas.json")
+        self.scrapers = tmp_path / "indicadas"
+        self.scrapers.mkdir()
         self.index = str(tmp_path / "registry" / "processed_editais.json")
         rejected = str(tmp_path / "registry" / "rejected_editais.json")
         self.rejected, self.monkeypatch = rejected, monkeypatch
@@ -112,7 +115,7 @@ class Env:
             html=f'<html><body><main><a href="{page_url}">{text}</a></main></body></html>',
             final_url=listing,
         )
-        store.add(self.registry, listing, "INSTITUTO EXEMPLO", 30, page_url, store.DISCOVERY_FORM, date(2026, 12, 1))
+        write_scraper(self.scrapers, listing, "INSTITUTO EXEMPLO")
 
     def fetch_html(self, url):
         self.listing_fetches[-1].append(url)
@@ -135,8 +138,6 @@ class Env:
                 getattr(self._rejection_store, name), path=self.rejected, today=day))
 
     def run(self, day):
-        if not Path(self.store_path).exists():
-            store.save(self.registry, self.store_path)
         self.use_day(day)
         self.downloads = []
         self.runs.append(self.downloads)
@@ -144,7 +145,9 @@ class Env:
         flow.run_pipeline(
             transform=EditalNormalizer(extraction_service=self.ai, today=day),
             sink=LocalJSONSink(str(self.output)),
-            store_path=self.store_path,
+            registry_path=self.store_path,
+            scrapers_dir=str(self.scrapers),
+            alerts_client=SimpleNamespace(can_write=False),
             processed_index_path=self.index,
             today=day,
             source_options={
@@ -244,7 +247,7 @@ def read_page_only(env):
 
 @then(parsers.parse('the published edital has {count:d} attachments, the first one being "{title}"'))
 def attachments(env, count, title):
-    published = [e for e in env.published() if e["fonte_key"] == "comunidade"]
+    published = [e for e in env.published() if e["fonte_key"] == "comunidade" or e.get("fonte_comunidade")]
     assert len(published) == 1
     assert len(published[0]["anexos"]) == count and published[0]["anexos"][0]["titulo"] == title
 
@@ -284,7 +287,7 @@ def _register_listing(env, url, page_html, institution):
     for link in candidate_links(page_html, url):
         env.urls[link["url"]] = FetchedLink(content=text_pdf(EDITAL_TEXT), final_url=link["url"])
         env.titles[link["url"]] = link["texto"].split(" –")[0]
-    store.add(env.registry, url, institution, 31, url, store.DISCOVERY_FORM, date(2026, 12, 1))
+    write_scraper(env.scrapers, url, institution)
 
 
 @given(parsers.parse('a community source whose listing is "{fixture}" with every edital available'))
@@ -327,15 +330,15 @@ def editais_count(env, count):
 def neither_index(env, count):
     from src.processed_store import get_keys
 
-    processed = set(get_keys("fontes_comunidade", path=env.index))
-    rejected = set((rejection_store._load(env.rejected).get("fontes_comunidade") or {}))
+    processed = set(get_keys("indicadas", path=env.index))
+    rejected = set((rejection_store._load(env.rejected).get("indicadas") or {}))
     listing = env.source_links[CRESCENTE_URL]
     assert len([u for u in listing if u not in processed and u not in rejected]) == count
 
 
 @then("no link of the listing was refused")
 def none_refused(env):
-    assert not (rejection_store._load(env.rejected).get("fontes_comunidade") or {})
+    assert not (rejection_store._load(env.rejected).get("indicadas") or {})
 
 
 @then("the first listing fetched on the last run was the second source")
@@ -399,7 +402,7 @@ def community_runs(env, day):
         sink=LocalJSONSink(str(env.output)),
         client=env.client,
         processed_index_path=env.index,
-        store_path=env.store_path,
+        registry_path=env.store_path,
         fetch_html=lambda url: (_ for _ in ()).throw(requests.ConnectionError("sem rede")),
         today=today,
     )

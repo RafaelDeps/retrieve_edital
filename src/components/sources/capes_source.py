@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 from src.core.interfaces import ISource
 from src.domain.models import RawEdital
 from src.components.sources.document_selection import combine_with_visual, select_documents
+from src.components.sources.govbr_documents import document_reading, download_govbr_document
 from src.components.sources.govbr_fetcher import FetchedDocument, GovBrFetcher
 from src.components.transforms import visual_reading
 from src.components.transforms.visual_reading import VisualDocument
@@ -223,32 +224,11 @@ class CapesSource(ISource[RawEdital]):
 
     def _download_main_document(self, url: str) -> FetchedDocument:
         """O documento principal: bytes no acesso direto, texto pelo Jina."""
-        try:
-            return self.fetcher.get_document(url)
-        except requests.RequestException as exc:
-            logger.error("Error downloading CAPES file %s: %s", url, exc)
-            return FetchedDocument()
+        return download_govbr_document(self.fetcher, url, "CAPES")
 
     def _read_document(self, titulo: str, url: str) -> Tuple[Optional[str], Optional[VisualDocument]]:
-        """
-        (texto, leitura visual) de um documento: pdfplumber nos bytes, ou o texto
-        pronto do Jina. Sem texto (ou com texto de menos), o documento vira leitura
-        visual (spec 013): com os bytes no acesso direto, só com o link pelo Jina.
-        Texto None: o download falhou.
-        """
-        document = self._download_main_document(url)
-        if document.text is not None:
-            text, pages = document.text, document.pages
-        elif document.content:
-            try:
-                text = self.pdf_to_text(document.content)
-            except Exception as exc:  # PDF corrompido ou que não é PDF
-                logger.warning("CAPES: texto ilegível em %s (%s).", url, type(exc).__name__)
-                text = ""
-            pages = visual_reading.pdf_pages(document.content)
-        else:
-            return None, None
-        return text, visual_reading.candidate(titulo, url, text, document.content, pages)
+        """(texto, leitura visual) de um documento (`govbr_documents`, compartilhado com o MCTI)."""
+        return document_reading(self._download_main_document(url), titulo, url, self.pdf_to_text, "CAPES")
 
     def _extract_detail_page(
         self,

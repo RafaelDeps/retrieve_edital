@@ -1,4 +1,4 @@
-"""Perfis dos professores a partir do Horizon ETL (spec 012)."""
+"""Perfis das pessoas a partir do Horizon ETL (spec 012; spec 020: só dados da pessoa e só quem tem Lattes)."""
 
 import io
 import json
@@ -36,7 +36,9 @@ def test_degree_of(education, esperado):
 
 def test_campus_filter_and_profiles():
     profs = hp.professors_from_records(records(), "Serra")
-    assert [p.nome for p in profs] == ["Ana Souza", "Bruno Lima", "Carla Mendes", "Diego Rocha", "Elisa Prado"]
+    # Diego Rocha (sem Lattes) e Fábio Outro (Vitória) ficam de fora.
+    assert [p.nome for p in profs] == ["Ana Souza", "Bruno Lima", "Carla Mendes", "Elisa Prado"]
+    assert hp.without_lattes(records(), "Serra") == ["Diego Rocha"]
     ana = profs[0]
     assert ana.titulacao == "doutorado" and ana.curso_titulacao == "Sociologia" and ana.tem_lattes
     # As tags são a base do perfil (pedido do responsável, 27/11/2026).
@@ -45,11 +47,10 @@ def test_campus_filter_and_profiles():
     assert dict(zip(ana.itens, ana.tipos_itens)) == {
         "Observatório da violência de gênero no ES": "projeto",
         "Violência doméstica e políticas públicas no Espírito Santo": "artigo",
-        "Estudos de Gênero": "grupo",
     }
-    diego = profs[3]
-    assert diego.titulacao is None and not diego.tem_lattes
-    assert "Agronomia e Agroecologia" in diego.itens
+    assert ana.artigos == ["Violência doméstica e políticas públicas no Espírito Santo"]
+    # Nada do grupo "Estudos de Gênero" entra no perfil (spec 020).
+    assert "Estudos de Gênero" not in ana.texto and "Grupos de pesquisa" not in ana.texto
 
 
 def test_profile_text_is_capped():
@@ -76,28 +77,31 @@ class FakeSession:
         return response
 
 
-def test_download_reads_researchers_projects_and_groups():
+def test_download_reads_researchers_and_projects():
     data = hp.download_researchers("https://x", session=FakeSession(_zip(records())))
-    assert data == {"researchers": records(), "initiatives": [], "groups": []}
+    assert data == {"researchers": records(), "initiatives": []}
 
 
-def test_tags_come_from_groups_and_projects():
-    record = {"name": "Sem Lattes", "campus": {"name": "Serra"},
+def test_tags_come_from_the_person_and_projects_never_from_groups():
+    record = {"name": "Com Lattes", "campus": {"name": "Serra"}, "resume": "Professora de letras.",
+              "knowledge_areas": [{"name": "Educação"}],
               "initiatives": [{"id": 7, "name": "Correção automática de redações"}],
-              "research_groups": [{"id": 3, "name": "Estudos comparatistas"}]}
+              "research_groups": [{"id": 3, "name": "Estudos comparatistas", "knowledge_areas": [{"name": "Literatura"}],
+                                   "description": "Grupo de literatura."}]}
     initiatives = [{"id": 7, "description": "Usa modelos de linguagem.",
                     "knowledge_areas": [{"name": "Processamento de Linguagem Natural"}, {"name": "Educação"}]}]
-    groups = [{"id": 3, "description": "Grupo de literatura.", "knowledge_areas": [{"name": "Educação"}]}]
-    prof = hp.professors_from_records([record], "Serra", initiatives, groups)[0]
+    prof = hp.professors_from_records([record], "Serra", initiatives)[0]
     assert prof.temas == ["Educação", "Processamento de Linguagem Natural"]  # a mais frequente primeiro
     assert prof.texto.startswith("Temas: Educação; Processamento de Linguagem Natural")
-    assert "Usa modelos de linguagem." in prof.texto and "Grupo de literatura." in prof.texto
+    assert "Usa modelos de linguagem." in prof.texto
+    for group_data in ("Literatura", "Grupo de literatura.", "Estudos comparatistas"):
+        assert group_data not in prof.texto and group_data not in prof.itens
 
 
 def test_good_download_saves_the_reserve_and_failure_uses_it(tmp_path):
     ok = lambda: hp.download_researchers("https://x", session=FakeSession(_zip(records())))
     profs, origem = hp.load_professors(str(tmp_path), date(2026, 11, 30), ok, "Serra")
-    assert origem == hp.ORIGIN_HORIZON and len(profs) == 5
+    assert origem == hp.ORIGIN_HORIZON and len(profs) == 4
     assert (tmp_path / hp.RESERVE_FILENAME).exists()
 
     def fails():
@@ -120,7 +124,7 @@ def test_text_repairs_from_the_real_preview():
     assert hp.clean_course("Doctorado en Educacion") == "Educacion"
 
 
-def test_project_refs_and_research_groups_from_horizon(tmp_path):
+def test_project_refs_and_reserve_with_ignored_names(tmp_path):
     editorial = json.loads((FIXTURES / "editorial_fixtures.json").read_text(encoding="utf-8"))
     record = {
         "name": "Gabriel Tozatto Zago",
@@ -129,32 +133,25 @@ def test_project_refs_and_research_groups_from_horizon(tmp_path):
         "initiatives": [{"id": 101, "name": editorial["initiatives"][0]["name"]}],
         "research_groups": [{"id": 201, "name": editorial["groups"][0]["name"]}],
     }
-    profs = hp.professors_from_records([record], "Serra", editorial["initiatives"], editorial["groups"])
-    assert len(profs) == 1
-    assert len(profs[0].projetos) == 1
+    sem_lattes = {"name": "Jefferson O. Andrade", "campus": {"name": "Serra"}, "initiatives": []}
+    payload = {"researchers": [record, sem_lattes], "initiatives": editorial["initiatives"]}
+    profs, ignored, origin = hp.load_profiles(str(tmp_path), date(2026, 11, 30), lambda: payload, "Serra")
+    assert origin == hp.ORIGIN_HORIZON and [p.nome for p in profs] == ["Gabriel Tozatto Zago"]
+    assert ignored == ["Jefferson O. Andrade"]
     proj = profs[0].projetos[0]
-    assert proj.papel == "coordena"
-    assert proj.ano_inicio == 2025 and proj.ano_fim == 2028
-    assert profs[0].resumo.startswith("Pesquisador em IA")
-
-    groups = hp.groups_from_records(editorial["groups"], "Serra", [record])
-    assert [g.sigla for g in groups] == ["LEDS", "GIAS"]
-
-    # Salva e recarrega reserva com projetos e grupos
-    payload = {"researchers": [record], "initiatives": editorial["initiatives"], "groups": editorial["groups"]}
-    profs2, groups2, origin = hp.load_profiles(str(tmp_path), date(2026, 11, 30), lambda: payload, "Serra")
-    assert origin == hp.ORIGIN_HORIZON and len(profs2) == 1 and len(groups2) == 2
+    assert proj.papel == "coordena" and proj.ano_inicio == 2025 and proj.ano_fim == 2028
+    saved = json.loads((tmp_path / hp.RESERVE_FILENAME).read_text(encoding="utf-8"))
+    assert "grupos" not in saved and saved["ignorados_sem_lattes"] == ["Jefferson O. Andrade"]
 
     def fails():
         raise requests.ConnectionError("offline")
 
-    profs_res, groups_res, origin_res = hp.load_profiles(str(tmp_path), date(2026, 12, 7), fails, "Serra")
+    profs_res, ignored_res, origin_res = hp.load_profiles(str(tmp_path), date(2026, 12, 7), fails, "Serra")
     assert origin_res == hp.ORIGIN_RESERVE
-    assert profs_res[0].projetos[0].ano_inicio == 2025
-    assert [g.sigla for g in groups_res] == ["LEDS", "GIAS"]
+    assert profs_res[0].projetos[0].ano_inicio == 2025 and ignored_res == ["Jefferson O. Andrade"]
 
 
-def test_old_reserve_without_projetos_or_grupos_loads_cleanly(tmp_path):
+def test_old_reserve_with_groups_and_without_lattes_loads_cleanly(tmp_path):
     reserve = tmp_path / hp.RESERVE_FILENAME
     old_payload = {
         "baixado_em": "2026-11-23",
@@ -171,17 +168,22 @@ def test_old_reserve_without_projetos_or_grupos_loads_cleanly(tmp_path):
                 "hash": "abc",
                 "temas": ["Sociologia"],
                 "tipos_itens": ["projeto"],
-            }
+            },
+            {
+                "nome": "Diego Rocha", "campus": "Serra", "titulacao": None, "curso_titulacao": "",
+                "tem_lattes": False, "itens": [], "texto": "Temas: Agronomia", "hash": "d",
+            },
         ],
+        "grupos": [{"nome": "LEDS", "sigla": "LEDS", "campus": "Serra"}],
     }
     reserve.write_text(json.dumps(old_payload, ensure_ascii=False), encoding="utf-8")
 
     def fails():
         raise requests.ConnectionError("offline")
 
-    profs, groups, origin = hp.load_profiles(str(tmp_path), date(2026, 11, 30), fails, "Serra")
+    profs, ignored, origin = hp.load_profiles(str(tmp_path), date(2026, 11, 30), fails, "Serra")
     assert origin == hp.ORIGIN_RESERVE
-    assert len(profs) == 1 and profs[0].projetos == [] and profs[0].resumo == ""
-    assert groups == []
+    assert len(profs) == 1 and profs[0].projetos == [] and profs[0].resumo == "" and profs[0].artigos == []
+    assert ignored == ["Diego Rocha"]
     assert hp.clean_course("Mestrado em Informática") == "Informática"
     assert hp.clean_course("PhD in Computer Science") == "Computer Science"

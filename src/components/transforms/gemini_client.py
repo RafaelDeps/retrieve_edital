@@ -452,6 +452,10 @@ class GeminiExtractionService(IExtractionService):
             data = None
         return extraction_prompts.parse_listing_response(data)
 
+    def generate_text(self, prompt: str, system: str = "") -> str:
+        """Texto livre para a geração de scrapers (spec 022); `AIUnavailableError` sobe, o resto também."""
+        return self._generate(system, prompt, "generate_text")
+
     def categorize_finep_by_description(self, description: str) -> str:
         if not (description or "").strip():
             return extraction_prompts.FINEP_DEFAULT_CATEGORY

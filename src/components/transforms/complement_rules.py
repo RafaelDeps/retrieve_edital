@@ -23,6 +23,8 @@ from src.components.transforms.publication_rules import STATUS_CLOSED, STATUS_OP
 # Campos que uma alteração pode mudar (FR-015).
 AMENDABLE_FIELDS = ("data_encerramento", "data_abertura", "cronograma", "valor_estimado")
 # Campos que a comunidade pode completar quando vazios no publicado (FR-011).
+# A `modalidade` fica de fora (spec 023): é afirmação da origem que leu o edital e
+# nenhuma outra fonte a escreve; o complemento antigo que a traga é ignorado ao aplicar.
 COMPLETABLE_FIELDS = (
     "data_abertura",
     "data_encerramento",
@@ -32,7 +34,6 @@ COMPLETABLE_FIELDS = (
     "ambito_geografico",
     "valor_estimado",
     "trl_exigido",
-    "modalidade",
     "elegibilidade",
 )
 SCHEDULE_FIELDS = ("data_encerramento", "cronograma")

@@ -13,7 +13,7 @@ from src.flow_health import FlowStats
 scenarios("../../docs/features/run_all_flows.feature")
 
 DAILY_FLOWS = [
-    "FAPES", "FINEP", "CONIF", "PRPPG_IFES", "PROEX_IFES", "CAPES", "CNPQ", "COMUNIDADE", "FONTES_COMUNIDADE",
+    "FAPES", "FINEP", "CONIF", "PRPPG_IFES", "PROEX_IFES", "CAPES", "CNPQ", "MCTI", "COMUNIDADE", "INDICADAS",
 ]
 
 
@@ -173,8 +173,9 @@ def test_flow_commands_include_capes_and_cnpq_in_expected_order():
         "PROEX_IFES",
         "CAPES",
         "CNPQ",
+        "MCTI",
         "COMUNIDADE",
-        "FONTES_COMUNIDADE",
+        "INDICADAS",
     ]
 
 
@@ -187,8 +188,9 @@ def test_registry_keys_include_new_integrated_flows():
         "PROEX_IFES": "proex_ifes",
         "CAPES": "capes",
         "CNPQ": "cnpq",
+        "MCTI": "mcti",
         "COMUNIDADE": "comunidade",
-        "FONTES_COMUNIDADE": "fontes_comunidade",
+        "INDICADAS": "indicadas",
         "HORIZON": "horizon",
     }
 
@@ -220,8 +222,9 @@ def test_main_runs_all_flows_in_sequence(monkeypatch, tmp_path):
         ("PROEX_IFES", "src.flows.ingest_proex_ifes_flow"),
         ("CAPES", "src.flows.ingest_capes_flow"),
         ("CNPQ", "src.flows.ingest_cnpq_flow"),
+        ("MCTI", "src.flows.ingest_mcti_flow"),
         ("COMUNIDADE", "src.flows.ingest_comunidade_flow"),
-        ("FONTES_COMUNIDADE", "src.flows.ingest_fontes_comunidade_flow"),
+        ("INDICADAS", "src.flows.ingest_indicadas_flow"),
     ]
 
 
@@ -640,26 +643,26 @@ class TestCommunityEmptySourceIsNormal:
         assert result == run_all_flows.RESULT_WARNING
 
 
-# ---- Fontes da comunidade (spec 015) ----------------------------------------
+# ---- Scrapers indicados (spec 022) ------------------------------------------
 
 
 def _community_observations(stats):
-    counts = {"fontes_comunidade": 0}
-    return run_all_flows.build_observations("FONTES_COMUNIDADE", counts, counts, 0, [], 0, stats=stats)
+    counts = {"indicadas": 0}
+    return run_all_flows.build_observations("INDICADAS", counts, counts, 0, [], 0, stats=stats)
 
 
-def test_fontes_comunidade_roda_logo_depois_da_comunidade():
+def test_indicadas_roda_logo_depois_da_comunidade():
     names = [name for name, _ in run_all_flows.FLOW_COMMANDS]
-    assert names.index("FONTES_COMUNIDADE") == names.index("COMUNIDADE") + 1
-    assert dict(run_all_flows.FLOW_COMMANDS)["FONTES_COMUNIDADE"] == [
-        sys.executable, "-m", "src.flows.ingest_fontes_comunidade_flow"
+    assert names.index("INDICADAS") == names.index("COMUNIDADE") + 1
+    assert dict(run_all_flows.FLOW_COMMANDS)["INDICADAS"] == [
+        sys.executable, "-m", "src.flows.ingest_indicadas_flow"
     ]
 
 
 def test_cadastro_vazio_e_normal():
     result, observations = _community_observations(FlowStats(raw_count=0, new_count=0))
     assert result == run_all_flows.RESULT_SUCCESS
-    assert "Nenhuma fonte da comunidade ativa." in observations
+    assert "Nenhum scraper indicado ativo." in observations
     assert "Nenhuma indicação aberta." not in observations
 
 
@@ -698,4 +701,4 @@ def test_todas_as_fontes_falhando_nao_dizem_que_o_cadastro_esta_vazio():
     _, observations = _community_observations(
         FlowStats(raw_count=0, new_count=0, sources_failed="www.ufmg.br:rede")
     )
-    assert "Nenhuma fonte da comunidade ativa." not in observations
+    assert "Nenhum scraper indicado ativo." not in observations

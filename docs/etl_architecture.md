@@ -49,7 +49,7 @@ graph TB
 | PROEX_IFES | `src/flows/ingest_proex_ifes_flow.py` | `ProexIfesSource` | Editais abertos da PROEX/IFES, limitados ao ano corrente, com deduplicação pela URL do PDF principal e fallback para `curl` quando o portal retorna `403` a `requests`. |
 | CAPES | `src/flows/ingest_capes_flow.py` | `CapesSource` | Editais e resultados da CAPES, com anexos em PDF e filtro por ano corrente/futuro. Sem navegador; acesso ao `www.gov.br` com desvio pelo Jina quando a conexão é recusada (ver [capes_source.md](capes_source.md)). |
 | COMUNIDADE | `src/flows/ingest_comunidade_flow.py` | `ComunidadeSource` | Indicações de editais feitas pelo formulário do portal (issues `[Indicação]`), com filtro de tema e resposta na issue. Ver [comunidade_source.md](comunidade_source.md). |
-| FONTES_COMUNIDADE | `src/flows/ingest_fontes_comunidade_flow.py` | `FontesComunidadeSource` | Páginas de editais de instituições indicadas pela comunidade, cadastradas em `registry/fontes_comunidade.json` (spec 015). Roda logo depois de COMUNIDADE; tetos por fonte e por execução, saúde por dia e desativação automática. Ver [fontes_comunidade.md](fontes_comunidade.md). |
+| INDICADAS | `src/flows/ingest_indicadas_flow.py` | `IndicadaSource` | Scrapers gerados por IA e aprovados em PR para as páginas de editais indicadas pela comunidade (spec 022). Roda logo depois de COMUNIDADE; sincroniza o registro com o código, lê cada scraper no isolamento, mede a saúde por dia e enfileira o PR de correção após 14 dias sem leitura. O job `gerar-fontes` gera os scrapers e abre os PRs. Ver [indicadas_source.md](indicadas_source.md). |
 | HORIZON | `src/flows/ingest_horizon_flow.py` | `HorizonSource` | Chamadas abertas do Horizon Europe (inclui o EIC) a partir do dataset bulk público, com filtro temático obrigatório por divisão. Cadência semanal, fora do runner diário. Relê e atualiza todas as chamadas relevantes a cada execução, sem usar os índices para filtrar (ver [horizon_source.md](horizon_source.md#atualização-semanal-issue-8-spec-005)). |
 | CNPQ | `src/flows/ingest_cnpq_flow.py` | `CnpqSource` | Chamadas abertas para submissão no **portal do gov.br** (Plone estático), com página de detalhe, período de inscrições, anexos e OCR do documento principal. |
 
@@ -270,3 +270,13 @@ src/
 - a persistência é atômica por arquivo JSON
 - o registry mantém o estado incremental por source
 - reruns controlados podem ser feitos limpando apenas a chave específica do source no `registry`, sem afetar os demais
+
+
+## Regras de publicação da spec 023
+
+| Regra | Onde |
+|---|---|
+| `modalidade` fora dos campos que a comunidade completa | `complement_rules.COMPLETABLE_FIELDS` |
+| Repetidos no mesmo lote (um card; o de mais campos preenchidos) | `CollectionGuard._add_to_batch` |
+| Fluxo contínuo por falta de prazo só com o documento oficial (`RawEdital.official_document`) | `publication_rules.resolve_modalidade_and_origin`, `requires_official_document`, `EditalNormalizer._publish_or_discard` |
+| Recusa "sem documento oficial para confirmar o prazo": validade curta e card antigo retirado na releitura | `flows/common.record_transform_rejections`, `retire_refused` |

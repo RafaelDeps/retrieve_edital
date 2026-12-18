@@ -1,0 +1,373 @@
+Chamada Interna 03/2026 para a seleção de
+Projetos de Alto Impacto
+para descarbonização e aumento da
+circularidade nos setores de cimento e aço
+Versão 1.1
+1
+Sumário
+Sumário ................................................................................................................................ 1
+1. Parceria entre Embrapii e IKI ........................................................................................ 4
+2. Objetivo ......................................................................................................................... 5
+3. Elegibilidade para a submissão das propostas .............................................................. 6
+4. Formalização da participação – Termo de Adesão ........................................................ 7
+5. Modelo de financiamento .............................................................................................. 8
+6. Atividades não apoiáveis ............................................................................................. 11
+7. Quantidade e duração dos projetos ............................................................................. 12
+8. Critérios de elegibilidade dos projetos ......................................................................... 13
+9. Características dos projetos de Alto Impacto ............................................................... 13
+10. Entregáveis do projeto ............................................................................................. 13
+11. Salvaguardas socioambientais ................................................................................ 16
+12. Itens financiáveis ..................................................................................................... 17
+13. Gestão financeira e prestação de contas ................................................................. 19
+14. Avaliação das propostas ......................................................................................... 20
+14.1. Etapas do processo de avaliação das propostas ................................................. 20
+14.2. Critérios para a avaliação de mérito .................................................................... 21
+14.3. Avaliação Final e Fator de Plausibilidade ............................................................ 24
+14.4. Submissão das propostas da segunda etapa, apresentação online e
+conclusão da avaliação ................................................................................................... 26
+14.5. Recursos ............................................................................................................. 27
+15. Cronograma ............................................................................................................ 28
+16. Acompanhamento técnico ....................................................................................... 30
+17. Ativos de propriedade intelectual e direitos de uso .................................................. 32
+18. Confidencialidade e divulgação de resultados ......................................................... 32
+19. Submissão das propostas ....................................................................................... 33
+20. Observações ........................................................................................................... 36
+ANEXO 1 - Requisitos técnicos da proposta ....................................................................... 37
+ANEXO 2 – Lista não exaustiva de tecnologias de referência para a descarbonização
+para os setores de aço e cimento ....................................................................................... 43
+ANEXO 3 - Formulário de candidatura ................................................................................ 49
+ANEXO 4 - Roteiro para preenchimento da proposta .......................................................... 62
+1
+ANEXO 5 - Salvaguardas socioambientais ......................................................................... 68
+ANEXO 6 - Instruções para o Cálculo de Emissões ............................................................ 69
+ANEXO 7 - Etapas Futuras do Programa Induz .................................................................. 71
+ANEXO 8 – Carta de Manifestação Formal de Compromisso ............................................. 74
+ANEXO 9 – Termo de Adesão ............................................................................................ 76
+2
+Controle de Versões
+Versão Histórico
+1.0 Versão publicada em 11/11/2026
+1.1 Versão publicada em 16/12/2026 – Revisão da duração dos projetos, do
+cronograma e dos prazos de submissão e recursos, com inclusão do encontro de
+articulação de parcerias (seções 7, 14.5, 15 e 19). Ajustes nos entregáveis, nas
+despesas de suporte operacional e na prestação de contas final, além de correções
+no Formulário de Candidatura e no Termo de Adesão (item 10.1, seções 12 e 13 e
+Anexos 3 e 9).
+3
+Chamada Interna nº 03/2026 para a seleção de projetos de Alto Impacto para
+descarbonização nos setores de cimento e de aço
+A Associação Brasileira de Pesquisa e Inovação Industrial – Embrapii torna público o
+processo de seleção de Unidades Embrapii para a apresentação de projetos de Alto Impacto
+para descarbonização e aumento da circularidade nos setores de cimento e de aço.
+1. Parceria entre Embrapii e IKI
+A descarbonização da indústria figura entre os principais desafios para o alcance das
+metas climáticas globais e nacionais, especialmente em setores intensivos em emissões e de
+difícil abatimento, como aço e cimento. Nesse contexto, iniciativas que articulem inovação
+tecnológica, desenvolvimento de capacidades e instrumentos de financiamento tornam-se
+essenciais para viabilizar a transição para uma economia de baixo carbono.
+É nesse cenário que se insere o programa Induz – Inovação em Descarbonização
+Profunda para Indústrias de Aço e Cimento, implementado pela GIZ em parceria com
+instituições como Ministério do Desenvolvimento, Indústria, Comércio e Serviços (MDIC) do
+Governo Federal Brasileiro, Senai, Embrapii, Unido e Fraunhofer IPK, no âmbito da
+International Climate Initiative (IKI) do Ministério Federal do Meio Ambiente, Ação Climática,
+Conservação da Natureza e Segurança Nuclear (BMUKN) da Alemanha. O programa adota
+uma abordagem integrada para promover a descarbonização industrial no Brasil, combinando
+cooperação tecnológica, apoio à formulação de políticas públicas, desenvolvimento de
+capacidades e estruturação de mecanismos financeiros voltados à inovação.
+Nesse contexto, esta iniciativa busca fomentar projetos de Pesquisa, Desenvolvimento
+e Inovação (PD&I) voltados à proposição, desenvolvimento e validação de soluções
+tecnológicas e rotas tecnológicas que contribuam para a redução de emissões nos processos
+produtivos desses setores.
+A presente chamada é voltada ao desenvolvimento de soluções tecnológicas por meio
+de projeto de PD&I para a descarbonização profunda e a circularidade nos setores de aço e
+cimento. A mitigação estrutural das emissões de gases de efeito estufa demanda o
+desenvolvimento e a adoção de novas rotas tecnológicas e processos produtivos de baixo
+carbono, capazes de transformar de forma significativa a base tecnológica da produção
+industrial. A chamada financia projetos de PD&I voltados à proposição, desenvolvimento e
+validação dessas rotas tecnológicas, bem como à geração de dados e informações técnicas
+que subsidiem futuras iniciativas com potencial de implantação, ainda que estas não sejam
+objeto principal desta chamada.
+Não constitui objeto da chamada o financiamento de investimentos produtivos ou a
+implantação de plantas industriais. O escopo desta chamada é restrito ao desenvolvimento
+tecnológico e à geração de dados e informações a serem utilizadas em estudos futuros de
+viabilidade econômica e de engenharia avançada, demonstração industrial ou implantação
+tecnológica, conforme descrito no Anexo 7.
+4
+2. Objetivo
+O objetivo desta iniciativa é mobilizar empresas dos ecossistemas dos setores do aço e
+cimento e Unidades Embrapii para realizarem Projetos de Alto Impacto que solucionem
+demandas da indústria nacional para descarbonização e aumento da circularidade ao longo
+do ciclo de vida do produto, nos setores de cimento ou aço.
+A presente chamada refere-se especificamente à etapa de apoio a projetos de PD&I,
+voltada ao desenvolvimento e validação de rotas tecnológicas de descarbonização, aumento
+da circularidade e à oferta de dados e informações técnicas necessárias para a preparação
+de iniciativas com potencial de implantação futura. O objetivo final desta iniciativa é viabilizar
+a demonstração de tecnologias de descarbonização em ambiente operacional, para estimular
+a sua adoção pela indústria. Espera-se que os projetos apoiados contribuam
+significativamente para a redução de emissões nos setores de aço e cimento, gerando
+resultados técnicos robustos que permitam a transição de soluções inovadoras para
+aplicações práticas em escala industrial.
+Os objetivos estratégicos da chamada são:
+• Executar projetos de PD&I para rotas tecnológicas de descarbonização dos setores
+do aço e cimento que tenham TRL1 de chegada igual a 7. Espera-se que os
+resultados das atividades de PD&I subsidiem a tomada de decisão para o avanço da
+rota tecnológica.
+• Propor e validar novas rotas tecnológicas;
+• Fomentar o desenvolvimento de soluções tecnológicas para a descarbonização e
+circularidade dos setores de aço e cimento;
+• Apoiar projetos de PD&I orientados à redução de emissões em processos industriais
+intensivos em carbono;
+• Estimular a colaboração entre instituições de pesquisa e o setor industrial;
+• Contribuir para a geração de conhecimento e a preparação de soluções com
+potencial de aplicação industrial.
+Os projetos apoiados nesta chamada integram um pipeline estruturado de
+desenvolvimento de soluções de descarbonização industrial. A eventual progressão dos
+projetos para etapas subsequentes dependerá dos resultados técnicos e prontidão
+tecnológica alcançados, do alinhamento estratégico com os roadmaps identificados e
+manifestação de interesse da(s) empresa(s).
+Após a finalização dos projetos apoiados por esta Chamada, as empresas integrantes
+da aliança que desejarem avançar para as etapas de financiamento e implementação
+industrial das tecnologias de descarbonização poderão obter apoio complementar para
+completar os estudos com avaliações econômicas e estruturação financeira, conforme
+descrito no Anexo 7. A progressão para etapas posteriores não constitui obrigação decorrente
+1 TRL: Technology Readiness Level. Para referência, ver Anexo 1 do Manual de Operação EMBRAPII
+(https://embrapii.org.br/wp-content/images/2021/07/Manual_EMBRAPII_UE_versao-6.0-de-20.10.20.pdf).
+5
+do apoio concedido por esta Chamada, sendo objeto de avaliação posterior em processo
+específico conduzido por GIZ e parceiros.
+3. Elegibilidade para a submissão das propostas
+São elegíveis para participar dos projetos as Unidades EMBRAPII credenciadas que
+tenham aderido ao Programa de Excelência Operacional, observadas as seguintes condições:
+a) a coordenação dos projetos caberá às Unidades com papel Diamante ou Ouro na
+Rede;
+b) em caráter excepcional, a Diretoria de Operações da EMBRAPII poderá autorizar a
+coordenação por Unidades com papel Prata ou Bronze, mediante justificativa;
+c) todas as Unidades participantes do Programa de Excelência Operacional poderão
+atuar como Coexecutoras, independentemente de seu papel na Rede.
+Serão consideradas elegíveis para o apoio no âmbito desta chamada as atividades de
+PD&I voltadas à descarbonização e circularidade industrial nos setores siderúrgicos ou
+cimento, de acordo com o que consta no Anexo 1 – Requisitos técnicos da proposta.
+Cada projeto deverá ser estruturado na forma de aliança tecnológica, composta por:
+Aliança Mínima Obrigatória
+• 1 Unidade Embrapii Coordenadora;
+• 1 Unidade Embrapii Coexecutora;
+• 1 Empresa industrial do setor de aço ou cimento (empresa âncora).
+Participantes Opcionais
+• Empresas industriais, integradores ou de base tecnológica integrantes da cadeia de
+valor do aço ou cimento;
+• Empresas consumidoras de aço ou cimento (ex.: setores automotivos, de construção
+civil, de máquinas e equipamentos);
+• Startups;
+Todas as empresas integrantes da Aliança Tecnológica deverão aportar recursos
+financeiros ao projeto, exceto as startups, para as quais o aporte será facultativo. Os valores,
+as responsabilidades e o cronograma dos aportes de cada empresa deverão constar no Plano
+de Trabalho, Anexo 3. Para startups sem aporte financeiro, essa condição deverá ser
+expressamente registrada.
+As Unidades Embrapii e as empresas integrantes constituem a Aliança Tecnológica. A
+composição da aliança deverá ser coerente com o escopo tecnológico do projeto e com a(s)
+rota(s) de descarbonização proposta(s).
+Para fins desta Chamada, denomina-se empresa âncora a empresa industrial do setor
+de aço ou cimento, integrante obrigatória da aliança, responsável pela unidade de produção
+de aplicação da tecnologia, e empresas participantes as demais empresas integrantes da
+aliança, inclusive startups. A empresa âncora deverá garantir acesso à planta, aos dados e
+às condições necessárias aos testes, à demonstração e às avaliações, quando necessário.
+Cada Unidade EMBRAPII poderá integrar uma ou mais Alianças Tecnológicas e
+participar de mais de uma proposta nesta Chamada, como Coordenadora ou Coexecutora,
+observados os requisitos aplicáveis a cada papel. A Unidade deverá assegurar a
+6
+disponibilidade de equipe, infraestrutura e recursos necessários ao cumprimento das
+responsabilidades assumidas em cada projeto, inclusive em caso de aprovação de mais de
+uma proposta.
+Aplicam-se aos projetos os dispositivos pertinentes aos Projetos em Rede e aos
+Projetos de Alto Impacto previstos na Orientação Operacional 02/2024, observadas as
+condições específicas estabelecidas nesta Chamada e na Orientação Operacional do
+Programa INDUZ. As regras gerais deverão ser interpretadas em conjunto com essas
+condições, especialmente quanto à seleção, ao financiamento, aos itens financiáveis, à
+contratação, ao acompanhamento e à prestação de contas.
+A Unidade EMBRAPII Coordenadora deverá ser responsável pela execução de parcela
+correspondente a, no mínimo, 50% do valor total do projeto, consideradas todas as fontes de
+financiamento. A distribuição das atividades, das macroentregas e do orçamento entre as
+Unidades deverá demonstrar o atendimento a esse requisito.
+Pelo menos uma Unidade da aliança deverá comprovar experiência na execução de
+projeto de PD&I, concluído nos últimos 5 anos, que tenha contemplado a realização de
+estudos técnicos com empresa do setor contemplado pela proposta (cimento ou aço),
+envolvendo desenvolvimento, validação ou avaliação de viabilidade técnica de tecnologias em
+TRL ≥ 6.
+As empresas integrantes da aliança não poderão estar em processo de falência ou de
+recuperação judicial e deverão apresentar regularidade fiscal, comprovada por Certidão
+Negativa de Débitos (CND) ou Certidão Positiva com Efeitos de Negativa (CPEN), conforme
+a Seção 19.
+4. Formalização da participação – Termo de Adesão
+A participação das Unidades Embrapii nos projetos selecionados será formalizada por
+meio de Termo de Adesão ao contrato firmado entre a Embrapii e a GIZ para a execução do
+Programa Induz, conforme modelo constante do Anexo 9.
+Ao aderir, as Unidades Coordenadora e Coexecutora(s) comprometem-se a observar as
+obrigações do contrato e de seus anexos que lhes forem aplicáveis, incluindo as regras de
+aquisição, prestação de contas, salvaguardas socioambientais e visibilidade.
+O contrato firmado entre a Embrapii e a GIZ e seus anexos serão disponibilizados no site
+da Embrapii, juntamente com esta Chamada. A submissão da proposta implica ciência dos
+termos do contrato e do modelo de Termo de Adesão.
+Recomenda-se que as Unidades Embrapii submetam o contrato e o modelo de Termo de
+Adesão à análise de suas áreas jurídicas desde a publicação desta Chamada, de modo a
+viabilizar a assinatura do Termo no prazo previsto no cronograma da Seção 15.
+A assinatura do Termo de Adesão é condição para a contratação do projeto e para a
+liberação dos recursos. A não assinatura no prazo previsto poderá implicar a convocação de
+proposta da lista de espera, conforme o item 14.3.
+7
+As relações entre as Unidades EMBRAPII e as empresas integrantes da aliança deverão
+ser formalizadas nos instrumentos contratuais aplicáveis, conforme o Manual de Operação
+EMBRAPII e os itens 8.1.4 e 8.1.5 da Orientação Operacional 02/2024. A forma de repasse dos
+recursos empresariais deverá observar o item 8.1.7 da mesma Orientação Operacional.
+Os instrumentos deverão estabelecer, de forma compatível entre si, os direitos e as
+obrigações dos participantes, suas responsabilidades na execução, as atividades e
+macroentregas sob sua responsabilidade, os valores e o cronograma dos aportes e as
+condições relativas aos ativos de propriedade intelectual, à confidencialidade e ao acesso e uso
+dos resultados, em conformidade com o Plano de Trabalho apresentado e a legislação brasileira
+aplicável. Para startups sem aporte financeiro, deverão ser registradas essa condição e suas
+responsabilidades no projeto.
+Os instrumentos contratuais, assinados pelas respectivas partes, deverão ser
+encaminhados pela Unidade Coordenadora juntamente com a proposta. Essa exigência aplica-
+se também às alianças com uma única empresa. Deverão prever que o início da execução do
+projeto e a realização dos aportes nele previstos ficam condicionados à seleção da proposta e
+à formalização do apoio pela EMBRAPII.
+Caso os ajustes solicitados durante o processo de seleção alterem condições previstas
+nos instrumentos contratuais apresentados com a proposta, a Unidade Coordenadora deverá
+encaminhar à EMBRAPII os respectivos aditivos, assinados pelas partes envolvidas, antes do
+início da execução do projeto e da liberação dos recursos.
+5. Modelo de financiamento
+Os Projetos de Alto Impacto para Descarbonização Profunda nos Setores de Cimento e
+Aço serão apoiados por meio de um mecanismo de cofinanciamento, estruturado de acordo
+com as regras e práticas do Manual de Operações da EMBRAPII, a Orientação Operacional
+nº 03/2026 - Projetos de Alto Impacto para Descarbonização e Aumento da Circularidade nos
+Setores de Cimento e Aço.
+Os recursos desta Chamada destinam-se ao apoio a atividades de Pesquisa,
+Desenvolvimento e Inovação (PD&I) aqui descritos.
+O valor total de cada projeto deverá ser igual ou superior a R$ 5,7 milhões. O aporte de
+recursos não reembolsáveis do IKI e da Embrapii será limitado a R$ 12,6 milhões por projeto.
+O montante global de recursos não reembolsáveis do IKI e da Embrapii destinado à
+contratação dos projetos no âmbito desta Chamada será de até R$ 81 milhões.
+Como os recursos do IKI serão repassados para a Embrapii em euros, os valores dos
+aportes em Reais do IKI e da Embrapii indicados nesta Chamada são estimados e poderão
+variar conforme a taxa de câmbio vigente na data da efetiva transferência dos recursos à
+Embrapii. Os valores dos projetos e os limites máximos de aporte de cada instituição serão
+validados com as Unidades Embrapii por ocasião da aprovação dos Planos de Projeto.
+O apoio financeiro não reembolsável dependerá da mitigação estimada de emissões de
+CO₂e por tonelada de produto final (aço bruto ou material cimentício), conforme a Tabela 1.
+O cálculo considerará a diferença em relação a um cenário de referência (business as usual)
+representativo da unidade de produção, do processo ou da rota tecnológica, utilizando a
+8
+mesma unidade funcional e fronteira de cálculo. A estimativa declarada na proposta passará
+por avaliação de plausibilidade técnica.
+Para soluções aplicadas a etapas intermediárias, equipamentos ou subsistemas (como
+clínquer, ferro-esponja/DRI, ferro-gusa, argila calcinada), a proposta deve informar a
+mitigação específica e demonstrar seu impacto na intensidade de emissões do produto final.
+A faixa de apoio será determinada exclusivamente pelo percentual global do produto final, e
+não pelo resultado isolado da etapa.
+A proposta deverá explicitar as etapas e fontes de emissão incluídas ou excluídas, as
+principais premissas técnicas, as fontes de dados, a metodologia de cálculo e as incertezas
+relevantes. Quando a solução se destinar a uma unidade de produção ainda não implantada,
+será admitida estimativa baseada na configuração industrial proposta e em dados técnicos
+justificáveis, com indicação das limitações dessa projeção.
+O enquadramento financeiro será definido com base no percentual de redução de
+emissões tecnicamente sustentado pela análise de elegibilidade e enquadramento conduzida
+pela EMBRAPII, com apoio técnico da GIZ na análise de plausibilidade, considerando as
+informações, os esclarecimentos e os ajustes admitidos em cada etapa, conforme o Anexo 6.
+A faixa de apoio será definida inicialmente na análise de elegibilidade e enquadramento
+e poderá ser revista na avaliação da segunda etapa, considerando a proposta ajustada,
+quando aplicável, e os esclarecimentos prestados na apresentação online, conforme o item
+14.4. O Fator de Plausibilidade (FP) será aplicado exclusivamente à nota de PRE, sem alterar
+matematicamente o percentual utilizado para definir a faixa de apoio financeiro.
+Essa análise poderá resultar em:
+a) Confirmação da faixa de apoio: quando o percentual de redução de emissões
+tecnicamente sustentado corresponder à faixa indicada pela proponente, sem prejuízo da
+atribuição do FP conforme as limitações de confiabilidade remanescentes na estimativa.
+b) Reenquadramento em faixa superior: quando a avaliação sustentar percentual de
+redução superior ao declarado. Na análise inicial, o percentual que fundamentar o
+reenquadramento deverá decorrer das informações e evidências já constantes da proposta,
+considerados os esclarecimentos e as correções admitidos nessa etapa. Na avaliação da
+segunda etapa, serão considerados também os ajustes solicitados e formalmente
+apresentados antes da apresentação online, quando aplicáveis, e os esclarecimentos
+prestados nessa apresentação, conforme o item 14.4.
+O reenquadramento dependerá do atendimento aos requisitos específicos da nova
+faixa, incluindo, para reduções superiores a 60%, o alinhamento com a definição de emissões
+quase zero (near-zero) do Anexo 1, e da disponibilidade orçamentária. A proponente poderá
+manter o orçamento original ou ajustá-lo aos limites da nova faixa, sem alteração do objeto,
+do escopo, da rota tecnológica ou das atividades do projeto.
+9
+Quando o reenquadramento ocorrer na primeira etapa, a Unidade Coordenadora deverá
+informar sua opção e apresentar os eventuais ajustes no prazo previsto na Seção 15 para a
+submissão das propostas da segunda etapa. Eventual reenquadramento decorrente da
+avaliação da segunda etapa será informado no respectivo parecer, com indicação das
+adequações necessárias ao orçamento e aos aportes, observados os requisitos e os limites
+desta Chamada.
+c) Reenquadramento em faixa inferior: quando o percentual de redução tecnicamente
+sustentado corresponder a uma faixa inferior à indicada pela proponente. A proposta deverá
+observar os limites de apoio da nova faixa, com adequação do orçamento e dos aportes,
+quando necessária, sem alteração do objeto, do escopo, da rota tecnológica ou das atividades
+do projeto. Quando o reenquadramento ocorrer na primeira etapa, as adequações deverão
+ser apresentadas no prazo previsto na Seção 15 para a submissão das propostas da segunda
+etapa. Eventual reenquadramento decorrente da avaliação da segunda etapa será informado
+no respectivo parecer, com indicação das adequações necessárias ao orçamento e aos
+aportes. Se houver alteração dos aportes empresariais, deverão ser atualizadas as
+respectivas cartas de compromisso.
+d) Inelegibilidade da proposta: quando não houver base técnica suficiente para
+verificar o percentual de redução de emissões e determinar a faixa de apoio financeiro, ou
+quando o percentual tecnicamente sustentado for inferior a 10%. A decisão deverá ser
+fundamentada, indicando os requisitos não atendidos e, quando aplicável, os dados, as
+premissas ou as evidências indispensáveis que não puderam ser verificados.
+Antes de decidir pelo reenquadramento ou pela inelegibilidade na análise inicial, a
+EMBRAPII poderá solicitar esclarecimentos à Unidade Coordenadora, a serem apresentados
+em até 5 (cinco) dias úteis, contados da comunicação. Esses esclarecimentos deverão se
+limitar aos requisitos técnicos, à memória de cálculo e às premissas da estimativa
+apresentada, sem alteração do objeto, do escopo, da rota tecnológica ou do orçamento,
+ressalvadas as adequações orçamentárias decorrentes do reenquadramento previstas nas
+alíneas b) e c). As informações e correções admitidas serão consideradas na definição do
+percentual de redução tecnicamente sustentado, da nota bruta de PRE, do FP e da faixa de
+apoio financeiro. Essa solicitação de esclarecimentos não se confunde com o
+encaminhamento de proposições de ajustes às propostas habilitadas para a segunda etapa,
+cujo reenvio, quando aplicável, ocorrerá antes da apresentação online, conforme o item 14.4
+e o cronograma da Seção 15.
+A faixa de apoio consolidada após a conclusão do processo de seleção será mantida
+durante a execução do projeto. Os resultados de redução de emissões obtidos ao longo da
+execução não implicarão alteração dos limites de apoio, ressalvados os casos de informação
+falsa ou omissão deliberada na proposta.
+10
+Tabela 1. Limites de apoio financeiro:
+Contrapartida
+Redução de emissões de Aporte máximo Aporte máximo Aporte mínimo
+mínima das
+GEE* IKI Embrapii da(s) empresa(s)
+Unidades
+De 10% a 20% 15% 10% 5% 10%
+Superior a 20% até 60% 30% 25% 5% 10%
+Superior a 60% 35% 30% 5% 10%
+* Percentual estimado de redução de emissões de gases de efeito estufa, em CO₂ equivalente (CO₂e), por tonelada de produto final (aço
+bruto ou material cimentício), conforme a Seção 5.
+Os percentuais de aporte e de contrapartida referem-se ao valor total do projeto.
+A soma das contrapartidas das Unidades EMBRAPII participantes deverá corresponder a, no mínimo, 5% do valor total do projeto. A
+distribuição da contrapartida entre as Unidades poderá ser pactuada no Plano de Trabalho, observado o mínimo global.
+Além dos limites percentuais da Tabela 1, o aporte solicitado ao IKI deverá ser igual à
+soma do aporte solicitado à EMBRAPII com a contrapartida das Unidades EMBRAPII, incluída
+a contrapartida não financeira, valorada conforme a metodologia do Manual de Operação
+EMBRAPII.
+O valor do projeto não coberto pelos recursos não reembolsáveis do IKI e da EMBRAPII
+e pela contrapartida das Unidades EMBRAPII deverá ser integralmente aportado pelas
+empresas integrantes da aliança, incluídos os aportes facultativos das startups. A soma dos
+aportes financeiros das empresas e das startups deverá corresponder a, no mínimo, 10% do
+valor total do projeto. Caso as Unidades EMBRAPII aportem contrapartida superior ao mínimo,
+o aporte financeiro empresarial poderá ser reduzido no mesmo valor, preservado esse
+percentual mínimo e observadas as demais condições de financiamento desta Seção. A
+modalidade da contrapartida das Unidades EMBRAPII seguirá o regramento previsto no
+Manual de Operação EMBRAPII.
+Para propostas enquadradas na faixa de apoio superior a 60% de redução de emissões,
+deverá ser demonstrado, também, em termos de nível de ambição e potencial de
+descarbonização, o alinhamento com a definição de emissões "quase zero" (near-zero),
+estabelecida pela Agência Internacional de Energia (AIE, 2024)2, conforme os critérios do
+Anexo 1. As propostas que não demonstrarem esse alinhamento serão enquadradas na faixa
+superior a 20% e igual ou inferior a 60%.
+6. Atividades não apoiáveis
+Não serão apoiadas no âmbito desta chamada:
+• Implantação de plantas industriais ou aquisição de ativos produtivos permanentes;
+2 https://www.iea.org/reports/definitions-for-near-zero-and-low-emissions-steel-and-cement-and-
+underlying-emissions-measurement-methodologies/executive-summary
+11

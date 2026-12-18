@@ -19,8 +19,9 @@ Documentação detalhada: [docs/etl_architecture.md](docs/etl_architecture.md).
 | **FAPES** | `FapesSource` | Editais FAPES (múltiplas seções), com leitura do PDF por IA quando disponível | `data/output/*.json` |
 | **FINEP** | `FinepSource` | Chamadas públicas FINEP (abertas), uma página de detalhe por chamada; categorização por IA pela descrição | `data/output/*.json` |
 | **CONIF** | `ConifSource` | Editais do portal CONIF, restritos ao ano corrente, com deduplicação por `registry/processed_editais.json` e leitura do PDF principal por IA | `data/output/*.json` |
+| **MCTI** | `MctiSource` | Notícias do MCTI (a página oficial de editais pede login): só as de edital, sem IA; pula as chamadas do CNPq e da Finep; lê o documento do edital (PDF, Google Drive ou página) e passa pela checagem contra o acervo. Ver [docs/mcti_source.md](docs/mcti_source.md) | `data/output/*.json` |
 | **Comunidade** | `ComunidadeSource` | Editais indicados pelo formulário "Contribua" do portal (issues `[Indicação]`); filtro de tema sem IA e pela IA, resposta na própria issue com `PORTAL_ISSUES_TOKEN`. Ver [docs/comunidade_source.md](docs/comunidade_source.md) | `data/output/*.json` |
-| **Fontes da comunidade** | `FontesComunidadeSource` | A página de editais de cada instituição indicada vira fonte diária (`registry/fontes_comunidade.json`), com tetos de custo e desativação automática. Ver [docs/fontes_comunidade.md](docs/fontes_comunidade.md) | `data/output/*.json` |
+| **Fontes indicadas** | `IndicadaSource` | Cada página de editais indicada pela comunidade vira um **scraper gerado por IA e aprovado em PR** (`src/components/sources/indicadas/`), lido todo dia com as regras comuns, com saúde de 14 dias e PR de correção. Ver [docs/indicadas_source.md](docs/indicadas_source.md) | `data/output/*.json` |
 
 ### Como rodar
 
@@ -79,10 +80,13 @@ grandes áreas do CNPq e um resumo dos requisitos, e `publico_alvo` no vocabulá
 da recomendação pelo Lattes. A releitura diária completa os abertos que ainda não têm elegibilidade
 (`RELEITURA_ELEGIBILIDADE_MAX`).
 
-**Recomendação semanal no Telegram (spec 012)**: toda segunda, o workflow `run_recomendacao_weekly.yml`
-manda a um grupo do Telegram os editais abertos ainda não recomendados, cada um com até 5 professores do
-campus Serra (dados do Horizon ETL) e o motivo. Sem `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, só mostra a
-prévia no log. Ver [docs/recomendacao_telegram.md](docs/recomendacao_telegram.md).
+**Recomendação semanal no Slack (specs 012 e 020)**: toda segunda, o workflow
+`run_recomendacao_weekly.yml` posta num canal do Slack, por Incoming Webhook
+(`RECOMENDACAO_SLACK_WEBHOOK_URL`), um rascunho de e-mail por edital aberto ainda não recomendado. Cada
+rascunho tem uma explicação do edital e até 8 pessoas do campus Serra com Lattes no Horizon ETL, cada
+uma com o porquê, que cita um projeto, artigo ou área dela. Grupos de pesquisa não entram. Só envia a
+partir da `main`; sem o segredo ou em outro branch, só mostra a prévia no log. Ver
+[docs/recomendacao_slack.md](docs/recomendacao_slack.md).
 
 Variável opcional para FINEP: **`REFERENCE_YEAR`** (ano de referência para filtrar por prazo de envio). Ver [docs/finep_source.md](docs/finep_source.md) e `.env.example`.
 

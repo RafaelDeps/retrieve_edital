@@ -51,6 +51,15 @@ def test_fetch_link_pdf_and_page(monkeypatch):
     assert found.final_url == "https://x.edu.br/edital"
 
 
+def test_fetch_link_recognizes_a_pdf_served_as_octet_stream(monkeypatch):
+    # Caso real (spec 021): o Google Drive serve o PDF do Granioter Acelera 2026 assim.
+    url = "https://drive.google.com/uc?export=download&id=1W11h5dleqyV211i8hiT1nHS6KHKg2SX-"
+    monkeypatch.setattr(reader.requests, "get",
+                        lambda u, timeout, headers: _response(b"%PDF-1.5 granioter", "application/octet-stream"))
+    found = fetch_link(url)
+    assert (found.content, found.is_page) == (b"%PDF-1.5 granioter", False)
+
+
 def test_fetch_link_follows_meta_refresh(monkeypatch):
     redirect = b"<meta http-equiv=\"refresh\" content=\"0; URL='https://fapesp.br/comunicarciencia'\">"
     pages = {

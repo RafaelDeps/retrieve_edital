@@ -1,9 +1,10 @@
 """
 Links de edital numa página de listagem (spec 015, research R6).
 
-Funções puras sobre o HTML: nada de rede. Servem à leitura diária das fontes da
-comunidade (`FontesComunidadeSource`) e à descoberta da página de editais na
-promoção de uma indicação (`listing_discovery`).
+Funções puras sobre o HTML: nada de rede. Servem à descoberta da página de editais de
+uma indicação (`listing_discovery`: pré-filtro e dica da confirmação pela IA) e à ordem
+de leitura dos links dos scrapers indicados (`IndicadaSource`, spec 022); quem acha os
+links na leitura diária é o scraper gerado, não esta heurística.
 
 Regras de `candidate_links`:
 

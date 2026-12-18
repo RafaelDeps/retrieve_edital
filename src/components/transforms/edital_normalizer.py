@@ -575,6 +575,14 @@ class EditalNormalizer(ITransform[RawEdital, EditalDomain]):
             if raw_data.url:
                 self.rejections[raw_data.url] = verdict.reason
             return None
+        if publication_rules.requires_official_document(edital, raw_data, document_read):
+            # Spec 023: só se leu uma notícia, listagem ou resumo; a falta de prazo não prova fluxo contínuo.
+            logger.info(
+                "Edital não publicado (%s): %s", publication_rules.REASON_NO_OFFICIAL_DOCUMENT, edital.nome[:70]
+            )
+            if raw_data.url:
+                self.rejections[raw_data.url] = publication_rules.REASON_NO_OFFICIAL_DOCUMENT
+            return None
         edital.status = publication_rules.resolve_status(edital, today=self.today)
         # Contrato com o portal (docs/output_contract.md): chamadas e próxima etapa,
         # derivadas do cronograma final, nos dois caminhos (fonte e IA).

@@ -245,6 +245,8 @@ class TestWorkflowsCommitTheArchive:
     @pytest.mark.parametrize("workflow", ["run_scraper.yml", "run_horizon_weekly.yml"])
     def test_git_add_includes_the_archive(self, workflow):
         text = pathlib.Path(".github/workflows", workflow).read_text(encoding="utf-8")
+        # O job `gerar-fontes` (spec 022) só commita o registro; a coleta é o primeiro job.
+        text = text.split("\n  gerar-fontes:", 1)[0]
         add_lines = [line for line in text.splitlines() if line.strip().startswith("git add")]
         assert add_lines and all("data/arquivo" in line for line in add_lines)
 

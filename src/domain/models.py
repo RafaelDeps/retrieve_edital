@@ -47,6 +47,10 @@ class RawEdital:
     document_role: str = "completo"
     # "documento" (PDF, ou original com alterações) ou "página" (o <main> do gov.br).
     document_origin: str = "documento"
+    # O texto lido é o do documento oficial do edital (PDF, ou página com o texto do edital)
+    # (spec 023). `False` quando a fonte leu só uma página-resumo, notícia ou listagem: a falta de
+    # prazo nesse texto não prova fluxo contínuo. Interno: não vai para o JSON.
+    official_document: bool = True
     # Elegibilidade já gravada (spec 011): o Horizon reescreve tudo toda semana e
     # passa aqui o que já foi lido, para não ler de novo.
     known_elegibilidade: Optional[Dict] = None

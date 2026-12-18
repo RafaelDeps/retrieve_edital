@@ -12,8 +12,8 @@ Descoberta da página de editais de uma indicação publicada (spec 015, R4).
    edital indicado.
 4. **Confirmação pela IA** (`confirm_listing_page`), com teto por indicação.
 
-Tetos: páginas buscadas (`FONTES_COMUNIDADE_MAX_CANDIDATAS`) e confirmações
-(`FONTES_COMUNIDADE_MAX_CONFIRMACOES`). IA indisponível deixa a página
+Tetos: páginas buscadas (`INDICADAS_MAX_CANDIDATAS`) e confirmações
+(`INDICADAS_MAX_CONFIRMACOES`). IA indisponível deixa a página
 `pendente`, sem esperar cota.
 """
 
@@ -26,7 +26,7 @@ from urllib.parse import urlparse, urlunparse
 
 from bs4 import BeautifulSoup
 
-from src import community_sources_store as store
+from src import indicadas_store as store
 from src.components.sources.comunidade_source import is_valid_url
 from src.components.sources.listing_links import candidate_links, links_to, menu_links
 from src.components.transforms.extraction_prompts import LISTING_MAX_LINKS

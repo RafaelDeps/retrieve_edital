@@ -27,11 +27,12 @@ RafaelDeps/portal_edital#11.
 indicados pelo formulário do portal e aceitos pelo coletor. Estes também trazem a tag
 `indicação da comunidade`. Ver `docs/comunidade_source.md`.
 
-### `fonte_comunidade` (spec 015)
+### `fonte_comunidade` (spec 015) e `fonte_key` dos scrapers indicados (spec 022)
 
-Desde a spec 015, a página de editais de uma instituição indicada pode virar fonte lida todo dia
-(`docs/fontes_comunidade.md`). Os editais achados assim continuam com `fonte_key: "comunidade"` e a
-tag `indicação da comunidade`, e ganham o campo aditivo:
+Desde a spec 022, a página de editais de uma instituição indicada vira um scraper aprovado em PR e lido
+todo dia (`docs/indicadas_source.md`). **Ponto de contato com o portal:** os editais achados assim
+trazem a **`fonte_key` do próprio scraper** (um valor novo por scraper aprovado, ex.: `ufmg_prpq`, antes
+`comunidade`), a tag `indicação da comunidade` e o campo aditivo (inalterado):
 
 ```json
 "fonte_comunidade": {
@@ -41,7 +42,7 @@ tag `indicação da comunidade`, e ganham o campo aditivo:
 }
 ```
 
-- Objeto só nos editais da leitura diária de uma fonte da comunidade; `null` em todos os outros,
+- Objeto só nos editais da leitura diária de um scraper indicado; `null` em todos os outros,
   inclusive na indicação avulsa.
 - Arquivos gravados antes da spec 015 não têm a chave até serem regravados: **ausente = `null`**.
 - Nenhum outro campo muda.
@@ -164,3 +165,17 @@ Os campos `chamadas`, `proxima_etapa`, `cronograma[].chamada` e `fonte_comunidad
 continua válido, e o schema do portal (`z.object` não estrito) ignora campos que ainda não usa.
 Editais extraídos antes da mudança do prompt só ganham `chamada` nas etapas quando são lidos de
 novo (`python scripts/run_all_flows.py --reextrair-abertos`).
+
+
+## Modalidade e fluxo contínuo (spec 023)
+
+Sem mudança de campos nem de vocabulário; mudou o que é publicado:
+
+- A **`modalidade`** vem só da origem que leu o edital. O complemento da comunidade (spec 017) deixou de
+  completá-la; um complemento antigo que a traga é ignorado ao aplicar.
+- **`fluxo-contínuo` por falta de prazo** só vale quando o texto lido é o do **documento oficial** do
+  edital (PDF, ou página com o texto do edital). Se o único texto lido foi uma notícia, uma listagem ou um
+  resumo, o item **não é publicado** e a recusa `sem documento oficial para confirmar o prazo` fica no
+  índice de recusados por 3 dias (como uma falha de leitura). A declaração explícita de fluxo contínuo no
+  texto continua valendo, e a falha de leitura continua nunca virando fluxo contínuo.
+- O mesmo edital trazido por dois caminhos **na mesma execução** (a página e o PDF) sai como **um card**.

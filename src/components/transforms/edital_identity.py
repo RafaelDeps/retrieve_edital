@@ -88,6 +88,7 @@ SOURCE_LABELS = {
     "prppg_ifes": "PRPPG/IFES",
     "proex_ifes": "PROEX/IFES",
     "horizon": "Horizon Europe",
+    "mcti": "MCTI",
 }
 
 

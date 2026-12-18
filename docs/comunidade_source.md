@@ -93,7 +93,7 @@ entre si.
 | Formulário | Título | Rótulo | Quem trata |
 |------------|--------|--------|------------|
 | Indicar edital | `[Indicação] …` | `indicacao-edital` | este fluxo, como descrito acima |
-| Indicar fonte de editais | `[Fonte] …` | `indicacao-fonte` | o mesmo fluxo, antes das indicações; ver [fontes_comunidade.md](fontes_comunidade.md#pelo-formulário-indicar-fonte-de-editais-spec-018) |
+| Indicar fonte de editais | `[Fonte] …` | `indicacao-fonte` | o mesmo fluxo, antes das indicações; vira um pedido de geração de scraper, ver [indicadas_source.md](indicadas_source.md) |
 
 Uma issue de um formulário nunca é tratada pelo outro.
 
@@ -112,15 +112,16 @@ Uma issue de um formulário nunca é tratada pelo outro.
   Cadastrar como secret `PORTAL_ISSUES_TOKEN` no fork do coletor (e no `.env`, para rodar
   localmente).
 
-## Fonte permanente a partir da indicação (spec 015)
+## Scraper da página de editais a partir da indicação (spec 022)
 
-Uma indicação **publicada** pode transformar a página de editais da instituição numa fonte lida todo
-dia ([fontes_comunidade.md](fontes_comunidade.md)). O formulário ganha o campo opcional
+Uma indicação **publicada** pode virar o pedido de um scraper da página de editais da instituição
+([indicadas_source.md](indicadas_source.md)): o robô gera o código, abre um PR e um mantenedor o aprova;
+só depois a página é lida todo dia. O formulário ganha o campo opcional
 **"Página de editais da instituição (opcional)"** (`id: pagina_editais`); vazio, o coletor deduz a
-página pelo caminho do link. Com a fonte criada, a resposta "✅ Publicado no portal" ganha a linha:
+página pelo caminho do link. A resposta "✅ Publicado no portal" ganha a linha:
 
 ```text
-📡 A partir de agora o portal acompanha os editais de <instituição> em <página>.
+⏳ Indicação recebida; o portal vai gerar a leitura dessa página e um mantenedor a revisa antes de entrar.
 ```
 
 Fonte pendente (teto semanal ou IA sem cota) não promete nada na resposta; quando for ativada, a
@@ -143,3 +144,14 @@ resultado. Exemplo: a portal#15 foi recusada em 26/11, quando ainda não existia
 IA:
 - **recusa ainda válida**: "❌ Não publicado: <motivo da recusa>";
 - **link já processado**: "✅ Já está no portal".
+
+
+## O que o complemento não traz e o que a leitura recusa (spec 023)
+
+- O complemento completa só campos vazios do edital publicado e **nunca a modalidade**: ela é afirmação
+  da origem que leu o edital.
+- Um link que é página **sem o PDF do edital** (notícia, resumo) é lido como texto **não oficial**: se não
+  tiver prazo, o item não vira fluxo contínuo e é recusado com "sem documento oficial para confirmar o
+  prazo"; o link volta a ser lido depois da validade curta (3 dias). Com o PDF do edital, vale como antes.
+- Dois itens do mesmo edital na mesma execução viram um card (o de mais campos preenchidos); o outro é
+  registrado como repetido e não é lido de novo.
