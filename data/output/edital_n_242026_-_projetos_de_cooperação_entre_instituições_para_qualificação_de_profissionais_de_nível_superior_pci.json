@@ -7,18 +7,13 @@
     "data_abertura": "2026-08-14",
     "data_encerramento": "",
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/avaliacao/sistema-nacional-de-pos-graduacao-snpg/pci",
-    "cronograma": [
-        {
-            "evento": "Divulgação do edital",
-            "data": "2026-08-14"
-        }
-    ],
+    "cronograma": [],
     "tags": [
-        "capacitacao",
-        "pos-graduacao",
-        "minter",
-        "dinter",
-        "cooperacao",
+        "Minter",
+        "Dinter",
+        "Pós-Graduação",
+        "Qualificação",
+        "CAPES",
         "capes"
     ],
     "anexos": [
@@ -161,7 +156,7 @@
     "chamadas": [],
     "proxima_etapa": null,
     "elegibilidade": {
-        "titulacao_minima": "",
+        "titulacao_minima": "doutorado",
         "areas_conhecimento": [
             "Ciências Exatas e da Terra",
             "Ciências Biológicas",
@@ -173,6 +168,7 @@
             "Linguística, Letras e Artes",
             "Multidisciplinar"
         ],
-        "requisitos_resumo": "Instituição promotora com programa stricto sensu nota mínima 4 para Minter ou 5 para Dinter, em parceria com instituição receptora."
-    }
+        "requisitos_resumo": "Instituição promotora com PPG stricto sensu reconhecido com nota mínima 4 para Minter ou 5 para Dinter, em cooperação com instituição receptora."
+    },
+    "fonte_comunidade": null
 }

@@ -1,12 +1,12 @@
 {
     "nome": "EDITAL FAPES Nº 28/2026 – ELAS INOVAM",
-    "descrição": "Apoiar o desenvolvimento de soluções inovadoras e a estruturação de negócios liderados por mulheres, ampliando sua participação no ecossistema capixaba de inovação por meio de subvenção econômica e bolsas.",
+    "descrição": "Apoiar o desenvolvimento de soluções inovadoras e a estruturação de negócios liderados por mulheres, ampliando sua participação no ecossistema capixaba de inovação.",
     "orgão_fomento": "FAPES",
     "categoria": "inovação",
     "status": "aberto",
     "data_abertura": "2026-11-13",
     "data_encerramento": "2026-12-22",
-    "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_28-2026_-_elas_inovam_-lancamento.pdf?v=1794337738000",
+    "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_28-2026_-_elas_inovam_-lancamento.pdf?v=1794337738426",
     "cronograma": [
         {
             "evento": "Publicação do edital",
@@ -14,12 +14,12 @@
             "chamada": "1ª chamada"
         },
         {
-            "evento": "Início da submissão",
+            "evento": "Início de Submissão para o Ciclo 1",
             "data": "2026-11-13",
             "chamada": "1ª chamada"
         },
         {
-            "evento": "Encerramento da submissão",
+            "evento": "Encerramento de Submissão para o Ciclo 1",
             "data": "2026-12-22",
             "chamada": "1ª chamada"
         },
@@ -59,12 +59,12 @@
             "chamada": "2ª chamada"
         },
         {
-            "evento": "Início da submissão",
+            "evento": "Início de Submissão para o Ciclo 2",
             "data": "2028-01-12",
             "chamada": "2ª chamada"
         },
         {
-            "evento": "Encerramento da submissão",
+            "evento": "Encerramento de Submissão para o Ciclo 2",
             "data": "2028-02-04",
             "chamada": "2ª chamada"
         },
@@ -95,13 +95,29 @@
         }
     ],
     "tags": [
-        "mulheres",
         "inovação",
+        "mulheres",
+        "empreendedorismo",
         "subvenção econômica",
-        "espírito santo",
-        "empreendedorismo"
+        "Espírito Santo"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "ANEXO I - FORMULÁRIO DE SUBMISSÃO - CICLO 1",
+            "link": "https://fapes.es.gov.br/media/Editais/anexo-i-formulario-submissao-ciclo1.docx?v=1794338025926",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "ANEXO II - FORMULÁRIO DE SUBMISSÃO - CICLO 2",
+            "link": "https://fapes.es.gov.br/media/Editais/anexo-ii-formulario-submissao-ciclo2.docx?v=1794338026007",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "ANEXO III - AUTODECLARAÇÃO DE AÇÕES AFIRMATIVAS",
+            "link": "https://fapes.es.gov.br/media/Editais/anexo-iiii-autodeclaracao-acoes-afirmativas.docx?v=1794338026108",
+            "tipo": "anexo"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador",
@@ -125,7 +141,7 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento da submissão",
+        "evento": "Encerramento de Submissão para o Ciclo 1",
         "data": "2026-12-22"
     },
     "elegibilidade": {
@@ -141,6 +157,7 @@
             "Linguística, Letras e Artes",
             "Multidisciplinar"
         ],
-        "requisitos_resumo": "Mulheres com 18 anos ou mais, residentes no Espírito Santo, que assumirão a coordenação e a representação legal da empresa beneficiária."
-    }
+        "requisitos_resumo": "Mulher com 18 anos ou mais, residente no Espírito Santo, proponente e representante legal de empresa beneficiária."
+    },
+    "fonte_comunidade": null
 }

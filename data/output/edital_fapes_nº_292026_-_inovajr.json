@@ -6,7 +6,7 @@
     "status": "aberto",
     "data_abertura": "2027-02-12",
     "data_encerramento": "2027-03-16",
-    "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_29-2026_-_programa_inovajr_-_lancamento.pdf?v=1793993618000",
+    "link": "https://fapes.es.gov.br/media/Editais/edital_fapes_n_29-2026_-_programa_inovajr_-_lancamento.pdf?v=1793993618023",
     "cronograma": [
         {
             "evento": "Publicação da 1ª Chamada",
@@ -86,13 +86,19 @@
         "desafios tecnológicos",
         "ensino médio",
         "ensino técnico",
-        "prova de conceito"
+        "prova de conceito",
+        "FAPES"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "EDITAL FAPES Nº 29 /2026 - INOVAJR (1ª ALTERAÇÃO)",
+            "link": "https://fapes.es.gov.br/media/Editais/alteracao_29_2026_inovajr_publicacao.pdf?v=1796778235328",
+            "tipo": "alteração"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "estudante_graduacao",
-        "pos_graduando",
         "pesquisador",
         "docente"
     ],
@@ -129,6 +135,7 @@
             "Linguística, Letras e Artes",
             "Multidisciplinar"
         ],
-        "requisitos_resumo": "Proponente do desafio com titulação mínima de mestre, vínculo com instituição de ensino superior ou pesquisa no ES, e proponente da solução sendo professor com vínculo em instituição de ensino médio ou técnico."
-    }
+        "requisitos_resumo": "Proponente do desafio deve possuir no mínimo título de mestre e vínculo com Instituição de Ensino Superior ou de Pesquisa."
+    },
+    "fonte_comunidade": null
 }
