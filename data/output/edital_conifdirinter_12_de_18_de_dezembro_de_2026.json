@@ -1,0 +1,86 @@
+{
+    "nome": "EDITAL CONIF/DIRINTER 12, DE 18 DE DEZEMBRO DE 2026",
+    "descrição": "Selecionar estudantes de cursos de ensino superior da Rede Federal de Educação Profissional, Científica e Tecnológica para receberem bolsas de estudo de mestrado oferecidas pela Universidad de Jaén (UJA), na Espanha, em parceria com o Escritório de Educação da Embaixada da Espanha.",
+    "orgão_fomento": "CONIF",
+    "categoria": "outros",
+    "status": "aberto",
+    "data_abertura": "2026-12-18",
+    "data_encerramento": "2027-01-25",
+    "link": "https://portal.conif.org.br/editais/2026/edital-12-26-bolsas-ujaen-mestrado",
+    "cronograma": [
+        {
+            "evento": "Publicação do edital",
+            "data": "2026-12-18"
+        },
+        {
+            "evento": "Prazo final das inscrições",
+            "data": "2027-01-25"
+        },
+        {
+            "evento": "Divulgação do resultado provisório",
+            "data": "2027-01-29"
+        },
+        {
+            "evento": "Prazo para recursos",
+            "data": "48 horas após a divulgação do resultado provisório"
+        },
+        {
+            "evento": "Divulgação do resultado final",
+            "data": "2027-02-03"
+        }
+    ],
+    "tags": [
+        "bolsa de mestrado",
+        "internacionalização",
+        "Universidad de Jaén",
+        "Espanha",
+        "Conif",
+        "conif",
+        "2026"
+    ],
+    "anexos": [
+        {
+            "titulo": "Edital Conif/Dirinter nº 12/2026",
+            "link": "https://portal.conif.org.br/images/Editais/2026/12_Dezembro/edital-12_26---bolsas-ujaen-mestrado-docx.pdf",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "Anexo 1",
+            "link": "https://portal.conif.org.br/images/Editais/2026/12_Dezembro/anexo-1---edital-12_26---modelo-de-declarao-de-proficiencia-docx.pdf",
+            "tipo": "anexo"
+        },
+        {
+            "titulo": "​Anexo 2",
+            "link": "https://portal.conif.org.br/images/Editais/2026/12_Dezembro/anexo-2---solicitud-de-becas.pdf",
+            "tipo": "anexo"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "estudante_graduacao"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "conif",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Prazo final das inscrições",
+        "data": "2027-01-25"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "graduacao",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Ciências Biológicas",
+            "Engenharias",
+            "Ciências da Saúde",
+            "Ciências Agrárias",
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas",
+            "Linguística, Letras e Artes"
+        ],
+        "requisitos_resumo": "Ser cidadão brasileiro sem nacionalidade espanhola, ter concluído ou estar em condições de concluir curso superior na Rede Federal entre 01/08/2025 e 31/07/2027, possuir proficiência em espanhol nível B2 ou superior e média geral igual ou superior a 8,0."
+    },
+    "fonte_comunidade": null
+}

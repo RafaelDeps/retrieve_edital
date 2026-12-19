@@ -4,8 +4,8 @@
     "orgão_fomento": "CONIF",
     "categoria": "pesquisa",
     "status": "aberto",
-    "data_abertura": "2026-11-25",
-    "data_encerramento": "2026-12-18",
+    "data_abertura": "2027-01-11",
+    "data_encerramento": "2027-01-26",
     "link": "https://portal.conif.org.br/editais/2026/edital-10-submissao-de-capitulos",
     "cronograma": [
         {
@@ -119,8 +119,8 @@
         }
     ],
     "proxima_etapa": {
-        "evento": "Encerramento da submissão dos capítulos",
-        "data": "2026-12-18"
+        "evento": "Início do recesso de fim de ano",
+        "data": "2026-12-19"
     },
     "elegibilidade": {
         "titulacao_minima": "",
