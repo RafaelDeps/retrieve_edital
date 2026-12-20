@@ -1,0 +1,156 @@
+{
+    "nome": "CHAMADA INTERNA 03/2026 PARA A SELEÇÃO DE PROJETOS DE ALTO IMPACTO PARA DESCARBONIZAÇÃO E AUMENTO DA CIRCULARIDADE NOS SETORES DE CIMENTO E AÇO",
+    "descrição": "Seleção de Unidades Embrapii e empresas para a apresentação de projetos de Pesquisa, Desenvolvimento e Inovação (PD&I) voltados à proposição, desenvolvimento e validação de soluções tecnológicas e rotas tecnológicas de descarbonização profunda e aumento da circularidade nos setores de cimento e aço, visando alcançar o nível de prontidão tecnológica (TRL) 7.",
+    "orgão_fomento": "MCTI",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2027-04-13",
+    "data_encerramento": "2027-04-14",
+    "link": "https://embrapii.org.br/chamadas-publicas/chamada-interna-no-03-para-projetos-de-alto-impacto-em-descarbonizacao-do-setor-de-aco-e-cimento-giz/",
+    "cronograma": [
+        {
+            "evento": "Publicação da Chamada e da Orientação Operacional",
+            "data": "2026-11-11"
+        },
+        {
+            "evento": "Encontro para a apresentação da Chamada e articulação de parcerias para a Aliança Tecnológica",
+            "data": "2027-01-27"
+        },
+        {
+            "evento": "Prazo final para envio de dúvidas pelo e-mail da Chamada",
+            "data": "2027-02-19"
+        },
+        {
+            "evento": "Encaminhamento das propostas e dos documentos obrigatórios pela Unidade Coordenadora, via ticket",
+            "data": "2027-02-26"
+        },
+        {
+            "evento": "Início da análise da primeira etapa",
+            "data": "2027-03-01"
+        },
+        {
+            "evento": "Encerramento da análise da primeira etapa",
+            "data": "2027-03-12"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar da primeira etapa e encaminhamento de proposições de ajustes",
+            "data": "2027-03-15"
+        },
+        {
+            "evento": "Início da interposição dos primeiros recursos",
+            "data": "2027-03-16"
+        },
+        {
+            "evento": "Encerramento da interposição dos primeiros recursos",
+            "data": "2027-03-18"
+        },
+        {
+            "evento": "Início da análise de recursos",
+            "data": "2027-03-19"
+        },
+        {
+            "evento": "Encerramento da análise de recursos",
+            "data": "2027-03-25"
+        },
+        {
+            "evento": "Divulgação do resultado final primeira etapa e chamamento para segunda etapa",
+            "data": "2027-03-25"
+        },
+        {
+            "evento": "Encaminhamento das propostas com ajustes solicitados e dos documentos atualizados",
+            "data": "2027-04-07"
+        },
+        {
+            "evento": "Início da apresentação online das propostas habilitadas",
+            "data": "2027-04-13"
+        },
+        {
+            "evento": "Encerramento da apresentação online das propostas habilitadas",
+            "data": "2027-04-14"
+        },
+        {
+            "evento": "Início da avaliação da segunda etapa e elaboração dos pareceres finais",
+            "data": "2027-04-15"
+        },
+        {
+            "evento": "Encerramento da avaliação da segunda etapa e elaboração dos pareceres finais",
+            "data": "2027-04-22"
+        },
+        {
+            "evento": "Divulgação preliminar de seleção",
+            "data": "2027-04-22"
+        },
+        {
+            "evento": "Início da interposição dos segundos recursos",
+            "data": "2027-04-23"
+        },
+        {
+            "evento": "Encerramento da interposição dos segundos recursos",
+            "data": "2027-04-28"
+        },
+        {
+            "evento": "Início da análise dos segundos recursos",
+            "data": "2027-04-29"
+        },
+        {
+            "evento": "Encerramento da análise dos segundos recursos",
+            "data": "2027-05-05"
+        },
+        {
+            "evento": "Divulgação das propostas selecionadas e da lista de espera após a segunda etapa recursal",
+            "data": "2027-05-06"
+        },
+        {
+            "evento": "Envio dos Termos assinados pelas Unidades EMBRAPII e Formalização da contratação",
+            "data": "Até 90 dias corridos, contados do resultado final da seleção."
+        },
+        {
+            "evento": "Conclusão dos projetos",
+            "data": "2030-02-04"
+        }
+    ],
+    "tags": [
+        "descarbonizacao",
+        "siderurgia",
+        "cimento",
+        "sustentabilidade",
+        "inovacao",
+        "embrapii",
+        "mcti"
+    ],
+    "anexos": [
+        {
+            "titulo": "Download",
+            "link": "https://storage.googleapis.com/uploads-site-embrapii/2026/12/3549cc2c-2026.12.16-chamada-interna-03-2026-v-1.1.pdf",
+            "tipo": "pdf"
+        },
+        {
+            "titulo": "Download",
+            "link": "https://storage.googleapis.com/uploads-site-embrapii/2026/12/74c1e852-faq-chamada-interna-03-2026v1.1-programa-induz.pdf",
+            "tipo": "pdf"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "empresa",
+        "ict"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "mcti",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Encontro para a apresentação da Chamada e articulação de parcerias para a Aliança Tecnológica",
+        "data": "2027-01-27"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias"
+        ],
+        "requisitos_resumo": "Unidades Embrapii credenciadas no Programa de Excelência Operacional (coordenadas preferencialmente por papéis Diamante ou Ouro) em aliança com empresa âncora do setor de aço ou cimento."
+    },
+    "fonte_comunidade": null
+}

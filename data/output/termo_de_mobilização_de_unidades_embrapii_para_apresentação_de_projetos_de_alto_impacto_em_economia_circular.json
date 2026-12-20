@@ -1,0 +1,123 @@
+{
+    "nome": "TERMO DE MOBILIZAÇÃO DE UNIDADES EMBRAPII PARA APRESENTAÇÃO DE PROJETOS DE ALTO IMPACTO EM ECONOMIA CIRCULAR",
+    "descrição": "Mobilizar as Unidades Embrapii e empresas para realizar projetos de Pesquisa, Desenvolvimento e Inovação (PD&I) em Economia Circular, demandados pela Petrobras e executados no modelo de operação da Embrapii, visando a geração de conhecimento, o aprimoramento tecnológico e a criação de valor para a sociedade.",
+    "orgão_fomento": "MCTI",
+    "categoria": "inovação",
+    "status": "aberto",
+    "data_abertura": "2026-11-18",
+    "data_encerramento": "2027-01-08",
+    "link": "https://storage.googleapis.com/uploads-site-embrapii/2026/11/192c4cba-chamada-projetos-de-alto-impacto-em-economia-circular.pdf",
+    "cronograma": [
+        {
+            "evento": "Publicação da Chamada",
+            "data": "2026-10-30"
+        },
+        {
+            "evento": "Live de apresentação dos desafios",
+            "data": "2026-11-04"
+        },
+        {
+            "evento": "Workshop de mobilização de Unidades Embrapii (UE) – presencial",
+            "data": "2026-11-17"
+        },
+        {
+            "evento": "Início da Submissão das pré-propostas pelas Unidades Embrapii",
+            "data": "2026-11-18"
+        },
+        {
+            "evento": "Encerramento da Submissão das pré-propostas pelas Unidades Embrapii",
+            "data": "2027-01-08"
+        },
+        {
+            "evento": "Início da Seleção preliminar das pré-propostas para participação na banca",
+            "data": "2027-01-11"
+        },
+        {
+            "evento": "Encerramento da Seleção preliminar das pré-propostas para participação na banca",
+            "data": "2027-02-05"
+        },
+        {
+            "evento": "Comunicação das pré-propostas selecionadas para a banca",
+            "data": "2027-02-12"
+        },
+        {
+            "evento": "Banca de seleção de pré-propostas (online) e feedback",
+            "data": "2027-02-17"
+        },
+        {
+            "evento": "Comunicação das pré-propostas aprovadas",
+            "data": "2027-02-19"
+        },
+        {
+            "evento": "Início da Submissão das versões finais das propostas",
+            "data": "2027-02-22"
+        },
+        {
+            "evento": "Encerramento da Submissão das versões finais das propostas",
+            "data": "2027-03-05"
+        },
+        {
+            "evento": "Início da Avaliação e seleção das propostas",
+            "data": "2027-03-08"
+        },
+        {
+            "evento": "Encerramento da Avaliação e seleção das propostas",
+            "data": "2027-03-25"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar",
+            "data": "2027-03-29"
+        },
+        {
+            "evento": "Prazo para recurso",
+            "data": "2027-04-02"
+        },
+        {
+            "evento": "Divulgação do resultado final",
+            "data": "2027-04-09"
+        },
+        {
+            "evento": "Contratação dos projetos",
+            "data": "2027-04-10"
+        }
+    ],
+    "tags": [
+        "economia circular",
+        "pesquisa e desenvolvimento",
+        "descomissionamento",
+        "petróleo e gás",
+        "inovação industrial",
+        "mcti"
+    ],
+    "anexos": [
+        {
+            "titulo": "neste link",
+            "link": "https://storage.googleapis.com/uploads-site-embrapii/2026/11/192c4cba-chamada-projetos-de-alto-impacto-em-economia-circular.pdf",
+            "tipo": "pdf"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "empresa",
+        "startup",
+        "ict"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "mcti",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Encerramento da Submissão das pré-propostas pelas Unidades Embrapii",
+        "data": "2027-01-08"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "",
+        "areas_conhecimento": [
+            "Ciências Exatas e da Terra",
+            "Engenharias"
+        ],
+        "requisitos_resumo": "Unidades Embrapii aderentes ao Programa de Excelência Operacional, com credenciamento vigente junto à ANP, classificadas como Diamante ou Ouro para coordenação, com participação obrigatória de pelo menos uma empresa ou startup."
+    },
+    "fonte_comunidade": null
+}

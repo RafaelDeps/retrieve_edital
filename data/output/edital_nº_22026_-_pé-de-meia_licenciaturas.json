@@ -3,7 +3,7 @@
     "descrição": "Seleção de estudantes para o recebimento da Bolsa de Atratividade e Formação para a Docência – Pé-de-Meia Licenciaturas, bem como o estabelecimento das regras e dos procedimentos para a participação no Programa.",
     "orgão_fomento": "CAPES",
     "categoria": "outros",
-    "status": "aberto",
+    "status": "encerrado",
     "data_abertura": "2026-02-20",
     "data_encerramento": "2026-12-19",
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/pe-de-meia-licenciaturas",
@@ -136,10 +136,7 @@
     "trl_exigido": "",
     "fonte_key": "capes",
     "chamadas": [],
-    "proxima_etapa": {
-        "evento": "Encerramento do cadastramento de currículo e pré-inscrição dos candidatos na Plataforma Freire",
-        "data": "2026-12-19"
-    },
+    "proxima_etapa": null,
     "elegibilidade": {
         "titulacao_minima": "ensino_medio",
         "areas_conhecimento": [

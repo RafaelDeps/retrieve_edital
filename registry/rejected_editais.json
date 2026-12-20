@@ -368,6 +368,128 @@
       "valida_ate": "2026-12-21"
     }
   },
+  "mcti": {
+    "https://drive.google.com/file/d/1W11h5dleqyV211i8hiT1nHS6KHKg2SX-/view?pli=1": {
+      "motivo": "prazo encerrado em 2026-08-30",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://drive.google.com/file/d/1ZM8Wof0EcOztBSSRc8Zs5e0F1MUEB7HO/view": {
+      "motivo": "prazo encerrado em 2026-07-28",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://drive.google.com/file/d/1fcCpNCl9KKuMNw8JuzLxgYXuEVLciTuH/view?usp=drive_link": {
+      "motivo": "erro na transformação: DocumentReadError",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-23"
+    },
+    "https://drive.google.com/file/d/1r7x1MtZ9R43Xy_22BASPWdqlpcNk7NZH/view": {
+      "motivo": "prazo encerrado em 2026-08-03",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://fapesq.rpp.br/editais/editais-2026/25_05_26-edital-no-23-2026-fapesq-secties-cnpq-capes-programa-de-fixacao-de-pesquisadores-na-paraiba2013-profix-pb.pdf": {
+      "motivo": "erro na transformação: DocumentReadError",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-23"
+    },
+    "https://www.gov.br/aeb/pt-br/acesso-a-informacao/concurso-e-processos-seletivos/SEI_0395571_Edital_3.pdf": {
+      "motivo": "prazo encerrado em 2026-10-10",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2025/06/cnpq-divulga-resultado-da-chamada-conhecimento-brasil-para-atracao-e-fixacao-de-talentos-cientificos": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2025/06/cnpq-divulga-resultado-da-chamada-conhecimento-brasil-para-atracao-e-fixacao-de-talentos-cientificos-1": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/06/mcti-e-cnpq-abrem-chamada-de-r-300-milhoes-para-pesquisas-em-todas-as-areas-do-conhecimento": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/chamada-destina-r-100-milhoes-as-solucoes-tecnologicas-para-a-agricultura-familiar": {
+      "motivo": "executada pela Finep",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/chamada-eureka-recebe-propostas-para-projetos-de-resiliencia-e-resposta-a-desastres": {
+      "motivo": "executada pela Finep",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/chamada-para-projetos-de-transformacao-mineral-recebe-propostas-ate-30-de-novembro": {
+      "motivo": "executada pela Finep",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/chamada-recursos-humanos-em-areas-estrategicas-rhae-recebe-inscricoes-ate-9-de-outubro": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/cooperacao-brasil-noruega-seleciona-projetos-em-energia-petroleo-offshore-e-transporte-maritimo-verde": {
+      "motivo": "executada pela Finep",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/da-pesquisa-ao-debate-cientifico-cnpq-investe-r-20-milhoes-em-eventos-no-brasil": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/estao-abertas-as-inscricoes-para-chamada-publica-sobre-endometriose-e-saude-menstrual": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/prazo-para-submissao-de-propostas-para-chamada-brics-sti-segue-ate-13-de-julho": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/07-10-julho-outubro/proninc-destina-r-100-milhoes-a-tecnologias-para-economia-solidaria": {
+      "motivo": "executada pela Finep",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/11/chamada-do-cnpq-apoia-cursos-em-biodiversidade-entre-brasil-e-franca": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/11/edital-de-apoio-a-iniciativas-para-a-snct-vai-investir-cerca-de-r-8-milhoes-em-153-projetos": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/11/mcti-e-cnpq-avaliam-chamada-com-126-projetos-para-meninas": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/12/cnpq-investe-r-3-milhoes-contra-violencia-de-genero": {
+      "motivo": "executada pelo CNPq",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/noticias/2026/12/mcti-e-finep-lancam-edital-de-r-50-milhoes-para-levar-tecnologia-a-cooperativas-de-catadores": {
+      "motivo": "executada pela Finep",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    },
+    "https://www.in.gov.br/web/dou/-/edital-mcti-n-6-de-25-de-marco-de-2026-695809590?utm_source=chatgpt.com": {
+      "motivo": "documento de apoio, não é um edital",
+      "recusado_em": "2026-12-20",
+      "valida_ate": "2026-12-27"
+    }
+  },
   "proex_ifes": {
     "https://agifes.ifes.edu.br/wp-content/uploads/2026/03/Edital-Premio-Assistec-Inova-EPT-Edital-No-04.2026-1.pdf": {
       "motivo": "prazo encerrado em 2026-04-10",
