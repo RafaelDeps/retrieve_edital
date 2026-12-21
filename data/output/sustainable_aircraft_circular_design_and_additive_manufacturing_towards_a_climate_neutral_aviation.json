@@ -1,6 +1,6 @@
 {
     "nome": "SUSTAINABLE AIRCRAFT CIRCULAR DESIGN AND ADDITIVE MANUFACTURING, TOWARDS A CLIMATE NEUTRAL AVIATION",
-    "descrição": "Chamada: MOBILITY. Área: Global Challenges and European Industrial Competitiveness; Climate, Energy and Mobility; Industrial Competitiveness in Transport; Clean, Safe and Accessible Transport and Mobility; Smart Mobility; Horizon Europe (HORIZON). Identificador da chamada no Funding & Tenders Portal: HORIZON-CL5-2027-03-D5-08.",
+    "descrição": "Chamada: MOBILITY. Área: Horizon Europe (HORIZON); Global Challenges and European Industrial Competitiveness; Climate, Energy and Mobility; Industrial Competitiveness in Transport; Clean, Safe and Accessible Transport and Mobility; Smart Mobility. Identificador da chamada no Funding & Tenders Portal: HORIZON-CL5-2027-03-D5-08.",
     "orgão_fomento": "HORIZON EUROPE",
     "categoria": "pesquisa",
     "status": "aberto",
@@ -20,14 +20,20 @@
     "tags": [
         "horizon europe",
         "internacional",
+        "Horizon Europe (HORIZON)",
         "Global Challenges and European Industrial Competitiveness",
         "Climate, Energy and Mobility",
         "Industrial Competitiveness in Transport",
         "Clean, Safe and Accessible Transport and Mobility",
-        "Smart Mobility",
-        "Horizon Europe (HORIZON)"
+        "Smart Mobility"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON  Research and Innovation Actions",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48235?topic=HORIZON-CL5-2027-03-D5-08",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"

@@ -25,7 +25,13 @@
         "Excellent Science",
         "Horizon Europe (HORIZON)"
     ],
-    "anexos": [],
+    "anexos": [
+        {
+            "titulo": "HORIZON TMA MSCA Staff Exchanges",
+            "link": "https://ec.europa.eu/research/participants/submission/manage/screen/submission/create-draft/48390?topic=HORIZON-MSCA-2027-SE-01-01",
+            "tipo": "link"
+        }
+    ],
     "modalidade": "",
     "publico_alvo": [
         "pesquisador"

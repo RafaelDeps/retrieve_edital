@@ -12,6 +12,7 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-21 08:40:44 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 528 -> 547 (delta 19); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 337 itens brutos. 19 novas, 14 alteradas, 295 sem mudança, 0 encerradas. |
 | 2026-12-21 07:24:50 -03:00 | `INDICADAS` | Sucesso | Registry `indicadas`: 0 -> 0 (delta 0); `data/output/` com 399 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhum scraper indicado ativo. |
 | 2026-12-21 07:24:49 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 399 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-21 07:24:48 -03:00 | `MCTI` | Sucesso | Registry `mcti`: 2 -> 2 (delta 0); `data/output/` com 399 JSONs; arquivos não-JSON: nenhum. Origem devolveu 30 itens brutos. www.gov.br recusou o acesso direto; 30 páginas buscadas pelo Jina. |
