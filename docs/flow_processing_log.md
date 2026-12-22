@@ -12,6 +12,16 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-22 07:02:21 -03:00 | `INDICADAS` | Sucesso | Registry `indicadas`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhum scraper indicado ativo. |
+| 2026-12-22 07:02:20 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
+| 2026-12-22 07:02:19 -03:00 | `MCTI` | Sucesso | Registry `mcti`: 2 -> 2 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 30 itens brutos. |
+| 2026-12-22 06:58:45 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 12 -> 13 (delta 1); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 13 itens brutos. |
+| 2026-12-22 06:58:40 -03:00 | `CAPES` | Sucesso | Registry `capes`: 15 -> 16 (delta 1); `data/output/` com 419 JSONs; arquivos não-JSON: nenhum. Origem devolveu 35 itens brutos. |
+| 2026-12-22 06:58:29 -03:00 | `PROEX_IFES` | Sucesso | Registry `proex_ifes`: 0 -> 0 (delta 0); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 9 itens brutos. |
+| 2026-12-22 06:58:28 -03:00 | `PRPPG_IFES` | Sucesso | Registry `prppg_ifes`: 7 -> 7 (delta 0); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 110 itens brutos. |
+| 2026-12-22 06:58:07 -03:00 | `CONIF` | Sucesso | Registry `conif`: 3 -> 3 (delta 0); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 6 itens brutos. |
+| 2026-12-22 06:58:02 -03:00 | `FINEP` | Sucesso | Registry `finep`: 19 -> 19 (delta 0); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 33 itens brutos. |
+| 2026-12-22 06:57:59 -03:00 | `FAPES` | Sucesso | Registry `fapes`: 40 -> 40 (delta 0); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 2 itens brutos. |
 | 2026-12-21 08:40:44 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 528 -> 547 (delta 19); `data/output/` com 418 JSONs; arquivos não-JSON: nenhum. Origem devolveu 337 itens brutos. 19 novas, 14 alteradas, 295 sem mudança, 0 encerradas. |
 | 2026-12-21 07:24:50 -03:00 | `INDICADAS` | Sucesso | Registry `indicadas`: 0 -> 0 (delta 0); `data/output/` com 399 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhum scraper indicado ativo. |
 | 2026-12-21 07:24:49 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 399 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |

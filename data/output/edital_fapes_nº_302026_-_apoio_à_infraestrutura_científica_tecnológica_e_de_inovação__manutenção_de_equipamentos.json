@@ -55,10 +55,7 @@
     "trl_exigido": "",
     "fonte_key": "fapes",
     "chamadas": [],
-    "proxima_etapa": {
-        "evento": "Divulgação do resultado final da seleção",
-        "data": "2026-12-21"
-    },
+    "proxima_etapa": null,
     "elegibilidade": {
         "titulacao_minima": "doutorado",
         "areas_conhecimento": [
