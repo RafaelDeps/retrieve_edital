@@ -4,19 +4,56 @@
     "orgão_fomento": "CAPES",
     "categoria": "pesquisa",
     "status": "aberto",
-    "data_abertura": "2026-08-14",
-    "data_encerramento": "",
+    "data_abertura": "2026-09-14",
+    "data_encerramento": "2027-01-18",
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/avaliacao/sistema-nacional-de-pos-graduacao-snpg/pci",
-    "cronograma": [],
+    "cronograma": [
+        {
+            "evento": "Início do cadastro de instituições na Plataforma Sucupira",
+            "data": "2026-08-14"
+        },
+        {
+            "evento": "Encerramento do cadastro de instituições na Plataforma Sucupira",
+            "data": "2027-01-11"
+        },
+        {
+            "evento": "Início da submissão dos projetos",
+            "data": "2026-09-14"
+        },
+        {
+            "evento": "Encerramento da submissão dos projetos",
+            "data": "2027-01-18"
+        },
+        {
+            "evento": "Início da análise documental e análise de mérito",
+            "data": "2027-01-25"
+        },
+        {
+            "evento": "Divulgação dos resultados",
+            "data": "2027-05-03"
+        },
+        {
+            "evento": "Interposição de recursos",
+            "data": "20 dias a contar da data de publicação do resultado"
+        },
+        {
+            "evento": "Prazo para início de funcionamento",
+            "data": "24 meses a contar da data de publicação do resultado"
+        }
+    ],
     "tags": [
-        "Minter",
-        "Dinter",
-        "Pós-Graduação",
-        "Qualificação",
-        "CAPES",
+        "minter",
+        "dinter",
+        "pós-graduação",
+        "qualificação",
         "capes"
     ],
     "anexos": [
+        {
+            "titulo": "Qualificação de Profissionais de Nível Superior (PCI)",
+            "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2948431_sei_2948086_edital_24_2026___alteracao.pdf/@@display-file/file",
+            "tipo": "anexo"
+        },
         {
             "titulo": "Qualificação de Profissionais de Nível Superior (PCI)",
             "link": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2878169_edital_24_2026___pci.pdf/@@display-file/file",
@@ -143,7 +180,7 @@
             "tipo": "anexo"
         }
     ],
-    "modalidade": "fluxo-contínuo",
+    "modalidade": "",
     "publico_alvo": [
         "pesquisador",
         "docente",
@@ -154,9 +191,12 @@
     "trl_exigido": "",
     "fonte_key": "capes",
     "chamadas": [],
-    "proxima_etapa": null,
+    "proxima_etapa": {
+        "evento": "Encerramento do cadastro de instituições na Plataforma Sucupira",
+        "data": "2027-01-11"
+    },
     "elegibilidade": {
-        "titulacao_minima": "doutorado",
+        "titulacao_minima": "",
         "areas_conhecimento": [
             "Ciências Exatas e da Terra",
             "Ciências Biológicas",
@@ -168,7 +208,7 @@
             "Linguística, Letras e Artes",
             "Multidisciplinar"
         ],
-        "requisitos_resumo": "Instituição promotora com PPG stricto sensu reconhecido com nota mínima 4 para Minter ou 5 para Dinter, em cooperação com instituição receptora."
+        "requisitos_resumo": "Instituição promotora com programa stricto sensu reconhecido com nota mínima 4 para Minter ou 5 para Dinter, associada a uma instituição receptora."
     },
     "fonte_comunidade": null
 }

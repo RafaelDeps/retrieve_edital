@@ -386,8 +386,8 @@
     },
     "https://drive.google.com/file/d/1fcCpNCl9KKuMNw8JuzLxgYXuEVLciTuH/view?usp=drive_link": {
       "motivo": "erro na transformação: DocumentReadError",
-      "recusado_em": "2026-12-20",
-      "valida_ate": "2026-12-23"
+      "recusado_em": "2026-12-24",
+      "valida_ate": "2026-12-27"
     },
     "https://drive.google.com/file/d/1r7x1MtZ9R43Xy_22BASPWdqlpcNk7NZH/view": {
       "motivo": "prazo encerrado em 2026-08-03",
@@ -396,8 +396,8 @@
     },
     "https://fapesq.rpp.br/editais/editais-2026/25_05_26-edital-no-23-2026-fapesq-secties-cnpq-capes-programa-de-fixacao-de-pesquisadores-na-paraiba2013-profix-pb.pdf": {
       "motivo": "erro na transformação: DocumentReadError",
-      "recusado_em": "2026-12-20",
-      "valida_ate": "2026-12-23"
+      "recusado_em": "2026-12-24",
+      "valida_ate": "2026-12-27"
     },
     "https://www.gov.br/aeb/pt-br/acesso-a-informacao/concurso-e-processos-seletivos/SEI_0395571_Edital_3.pdf": {
       "motivo": "prazo encerrado em 2026-10-10",
