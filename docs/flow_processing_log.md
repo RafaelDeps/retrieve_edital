@@ -12,6 +12,16 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-25 07:09:05 -03:00 | `INDICADAS` | Sucesso | Registry `indicadas`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhum scraper indicado ativo. |
+| 2026-12-25 07:09:04 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
+| 2026-12-25 07:09:03 -03:00 | `MCTI` | Sucesso | Registry `mcti`: 2 -> 2 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 30 itens brutos. |
+| 2026-12-25 07:06:00 -03:00 | `CNPQ` | Sucesso | Registry `cnpq`: 13 -> 13 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 12 itens brutos. |
+| 2026-12-25 07:05:58 -03:00 | `CAPES` | Sucesso | Registry `capes`: 16 -> 16 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 35 itens brutos. |
+| 2026-12-25 07:04:45 -03:00 | `PROEX_IFES` | Atenção | Registry `proex_ifes`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. A origem não devolveu nenhum item — verificar se o portal mudou. |
+| 2026-12-25 07:04:42 -03:00 | `PRPPG_IFES` | Sucesso | Registry `prppg_ifes`: 7 -> 7 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 110 itens brutos. |
+| 2026-12-25 07:04:18 -03:00 | `CONIF` | Sucesso | Registry `conif`: 3 -> 3 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 6 itens brutos. |
+| 2026-12-25 07:04:12 -03:00 | `FINEP` | Sucesso | Registry `finep`: 19 -> 19 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 33 itens brutos. |
+| 2026-12-25 07:04:09 -03:00 | `FAPES` | Sucesso | Registry `fapes`: 40 -> 40 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 2 itens brutos. |
 | 2026-12-24 07:08:15 -03:00 | `INDICADAS` | Sucesso | Registry `indicadas`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhum scraper indicado ativo. |
 | 2026-12-24 07:08:13 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-24 07:08:12 -03:00 | `MCTI` | Atenção | Registry `mcti`: 2 -> 2 (delta 0); `data/output/` com 420 JSONs; arquivos não-JSON: nenhum. Origem devolveu 30 itens brutos. www.gov.br recusou o acesso direto; 32 páginas buscadas pelo Jina. 2 itens com erro na transformação (DocumentReadError: 2); ficam fora por 3 dias. |
