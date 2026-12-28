@@ -12,6 +12,7 @@ Documento operacional para registrar a data de processamento dos fluxos do proje
 
 | Data/Hora | Fluxo | Resultado | Observações |
 | :-- | :-- | :-- | :-- |
+| 2026-12-28 09:54:30 -03:00 | `HORIZON` | Sucesso | Registry `horizon`: 547 -> 547 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 337 itens brutos. 0 novas, 0 alteradas, 328 sem mudança, 0 encerradas. |
 | 2026-12-28 08:04:54 -03:00 | `INDICADAS` | Sucesso | Registry `indicadas`: 0 -> 0 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhum scraper indicado ativo. |
 | 2026-12-28 08:04:53 -03:00 | `COMUNIDADE` | Sucesso | Registry `comunidade`: 0 -> 0 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. Nenhuma indicação aberta. |
 | 2026-12-28 08:04:51 -03:00 | `MCTI` | Atenção | Registry `mcti`: 2 -> 2 (delta 0); `data/output/` com 416 JSONs; arquivos não-JSON: nenhum. Origem devolveu 0 itens brutos. A origem não devolveu nenhum item — verificar se o portal mudou. |
