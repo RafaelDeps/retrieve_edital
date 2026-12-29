@@ -5,7 +5,7 @@
     "categoria": "pesquisa",
     "status": "aberto",
     "data_abertura": "2026-12-30",
-    "data_encerramento": "2026-12-28",
+    "data_encerramento": "2026-12-30",
     "link": "https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/cuba/programa-catedra-jorge-amado",
     "cronograma": [
         {
@@ -103,8 +103,8 @@
     "fonte_key": "capes",
     "chamadas": [],
     "proxima_etapa": {
-        "evento": "Prazo para envio de dúvidas e questionamentos a respeito do Edital",
-        "data": "2026-12-28"
+        "evento": "Encerramento da inscrição das propostas",
+        "data": "2026-12-30"
     },
     "elegibilidade": {
         "titulacao_minima": "doutorado",
