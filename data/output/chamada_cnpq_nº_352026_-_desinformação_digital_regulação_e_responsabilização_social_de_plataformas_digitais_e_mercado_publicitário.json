@@ -1,0 +1,108 @@
+{
+    "nome": "CHAMADA CNPQ Nº 35/2026 - DESINFORMAÇÃO DIGITAL, REGULAÇÃO E RESPONSABILIZAÇÃO SOCIAL DE PLATAFORMAS DIGITAIS E MERCADO PUBLICITÁRIO",
+    "descrição": "Apoiar projetos de pesquisa que visem contribuir significativamente para o desenvolvimento científico e tecnológico e a inovação do País, mediante estudos para prevenção e enfrentamento à desinformação, com foco no mapeamento empírico, no diagnóstico normativo, na regulação e na responsabilidade social do mercado publicitário, do marketing digital e das plataformas digitais.",
+    "orgão_fomento": "CNPQ",
+    "categoria": "pesquisa",
+    "status": "aberto",
+    "data_abertura": "2026-12-15",
+    "data_encerramento": "2027-03-31",
+    "link": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-35-2026/chamada-publica-cnpq-N-35-2026",
+    "cronograma": [
+        {
+            "evento": "Abertura das inscrições",
+            "data": "2026-12-15"
+        },
+        {
+            "evento": "Prazo para envio de propostas",
+            "data": "2027-03-31"
+        },
+        {
+            "evento": "Data de publicação",
+            "data": "2026-12-15"
+        },
+        {
+            "evento": "Lançamento da Chamada no Diário Oficial da União e na página do CNPq",
+            "data": "2026-12-15"
+        },
+        {
+            "evento": "Prazo para impugnação da Chamada",
+            "data": "2026-12-28"
+        },
+        {
+            "evento": "Início da submissão das propostas",
+            "data": "2026-12-15"
+        },
+        {
+            "evento": "Encerramento da submissão das propostas",
+            "data": "2027-03-31"
+        },
+        {
+            "evento": "Início da verificação dos critérios de elegibilidade",
+            "data": "2027-04-01"
+        },
+        {
+            "evento": "Encerramento da verificação dos critérios de elegibilidade",
+            "data": "2027-04-23"
+        },
+        {
+            "evento": "Início do período de julgamento",
+            "data": "2027-04-26"
+        },
+        {
+            "evento": "Encerramento do período de julgamento",
+            "data": "2027-05-14"
+        },
+        {
+            "evento": "Divulgação do resultado preliminar do julgamento no Diário Oficial da União, por extrato, e na página do CNPq",
+            "data": "2027-05-31"
+        },
+        {
+            "evento": "Prazo final para interposição de recurso administrativo",
+            "data": "2027-06-10"
+        },
+        {
+            "evento": "Divulgação da decisão final no Diário Oficial da União, por extrato, e na página do CNPq na internet",
+            "data": "2027-07-15"
+        }
+    ],
+    "tags": [
+        "desinformação digital",
+        "regulação",
+        "plataformas digitais",
+        "mercado publicitário",
+        "redes de pesquisa",
+        "cnpq",
+        "chamada pública"
+    ],
+    "anexos": [
+        {
+            "titulo": "Chamada",
+            "link": "https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-35-2026/Chamada_35_2026.pdf",
+            "tipo": "pdf"
+        }
+    ],
+    "modalidade": "",
+    "publico_alvo": [
+        "pesquisador",
+        "docente",
+        "ict"
+    ],
+    "ambito_geografico": "nacional",
+    "valor_estimado": null,
+    "trl_exigido": "",
+    "fonte_key": "cnpq",
+    "chamadas": [],
+    "proxima_etapa": {
+        "evento": "Prazo para envio de propostas",
+        "data": "2027-03-31"
+    },
+    "elegibilidade": {
+        "titulacao_minima": "doutorado",
+        "areas_conhecimento": [
+            "Ciências Sociais Aplicadas",
+            "Ciências Humanas"
+        ],
+        "requisitos_resumo": "Possuir título de doutor, vínculo formal com ICT participante e coordenar rede de pesquisa interinstitucional."
+    },
+    "fonte_comunidade": null
+}
