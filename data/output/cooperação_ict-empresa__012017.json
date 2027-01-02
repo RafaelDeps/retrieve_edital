@@ -21,6 +21,7 @@
     "anexos": [],
     "modalidade": "fluxo-contínuo",
     "publico_alvo": [
+        "pesquisador",
         "empresa",
         "ict"
     ],
